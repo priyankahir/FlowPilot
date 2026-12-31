@@ -5,11 +5,18 @@ import { logger } from "./config/logger.js";
 import { connectDatabase, disconnectDatabase } from "./database/connection.js";
 
 const SHUTDOWN_TIMEOUT_MS = 10_000;
+/**
+ * Next.js reuses its connections to the API. With the default of 5 seconds, a
+ * short delay there is enough to send a request on a connection that was closed
+ * here, and the user sees an error.
+ */
+const KEEP_ALIVE_TIMEOUT_MS = 65_000;
 
 async function start(): Promise<void> {
   await connectDatabase();
 
   const server = createServer(createApp());
+  server.keepAliveTimeout = KEEP_ALIVE_TIMEOUT_MS;
 
   let shuttingDown = false;
   const shutdown = (reason: string, exitCode = 0) => {
