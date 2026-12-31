@@ -59,6 +59,8 @@ Access and refresh tokens both live in HTTP-only cookies. The refresh token is r
 
 **Origin check instead of CSRF tokens.** The frontend and API share one origin, so comparing the `Origin` header is enough and needs no extra state. API tools must send the header themselves.
 
+**The access cookie outlives its token.** Next.js cannot see the refresh cookie, because it is limited to the API's auth path. If the access cookie ended with its token, every visitor returning after 15 minutes would be sent to sign in although the session could be renewed.
+
 Details: [AUTHENTICATION_FLOW.md](docs/AUTHENTICATION_FLOW.md).
 
 ## Payments (Planned)
