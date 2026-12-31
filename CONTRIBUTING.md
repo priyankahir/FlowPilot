@@ -4,24 +4,29 @@
 
 | Branch | Purpose | Updated by |
 | --- | --- | --- |
-| `main` | Stable, released code | Pull request from `development` when a phase is complete |
-| `development` | Integration branch for the staging server | Pull requests from task branches |
+| `main` | Stable code. Every task branch starts here | Pull request from a task branch, after it was tested on staging |
+| `development` | Staging server, where tasks are tested together | Pull request from a task branch |
 | `<type>/<task>` | One task | Commits |
 
 ```mermaid
 gitGraph
   commit id: "foundation"
   branch development
-  checkout development
+  checkout main
   branch feature/auth-api
   commit id: "auth work"
   checkout development
-  merge feature/auth-api
+  merge feature/auth-api id: "test on staging"
   checkout main
-  merge development
+  merge feature/auth-api id: "release"
 ```
 
-Task branches start from `development` and are deleted after merging. Nobody commits directly to `main`.
+1. Create the task branch from an up-to-date `main`.
+2. Open a pull request into `development` and test the task on staging.
+3. When it works, open a pull request from the same branch into `main`.
+4. Delete the task branch after it is merged into `main`.
+
+Nobody commits directly to `main`, and `development` is never merged into a task branch, because that would bring in unfinished work from other tasks. A task that depends on another one starts after that one has reached `main`.
 
 | Prefix | Use | Example |
 | --- | --- | --- |
@@ -29,7 +34,7 @@ Task branches start from `development` and are deleted after merging. Nobody com
 | `fix/` | Bug fix | `fix/login-redirect` |
 | `docs/` | Documentation only | `docs/api-examples` |
 | `chore/` | Tooling and dependencies | `chore/upgrade-eslint` |
-| `hotfix/` | Urgent fix, branched from `main` and merged into both `main` and `development` | `hotfix/session-cookie` |
+| `hotfix/` | Urgent production fix | `hotfix/session-cookie` |
 
 ## Commits
 
