@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+const secret = z.string().min(32, "must be at least 32 characters");
+
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]),
   PORT: z.coerce.number().int().min(1).max(65535).default(4000),
@@ -22,7 +24,9 @@ const envSchema = z.object({
   FRONTEND_ORIGIN: z
     .url({ protocol: /^https?$/ })
     .transform((url) => new URL(url).origin),
-  JWT_ACCESS_SECRET: z.string().min(32, "must be at least 32 characters"),
+  JWT_ACCESS_SECRET: secret,
+  PAYMENT_KEY_SECRET: secret,
+  PAYMENT_WEBHOOK_SECRET: secret,
 });
 
 export type Env = z.infer<typeof envSchema>;

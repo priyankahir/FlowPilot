@@ -1,9 +1,40 @@
+import type { ClientSession, Types } from "mongoose";
 import { ErrorCode } from "../../constants/errorCodes.js";
 import { AppError } from "../../utils/AppError.js";
 import { type Entitlements, getEntitlements } from "./entitlement.service.js";
-import { getPlansAbove } from "./plans.js";
+import { getPlansAbove, type PaidPlanId, PERIOD_DAYS } from "./plans.js";
 import { SubscriptionModel } from "./subscription.model.js";
 import type { DowngradeInput } from "./subscription.validation.js";
+
+const PERIOD_MS = PERIOD_DAYS * 24 * 60 * 60 * 1000;
+
+/**
+ * Starts a paid period. Buying the current plan again adds to the days that are
+ * left. Another plan starts today, without the remaining days of the old one.
+ */
+export async function activatePlan(
+  userId: Types.ObjectId,
+  plan: PaidPlanId,
+  session: ClientSession,
+): Promise<void> {
+  const now = new Date();
+  const running = await SubscriptionModel.findOne({
+    userId,
+    plan,
+    currentPeriodEnd: { $gt: now },
+  }).session(session);
+  const paidUntil = running?.currentPeriodEnd ?? now;
+
+  await SubscriptionModel.updateOne(
+    { userId },
+    {
+      plan,
+      currentPeriodStart: running?.currentPeriodStart ?? now,
+      currentPeriodEnd: new Date(paidUntil.getTime() + PERIOD_MS),
+    },
+    { session, upsert: true },
+  );
+}
 
 /**
  * Takes effect immediately. The condition on the current plan is part of the
