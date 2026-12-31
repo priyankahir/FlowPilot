@@ -18,10 +18,13 @@
 | Refresh tokens stored as hashes and replaced on every use; reuse ends the session | `backend/src/modules/auth/refresh-session.service.ts` |
 | Reset links are single-use, expire after 30 minutes and end every session | `backend/src/modules/auth/password-reset.service.ts` |
 | Login and forgot-password give the same answer whether or not an account exists | `backend/src/modules/auth/` |
-| CSRF: every request other than GET must have the frontend's `Origin` | `backend/src/middleware/verifyOrigin.ts` |
+| CSRF: every request other than GET must have the frontend's `Origin`. Only the payment webhook is exempt: it uses a signature, not cookies | `backend/src/middleware/verifyOrigin.ts` |
 | Stricter limits for sign-in, registration and password reset per IP, and for failed sign-ins per email | `backend/src/middleware/rateLimiter.ts` |
 | Sign-in returns only to pages under `/dashboard`, never to another site | `frontend/src/lib/loginRedirect.ts` |
-| Plans can only be lowered by the user; the check is part of the database update | `backend/src/modules/subscriptions/subscription.service.ts` |
+| Without a payment, a user can only lower the plan; the check is part of the database update | `backend/src/modules/subscriptions/subscription.service.ts` |
+| Payment confirmations and webhooks need a valid HMAC-SHA256 signature, compared in constant time; webhooks are checked over the raw body before parsing | `backend/src/integrations/payments/simulated-gateway.ts` |
+| Prices come from the server, and a webhook's amount and currency must match the stored order | `backend/src/modules/payments/payment.service.ts` |
+| A payment counts once, however often it is reported; another user's order is answered with 404 | `backend/src/modules/payments/payment.service.ts` |
 | `.env` files ignored; only templates are tracked | `.gitignore` |
 
 ## Planned
@@ -47,19 +50,16 @@ The audit engine fetches addresses supplied by users, which makes this the highe
 - Redirects are followed manually and every destination is checked again.
 - Time, size and redirect limits apply to each request.
 
-### Webhooks
-
-The payment webhook will be exempt from the `Origin` check because it uses a signature instead of cookies. The HMAC signature is verified over the raw body with a constant-time comparison before parsing. Event ids are unique, and the amount and currency are compared with the stored order.
-
 ### AI
 
 Page text can contain instructions aimed at the model. It is passed as data, output must match a schema, and results are displayed as plain text.
 
 ## Known limitations
 
+- Payments are simulated, so any signed-in user can get a paid plan without paying. Replace the simulated gateway before selling anything.
 - Registration reveals that an email already has an account. Hiding this needs email verification.
 - An access token stays valid until it expires, up to 15 minutes after logout, a password change or a reset. `/users/me` checks the account itself, so a deactivated user loses it at once.
 - Ten failed sign-ins block an email for 15 minutes, so someone can deliberately block another person's sign-in for that time.
 - Rate-limit counters are held in memory, so they reset on restart and are not shared between instances.
 - `TRUST_PROXY_HOPS` must match the deployment. If clients can reach the API directly while it is 1 or more, they can forge their address and avoid rate limits.
-- The frontend does not have a Content Security Policy yet. It is scheduled for hardening, because it depends on the payment script.
+- The frontend does not have a Content Security Policy yet. It is scheduled for hardening.
