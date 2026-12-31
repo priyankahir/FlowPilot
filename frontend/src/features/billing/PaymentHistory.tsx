@@ -1,29 +1,22 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import LoadError from "@/components/common/LoadError";
+import Pagination from "@/components/common/Pagination";
+import { Badge, type BadgeProps } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getApiErrorMessage } from "@/lib/apiError";
 import { formatDate, formatPrice } from "@/lib/format";
-import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { usePayments, type Payment } from "./billing.service";
 
-const STATUS: Record<Payment["status"], { label: string; className: string }> =
-  {
-    paid: {
-      label: "Paid",
-      className: "bg-(--success-bg) text-(--success-text)",
-    },
-    created: {
-      label: "Not completed",
-      className: "bg-(--bg-surface-hover) text-(--text-secondary)",
-    },
-    cancelled: {
-      label: "Cancelled",
-      className: "bg-(--bg-surface-hover) text-(--text-secondary)",
-    },
-  };
+const STATUS: Record<
+  Payment["status"],
+  { label: string; variant: BadgeProps["variant"] }
+> = {
+  paid: { label: "Paid", variant: "success" },
+  created: { label: "Not completed", variant: "neutral" },
+  cancelled: { label: "Cancelled", variant: "neutral" },
+};
 
 const PaymentTable = ({ payments }: { payments: Payment[] }) => (
   <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
@@ -47,14 +40,7 @@ const PaymentTable = ({ payments }: { payments: Payment[] }) => (
                 {formatPrice(payment.amount, payment.currency)}
               </td>
               <td className="py-3 text-right">
-                <span
-                  className={cn(
-                    "rounded-lg px-2 py-1 text-xs font-medium whitespace-nowrap",
-                    status.className,
-                  )}
-                >
-                  {status.label}
-                </span>
+                <Badge variant={status.variant}>{status.label}</Badge>
               </td>
             </tr>
           );
@@ -78,46 +64,18 @@ const PaymentHistory = () => {
           <PaymentTable payments={data.results} />
         )
       ) : error ? (
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <p role="alert" className="text-sm text-(--rejected-icon)">
-            {getApiErrorMessage(error)}
-          </p>
-          <Button
-            variant="outline"
-            isLoading={isFetching}
-            onClick={() => void refetch()}
-          >
-            Try again
-          </Button>
-        </div>
+        <LoadError error={error} onRetry={refetch} isRetrying={isFetching} />
       ) : (
         <Skeleton className="h-24" />
       )}
-      {data && data.totalPages > 1 && (
-        <nav
-          aria-label="Payment pages"
-          className="flex items-center justify-between gap-4 text-sm"
-        >
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={page <= 1 || isFetching}
-            onClick={() => setPage(page - 1)}
-          >
-            Newer
-          </Button>
-          <span className="text-(--text-secondary)">
-            Page {data.page} of {data.totalPages}
-          </span>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={page >= data.totalPages || isFetching}
-            onClick={() => setPage(page + 1)}
-          >
-            Older
-          </Button>
-        </nav>
+      {data && (
+        <Pagination
+          label="Payment pages"
+          page={data.page}
+          totalPages={data.totalPages}
+          isBusy={isFetching}
+          onChange={setPage}
+        />
       )}
     </Card>
   );

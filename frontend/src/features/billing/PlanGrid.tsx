@@ -1,12 +1,12 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import LoadError from "@/components/common/LoadError";
+import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getApiErrorMessage } from "@/lib/apiError";
 import { formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { Check, Minus, RefreshCw } from "lucide-react";
+import { Check, Minus } from "lucide-react";
 import type { ReactNode } from "react";
 import { usePlans, type Plan, type PlanId } from "./billing.service";
 import { getPlanFeatures } from "./planFeatures";
@@ -22,18 +22,8 @@ const PlanGrid = ({ currentPlanId, renderAction }: PlanGridProps) => {
 
   if (error && !data) {
     return (
-      <Card className="flex flex-wrap items-center justify-between gap-4">
-        <p role="alert" className="text-sm text-(--rejected-icon)">
-          {getApiErrorMessage(error)}
-        </p>
-        <Button
-          variant="outline"
-          leftIcon={RefreshCw}
-          isLoading={isFetching}
-          onClick={() => void refetch()}
-        >
-          Try again
-        </Button>
+      <Card>
+        <LoadError error={error} onRetry={refetch} isRetrying={isFetching} />
       </Card>
     );
   }
@@ -67,11 +57,7 @@ const PlanGrid = ({ currentPlanId, renderAction }: PlanGridProps) => {
               <div>
                 <div className="flex min-h-7 items-center justify-between gap-2">
                   <h2 className="font-semibold">{plan.name}</h2>
-                  {isCurrent && (
-                    <span className="rounded-lg bg-(--color-primary-subtle) px-2 py-1 text-xs font-medium text-(--text-link)">
-                      Current plan
-                    </span>
-                  )}
+                  {isCurrent && <Badge variant="primary">Current plan</Badge>}
                 </div>
                 <p className="mt-2 flex flex-wrap items-baseline gap-x-2">
                   <span className="text-3xl font-semibold tracking-tight">

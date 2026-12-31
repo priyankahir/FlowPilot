@@ -7,10 +7,15 @@ export const RoutePaths = {
   FORGOT_PASSWORD: "/forgot-password",
   RESET_PASSWORD: "/reset-password",
   DASHBOARD: "/dashboard",
+  WEBSITES: "/dashboard/websites",
+  NEW_WEBSITE: "/dashboard/websites/new",
   BILLING: "/dashboard/billing",
   SETTINGS: "/dashboard/settings",
   CHECKOUT: "/dashboard/billing/checkout",
 } as const;
+
+export const getWebsitePath = (websiteId: string): string =>
+  `${RoutePaths.WEBSITES}/${websiteId}`;
 
 export const getCheckoutPath = (planId: string): string =>
   `${RoutePaths.CHECKOUT}?plan=${encodeURIComponent(planId)}`;
