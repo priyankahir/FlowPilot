@@ -16,9 +16,11 @@ export async function connectDatabase(uri = env.MONGODB_URI): Promise<void> {
   try {
     await mongoose.connect(uri, {
       serverSelectionTimeoutMS: 5_000,
-      // Index builds are an explicit deployment step in production.
-      autoIndex: env.NODE_ENV !== "production",
     });
+    // Unique indexes enforce business rules, so they must exist before any write.
+    await Promise.all(
+      Object.values(mongoose.models).map((model) => model.init()),
+    );
   } catch (error) {
     // The driver error carries a full topology dump that buries the reason.
     const reason = error instanceof Error ? error.message : String(error);

@@ -14,7 +14,7 @@ The project is built in phases, and this README describes only what works today.
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 1. Foundation | Both applications, design system, error handling, tests | Done |
-| 2. Authentication | Accounts, rotating refresh sessions, roles, dashboard layout | Next |
+| 2. Authentication | Accounts, rotating refresh sessions, roles, dashboard layout | In progress: API done, pages next |
 | 3. Billing | Free, Pro and Business plans with enforced limits | Planned |
 | 4. Audits | SSRF-safe crawler, transparent scoring, scheduled jobs | Planned |
 | 5. AI recommendations | Validated suggestions from the audit report | Planned |
@@ -44,6 +44,8 @@ The browser only talks to one origin, so cookies stay first-party and CORS is no
 | Startup and graceful shutdown | [backend/src/server.ts](backend/src/server.ts) |
 | One error format, with internal details never exposed | [backend/src/middleware/errorHandler.ts](backend/src/middleware/errorHandler.ts) |
 | Environment validation that never prints secret values | [backend/src/config/env.ts](backend/src/config/env.ts) |
+| Refresh token rotation and reuse detection | [backend/src/modules/auth/refresh-session.service.ts](backend/src/modules/auth/refresh-session.service.ts) |
+| Authentication tests against a real database | [backend/tests/auth.test.ts](backend/tests/auth.test.ts) |
 | API errors mapped to user messages and form fields | [frontend/src/lib/apiError.ts](frontend/src/lib/apiError.ts) |
 | Accessible form components | [frontend/src/components/ui/form.tsx](frontend/src/components/ui/form.tsx) |
 | Why each choice was made | [DECISIONS.md](DECISIONS.md) |
@@ -57,7 +59,7 @@ The browser only talks to one origin, so cookies stay first-party and CORS is no
 | Database | MongoDB                                                                                      |
 | Testing  | Vitest, Testing Library, Supertest, mongodb-memory-server-core                                  |
 
-Agenda, Cheerio, JWT, bcrypt and Zustand are part of the chosen stack. Each is installed in the phase that first uses it.
+Agenda, Cheerio and Zustand are part of the chosen stack. Each is installed in the phase that first uses it.
 
 ## Prerequisites
 
@@ -80,7 +82,13 @@ cp backend/.env.example backend/.env
 cp frontend/.env.example frontend/.env.local
 ```
 
-The example values work for local development as they are. Both applications validate their environment on startup and name any variable that is missing or invalid.
+Set `JWT_ACCESS_SECRET` in `backend/.env` to a random value:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
+```
+
+The other example values work for local development. Both applications validate their environment on startup and name any variable that is missing or invalid.
 
 ### Database
 
@@ -89,6 +97,8 @@ Choose one:
 - **Bundled local database.** `yarn db:local` in `backend/` runs a real MongoDB on port 27017 and keeps its data in `backend/.data`. The first run downloads the MongoDB binary (about 900 MB on Windows) into `~/.cache/mongodb-binaries`, and `yarn test` reuses it.
 - **MongoDB Atlas.** Set `MONGODB_URI` in `backend/.env` to the connection string of a free cluster.
 - **Your own server.** It must be a replica set, because payment and plan changes will use transactions.
+
+Tests use the bundled database unless `TEST_MONGODB_URI` is set. Its database name must end in `_test`, because every run empties it.
 
 If `yarn db:local` or `yarn test` stops with exit code `3221225781`, the Visual C++ Redistributable is missing or outdated.
 
@@ -118,7 +128,14 @@ Both applications provide the same scripts:
 
 ## Demo account
 
-Not available yet. A seed script for a demo user and an admin is planned with the authentication phase.
+Set `SEED_PASSWORD` in `backend/.env`, then run `yarn seed` in `backend/`. It creates or resets two accounts with that password:
+
+| Email | Role |
+| --- | --- |
+| `demo@flowpilot.test` | User |
+| `admin@flowpilot.test` | Admin |
+
+The script refuses to run in production. The sign-in pages are not built yet, so for now the accounts work only through the API.
 
 ## Documentation
 

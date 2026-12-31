@@ -26,6 +26,7 @@ describe("app", () => {
   it("rejects malformed JSON as a client error", async () => {
     const res = await request(app)
       .post("/api/v1/health")
+      .set("Origin", "http://localhost:3000")
       .set("Content-Type", "application/json")
       .send("{oops");
     expect(res.status).toBe(400);
