@@ -35,14 +35,15 @@ A module calls another module through its service, never through its model.
 
 ```text
 backend/
-├── scripts/local-db.ts     Local MongoDB for development
+├── scripts/                Local MongoDB and demo accounts
 ├── src/
 │   ├── config/             Environment and logger
 │   ├── constants/          Error codes
 │   ├── database/           Connection and health probe
-│   ├── middleware/         Validation, rate limiting, errors
-│   ├── modules/health/     Reference module: routes, controller, service
-│   ├── utils/              AppError and response bodies
+│   ├── integrations/       External systems, such as email
+│   ├── middleware/         Authentication, validation, rate limiting, errors
+│   ├── modules/            One folder per domain: auth, users, health
+│   ├── utils/              AppError, response bodies, random tokens
 │   ├── routes.ts           Mounts modules under /api/v1
 │   ├── app.ts              Builds the Express app, without side effects
 │   └── server.ts           Startup and graceful shutdown
@@ -70,7 +71,9 @@ frontend/src/
 
 State has one home each: server data in TanStack Query, form state in React Hook Form, and shared interface state in Zustand when it is first needed.
 
-## Planned routes
+## Routes
+
+`/`, `/login`, `/register`, `/forgot-password` and `/reset-password` exist today. The rest are planned.
 
 | Area | Paths |
 | --- | --- |

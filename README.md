@@ -14,7 +14,7 @@ The project is built in phases, and this README describes only what works today.
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 1. Foundation | Both applications, design system, error handling, tests | Done |
-| 2. Authentication | Accounts, rotating refresh sessions, roles, dashboard layout | In progress: API done, pages next |
+| 2. Authentication | Accounts, rotating refresh sessions, roles, dashboard layout | In progress: API and sign-in pages done, dashboard layout next |
 | 3. Billing | Free, Pro and Business plans with enforced limits | Planned |
 | 4. Audits | SSRF-safe crawler, transparent scoring, scheduled jobs | Planned |
 | 5. AI recommendations | Validated suggestions from the audit report | Planned |
@@ -47,6 +47,7 @@ The browser only talks to one origin, so cookies stay first-party and CORS is no
 | Refresh token rotation and reuse detection | [backend/src/modules/auth/refresh-session.service.ts](backend/src/modules/auth/refresh-session.service.ts) |
 | Authentication tests against a real database | [backend/tests/auth.test.ts](backend/tests/auth.test.ts) |
 | API errors mapped to user messages and form fields | [frontend/src/lib/apiError.ts](frontend/src/lib/apiError.ts) |
+| Session renewal shared by simultaneous requests | [frontend/src/lib/apiClient.ts](frontend/src/lib/apiClient.ts) |
 | Accessible form components | [frontend/src/components/ui/form.tsx](frontend/src/components/ui/form.tsx) |
 | Why each choice was made | [DECISIONS.md](DECISIONS.md) |
 
@@ -135,7 +136,9 @@ Set `SEED_PASSWORD` in `backend/.env`, then run `yarn seed` in `backend/`. It cr
 | `demo@flowpilot.test` | User |
 | `admin@flowpilot.test` | Admin |
 
-The script refuses to run in production. The sign-in pages are not built yet, so for now the accounts work only through the API.
+Sign in at http://localhost:3000/login. The script refuses to run in production.
+
+No email is sent. After using "Forgot password?", copy the reset link from the backend log.
 
 ## Documentation
 
