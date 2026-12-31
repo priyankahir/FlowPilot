@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Build output
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Environment files: only the .env.example templates are tracked
+.env
+.env.*
+!.env.example
+
+# Local MongoDB data (yarn db:local)
+.data/
+
+# Logs
+*.log
+
+# OS and editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
