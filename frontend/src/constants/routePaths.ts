@@ -5,4 +5,6 @@ export const RoutePaths = {
   REGISTER: "/register",
   FORGOT_PASSWORD: "/forgot-password",
   RESET_PASSWORD: "/reset-password",
+  DASHBOARD: "/dashboard",
+  SETTINGS: "/dashboard/settings",
 } as const;

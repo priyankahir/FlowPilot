@@ -1,5 +1,6 @@
 "use client";
 
+import AppForm from "@/components/common/AppForm";
 import TextField from "@/components/common/TextField";
 import { showToast } from "@/components/feedback/showToast";
 import { RoutePaths } from "@/constants/routePaths";
@@ -13,7 +14,6 @@ import {
   type ResetPasswordValues,
 } from "./auth.schemas";
 import { useResetPassword } from "./auth.service";
-import AuthForm from "./AuthForm";
 
 const ResetPasswordForm = ({ token }: { token: string }) => {
   const router = useRouter();
@@ -37,7 +37,8 @@ const ResetPasswordForm = ({ token }: { token: string }) => {
     );
 
   return (
-    <AuthForm
+    <AppForm
+      fullWidth
       form={form}
       onSubmit={onSubmit}
       submitLabel="Change password"
@@ -51,7 +52,7 @@ const ResetPasswordForm = ({ token }: { token: string }) => {
         autoComplete="new-password"
         hint={PASSWORD_HINT}
       />
-    </AuthForm>
+    </AppForm>
   );
 };
 

@@ -1,5 +1,6 @@
 "use client";
 
+import AppForm from "@/components/common/AppForm";
 import TextField from "@/components/common/TextField";
 import { RoutePaths } from "@/constants/routePaths";
 import { showSubmitError } from "@/lib/apiError";
@@ -12,7 +13,6 @@ import {
   type RegisterValues,
 } from "./auth.schemas";
 import { useRegister } from "./auth.service";
-import AuthForm from "./AuthForm";
 
 const RegisterForm = () => {
   const router = useRouter();
@@ -24,13 +24,14 @@ const RegisterForm = () => {
 
   const onSubmit = (values: RegisterValues) =>
     register.mutate(values, {
-      onSuccess: () => router.push(RoutePaths.HOME),
+      onSuccess: () => router.replace(RoutePaths.DASHBOARD),
       onError: (error) =>
         showSubmitError(error, form.setError, ["name", "email", "password"]),
     });
 
   return (
-    <AuthForm
+    <AppForm
+      fullWidth
       form={form}
       onSubmit={onSubmit}
       submitLabel="Create account"
@@ -57,7 +58,7 @@ const RegisterForm = () => {
         autoComplete="new-password"
         hint={PASSWORD_HINT}
       />
-    </AuthForm>
+    </AppForm>
   );
 };
 

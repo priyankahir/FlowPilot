@@ -1,5 +1,6 @@
 "use client";
 
+import AppForm from "@/components/common/AppForm";
 import TextField from "@/components/common/TextField";
 import { showSubmitError } from "@/lib/apiError";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -9,7 +10,6 @@ import {
   type ForgotPasswordValues,
 } from "./auth.schemas";
 import { useForgotPassword } from "./auth.service";
-import AuthForm from "./AuthForm";
 
 const ForgotPasswordForm = () => {
   const forgotPassword = useForgotPassword();
@@ -35,7 +35,8 @@ const ForgotPasswordForm = () => {
   }
 
   return (
-    <AuthForm
+    <AppForm
+      fullWidth
       form={form}
       onSubmit={onSubmit}
       submitLabel="Send reset link"
@@ -48,7 +49,7 @@ const ForgotPasswordForm = () => {
         type="email"
         autoComplete="email"
       />
-    </AuthForm>
+    </AppForm>
   );
 };
 

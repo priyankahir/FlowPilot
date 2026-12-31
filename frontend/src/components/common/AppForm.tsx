@@ -9,22 +9,24 @@ import type {
   UseFormReturn,
 } from "react-hook-form";
 
-type AuthFormProps<TValues extends FieldValues> = {
+type AppFormProps<TValues extends FieldValues> = {
   form: UseFormReturn<TValues>;
   onSubmit: SubmitHandler<TValues>;
   submitLabel: string;
   isBusy: boolean;
+  fullWidth?: boolean;
   children: ReactNode;
 };
 
-/** Frame shared by the sign-in forms: error message, fields and submit button. */
-const AuthForm = <TValues extends FieldValues>({
+/** Frame shared by forms that save to the API: error message, fields and submit button. */
+const AppForm = <TValues extends FieldValues>({
   form,
   onSubmit,
   submitLabel,
   isBusy,
+  fullWidth,
   children,
-}: AuthFormProps<TValues>) => {
+}: AppFormProps<TValues>) => {
   const formError = form.formState.errors.root?.message;
 
   return (
@@ -45,7 +47,12 @@ const AuthForm = <TValues extends FieldValues>({
           </p>
         )}
         {children}
-        <Button type="submit" size="lg" fullWidth isLoading={isBusy}>
+        <Button
+          type="submit"
+          size={fullWidth ? "lg" : "md"}
+          fullWidth={fullWidth}
+          isLoading={isBusy}
+        >
           {submitLabel}
         </Button>
       </form>
@@ -53,4 +60,4 @@ const AuthForm = <TValues extends FieldValues>({
   );
 };
 
-export default AuthForm;
+export default AppForm;

@@ -1,17 +1,14 @@
 "use client";
 
-import { showToast } from "@/components/feedback/showToast";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { RoutePaths } from "@/constants/routePaths";
-import { getApiErrorMessage } from "@/lib/apiError";
 import Link from "next/link";
-import { useCurrentUser, useLogout } from "./auth.service";
+import { useCurrentUser } from "./auth.service";
 
-/** Sign-in links for visitors, or the account name and a sign-out button. */
+/** Sign-in links for visitors, or the way back to the dashboard. */
 const AccountActions = () => {
   const { data: user, isPending } = useCurrentUser();
-  const logout = useLogout();
 
   if (isPending) return <Skeleton className="h-11 w-64" />;
 
@@ -24,17 +21,12 @@ const AccountActions = () => {
             {user.name}
           </strong>
         </p>
-        <Button
-          variant="outline"
-          isLoading={logout.isPending}
-          onClick={() =>
-            logout.mutate(undefined, {
-              onError: (error) => showToast("error", getApiErrorMessage(error)),
-            })
-          }
+        <Link
+          href={RoutePaths.DASHBOARD}
+          className={buttonVariants({ size: "lg" })}
         >
-          Sign out
-        </Button>
+          Open dashboard
+        </Link>
       </div>
     );
   }

@@ -1,0 +1,27 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { RoutePaths } from "./constants/routePaths";
+import { getLoginPath } from "./lib/loginRedirect";
+
+/**
+ * Sends people to the right page before anything is rendered. It only looks at
+ * whether a session cookie exists: the API decides whether it is valid.
+ */
+export function proxy(request: NextRequest) {
+  const hasSession = request.cookies.has("fp_access");
+  const { pathname, search } = request.nextUrl;
+  const isProtected = pathname.startsWith(RoutePaths.DASHBOARD);
+
+  if (isProtected && !hasSession) {
+    return NextResponse.redirect(
+      new URL(getLoginPath(pathname + search), request.url),
+    );
+  }
+  if (!isProtected && hasSession) {
+    return NextResponse.redirect(new URL(RoutePaths.DASHBOARD, request.url));
+  }
+  return NextResponse.next();
+}
+
+export const config = {
+  matcher: ["/dashboard/:path*", "/login", "/register"],
+};
