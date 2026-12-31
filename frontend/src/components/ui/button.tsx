@@ -16,7 +16,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         primary:
-          "border border-transparent bg-[linear-gradient(175.46deg,#f59e1a_3.49%,#d48108_96.14%)] text-(--color-primary-contrast) hover:shadow-sm hover:brightness-105",
+          "border border-transparent bg-(--color-primary) text-(--color-primary-contrast) hover:bg-(--color-primary-hover) hover:shadow-sm",
         outline:
           "border border-(--border-default) bg-(--bg-surface) text-(--text-primary) hover:border-(--color-primary-border) hover:text-(--text-link)",
         ghost:

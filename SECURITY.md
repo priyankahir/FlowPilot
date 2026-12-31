@@ -21,6 +21,7 @@
 | CSRF: every request other than GET must have the frontend's `Origin` | `backend/src/middleware/verifyOrigin.ts` |
 | Stricter limits for sign-in, registration and password reset per IP, and for failed sign-ins per email | `backend/src/middleware/rateLimiter.ts` |
 | Sign-in returns only to pages under `/dashboard`, never to another site | `frontend/src/lib/loginRedirect.ts` |
+| Plans can only be lowered by the user; the check is part of the database update | `backend/src/modules/subscriptions/subscription.service.ts` |
 | `.env` files ignored; only templates are tracked | `.gitignore` |
 
 ## Planned

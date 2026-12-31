@@ -42,7 +42,7 @@ backend/
 │   ├── database/           Connection and health probe
 │   ├── integrations/       External systems, such as email
 │   ├── middleware/         Authentication, validation, rate limiting, errors
-│   ├── modules/            One folder per domain: auth, users, health
+│   ├── modules/            One folder per domain: auth, users, subscriptions, health
 │   ├── utils/              AppError, response bodies, random tokens
 │   ├── routes.ts           Mounts modules under /api/v1
 │   ├── app.ts              Builds the Express app, without side effects
@@ -75,7 +75,7 @@ State has one home each: server data in TanStack Query, form state in React Hook
 
 ## Routes
 
-The home page, the account pages, `/dashboard` and `/dashboard/settings` exist today. The rest are planned.
+The home page, `/pricing`, the account pages, `/dashboard`, `/dashboard/billing` and `/dashboard/settings` exist today. The rest are planned.
 
 | Area | Paths |
 | --- | --- |

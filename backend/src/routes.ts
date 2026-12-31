@@ -1,10 +1,12 @@
 import { Router } from "express";
 import { authRoutes } from "./modules/auth/auth.routes.js";
 import { healthRoutes } from "./modules/health/health.routes.js";
+import { subscriptionRoutes } from "./modules/subscriptions/subscription.routes.js";
 import { userRoutes } from "./modules/users/user.routes.js";
 
 /** Everything here is mounted under /api/v1. */
 export const apiRoutes = Router()
   .use("/health", healthRoutes)
   .use("/auth", authRoutes)
-  .use("/users", userRoutes);
+  .use("/users", userRoutes)
+  .use("/subscriptions", subscriptionRoutes);

@@ -10,6 +10,7 @@ export const ErrorCode = {
   INVALID_RESET_TOKEN: "INVALID_RESET_TOKEN",
   /** Another request just refreshed this session: retry with the new cookies. */
   REFRESH_CONFLICT: "REFRESH_CONFLICT",
+  PLAN_CHANGE_NOT_ALLOWED: "PLAN_CHANGE_NOT_ALLOWED",
   RATE_LIMITED: "RATE_LIMITED",
   INTERNAL_ERROR: "INTERNAL_ERROR",
 } as const;

@@ -38,14 +38,14 @@ The API exits with a clear message if MongoDB is unreachable at startup, instead
 
 ## Frontend design (Built)
 
-The visual language and several patterns are adapted from an earlier Next.js project: design tokens, dark theme, Poppins, the amber gradient, `class-variance-authority` variants, a view component paired with a `useX` hook, and TanStack Query hooks in `*.service.ts` files.
+The visual language and several patterns are adapted from an earlier Next.js project: design tokens, dark theme, Poppins, `class-variance-authority` variants, a view component paired with a `useX` hook, and TanStack Query hooks in `*.service.ts` files.
 
 Choices made for FlowPilot:
 
 | Choice | Reason |
 | --- | --- |
-| Dark brown text on the amber gradient | White on `#f59e1a` has a contrast ratio of about 2.1:1; WCAG AA asks for 4.5:1 |
-| A darker amber, `--text-link`, for text | The brand amber is too light on white surfaces |
+| Deep indigo and soft lavender, defined only as tokens in `variables.css` | The whole theme changes in one file |
+| White text on the primary colour in light mode, dark text in dark mode | The dark theme's lighter indigo is too bright for white text; WCAG AA asks for 4.5:1 |
 | `features/` folders | Domain code stays together and route files stay thin |
 | Server-only `API_ORIGIN` | The browser never needs the backend address |
 | `dark:` follows the theme class | Keeps utilities in step with the theme toggle |
@@ -65,13 +65,23 @@ Details: [AUTHENTICATION_FLOW.md](docs/AUTHENTICATION_FLOW.md).
 
 ## Payments (Planned)
 
-**Razorpay test mode with the Orders API.** Each order buys one 30-day period. This demonstrates checkout, signature verification and webhooks without recurring mandates. The trade-off is that renewal is manual, which the interface will state.
+**A simulated gateway instead of Razorpay.** Razorpay asked for business verification before the account could be used, which was not possible for this project. The simulation will follow the same steps as Razorpay's Orders API (order, checkout, signed callback, signed webhook) behind one interface, so the real gateway can replace it. The checkout will state clearly that no money moves.
+
+**One order, one period.** Each order buys 30 days. There is no recurring charge, so renewal is manual, which the interface states.
 
 **Webhook synchronisation.** The browser callback and the webhook can arrive in either order, or only one may arrive. Both call the same idempotent activation function, which moves a payment from `created` to `paid` with one conditional update. Webhook event ids are stored under a unique index.
 
-## Plans and downgrades (Planned)
+## Plans and downgrades (Built / Planned)
 
-One entitlement service answers every plan question: website limit, minimum interval, AI access and job priority.
+**One source for limits (Built).** Limits are defined once in `plans.ts`, and one entitlement service answers every plan question: website limit, minimum interval, AI access and job priority. The pricing page describes the limits it receives from the API, so it cannot promise anything else.
+
+**Expiry without a job (Built).** A subscription counts only until its end date, which is compared on every check. An expired plan therefore loses its benefits at once, even if no background job runs.
+
+**Downgrades are immediate (Built).** Business to Pro keeps the remaining days. Moving to Free ends the paid plan. Nothing is refunded, and the interface says so before the user confirms.
+
+**Prices (Built).** The brief sets the limits but not the prices. ₹999 for Pro and ₹2,999 for Business are example values.
+
+**Excess websites (Planned, with the websites in phase 4).**
 
 When a plan's limit drops below the number of active websites, the oldest websites up to the new limit stay active and the rest are paused with the reason `plan_limit`. The user can choose a different website to keep. Nothing is deleted. Intervals shorter than the new plan allows are raised to its minimum. Upgrading resumes websites paused for `plan_limit`, but not those the user paused.
 
