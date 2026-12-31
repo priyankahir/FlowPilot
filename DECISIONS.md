@@ -63,13 +63,15 @@ Access and refresh tokens both live in HTTP-only cookies. The refresh token is r
 
 Details: [AUTHENTICATION_FLOW.md](docs/AUTHENTICATION_FLOW.md).
 
-## Payments (Planned)
+## Payments (Built)
 
-**A simulated gateway instead of Razorpay.** Razorpay asked for business verification before the account could be used, which was not possible for this project. The simulation will follow the same steps as Razorpay's Orders API (order, checkout, signed callback, signed webhook) behind one interface, so the real gateway can replace it. The checkout will state clearly that no money moves.
+**A simulated gateway instead of Razorpay.** Razorpay asked for business verification before the account could be used, which was not possible for this project. The simulation follows the same steps as Razorpay's Orders API (order, checkout, signed callback, signed webhook) behind one interface, so the real gateway can replace it. The checkout states clearly that no money moves. The webhook is a real HTTP request to the API's own endpoint, so it passes the same signature check as one from outside.
 
-**One order, one period.** Each order buys 30 days. There is no recurring charge, so renewal is manual, which the interface states.
+**One order, one period.** Each order buys 30 days. There is no recurring charge, so renewal is manual, which the interface states. Buying the current plan again adds 30 days to it. Buying a higher plan starts its 30 days today, and the remaining days of the old plan are not carried over or credited. The checkout says so before payment.
 
-**Webhook synchronisation.** The browser callback and the webhook can arrive in either order, or only one may arrive. Both call the same idempotent activation function, which moves a payment from `created` to `paid` with one conditional update. Webhook event ids are stored under a unique index.
+**One open order per user.** Starting an order for another plan cancels the open one. Otherwise someone could open a Pro order, upgrade to Business and then pay the old order. A partial unique index keeps the rule when requests race.
+
+**Webhook synchronisation.** The browser callback and the webhook can arrive in either order, or only one may arrive. Both call the same idempotent activation function, which moves a payment from `created` to `paid` with one conditional update. The payment, the plan and the webhook event are saved in one transaction. If anything fails, nothing is saved and the next delivery starts again. Webhook event ids are stored under a unique index.
 
 ## Plans and downgrades (Built / Planned)
 
@@ -111,6 +113,8 @@ Next steps, in order:
 4. Replace Agenda with a Redis-backed queue if database polling becomes the limit.
 
 ## Mocked services
+
+**Payments.** `simulated-gateway.ts` takes the place of a payment provider. Replacing it needs an object with the same three functions (create an order, check a confirmation, read a webhook), the provider's checkout window in `Checkout.tsx`, and the removal of `/payments/simulated-checkout`. A real provider also repeats failed webhooks; the simulation sends each one once.
 
 **Email.** No email is sent. In development the password reset link is written to the log. In production an error is logged without the link, so password reset needs a real provider in `email.service.ts` before deployment.
 

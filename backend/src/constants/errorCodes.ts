@@ -11,6 +11,10 @@ export const ErrorCode = {
   /** Another request just refreshed this session: retry with the new cookies. */
   REFRESH_CONFLICT: "REFRESH_CONFLICT",
   PLAN_CHANGE_NOT_ALLOWED: "PLAN_CHANGE_NOT_ALLOWED",
+  PAYMENT_DECLINED: "PAYMENT_DECLINED",
+  /** The order was paid or replaced by a newer one. */
+  ORDER_CLOSED: "ORDER_CLOSED",
+  INVALID_SIGNATURE: "INVALID_SIGNATURE",
   RATE_LIMITED: "RATE_LIMITED",
   INTERNAL_ERROR: "INTERNAL_ERROR",
 } as const;

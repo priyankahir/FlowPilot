@@ -2,7 +2,6 @@
 
 import AppForm from "@/components/common/AppForm";
 import TextField from "@/components/common/TextField";
-import { RoutePaths } from "@/constants/routePaths";
 import { showSubmitError } from "@/lib/apiError";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useRouter } from "next/navigation";
@@ -14,7 +13,8 @@ import {
 } from "./auth.schemas";
 import { useRegister } from "./auth.service";
 
-const RegisterForm = () => {
+/** `returnTo` must already be checked, because it can come from the address bar. */
+const RegisterForm = ({ returnTo }: { returnTo: string }) => {
   const router = useRouter();
   const register = useRegister();
   const form = useForm({
@@ -24,7 +24,7 @@ const RegisterForm = () => {
 
   const onSubmit = (values: RegisterValues) =>
     register.mutate(values, {
-      onSuccess: () => router.replace(RoutePaths.DASHBOARD),
+      onSuccess: () => router.replace(returnTo),
       onError: (error) =>
         showSubmitError(error, form.setError, ["name", "email", "password"]),
     });

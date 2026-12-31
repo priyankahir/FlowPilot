@@ -72,7 +72,7 @@ it("shows a rejected sign-in above the form and stays on the page", async () => 
 });
 
 it("checks registration before sending it", async () => {
-  renderInApp(<RegisterForm />);
+  renderInApp(<RegisterForm returnTo="/dashboard" />);
   await userEvent.type(screen.getByLabelText("Password"), "password1");
   await submit("Create account");
 
@@ -91,7 +91,7 @@ it("shows an email that is already registered on its field", async () => {
   post.mockRejectedValue(
     apiFailure("EMAIL_TAKEN", message, { email: [message] }),
   );
-  renderInApp(<RegisterForm />);
+  renderInApp(<RegisterForm returnTo="/dashboard" />);
   await userEvent.type(screen.getByLabelText("Name"), "Demo");
   await userEvent.type(screen.getByLabelText("Email"), "demo@example.com");
   await userEvent.type(screen.getByLabelText("Password"), "Password1");

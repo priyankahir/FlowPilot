@@ -9,4 +9,8 @@ export const RoutePaths = {
   DASHBOARD: "/dashboard",
   BILLING: "/dashboard/billing",
   SETTINGS: "/dashboard/settings",
+  CHECKOUT: "/dashboard/billing/checkout",
 } as const;
+
+export const getCheckoutPath = (planId: string): string =>
+  `${RoutePaths.CHECKOUT}?plan=${encodeURIComponent(planId)}`;

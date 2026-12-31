@@ -6,6 +6,8 @@ const valid = {
   MONGODB_URI: "mongodb+srv://user:s3cret@cluster.example/flowpilot",
   FRONTEND_ORIGIN: "https://flowpilot.example/",
   JWT_ACCESS_SECRET: "x".repeat(32),
+  PAYMENT_KEY_SECRET: "y".repeat(32),
+  PAYMENT_WEBHOOK_SECRET: "z".repeat(32),
 };
 
 describe("parseEnv", () => {

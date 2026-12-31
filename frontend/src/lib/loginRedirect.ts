@@ -2,9 +2,15 @@ import { RoutePaths } from "@/constants/routePaths";
 
 const PROTECTED_PATH = /^\/dashboard(?=$|[/?])/;
 
+const withReturnPath = (path: string, returnTo: string): string =>
+  `${path}?${new URLSearchParams({ next: returnTo })}`;
+
 /** The sign-in page, with a note of where to return afterwards. */
 export const getLoginPath = (returnTo: string): string =>
-  `${RoutePaths.LOGIN}?${new URLSearchParams({ next: returnTo })}`;
+  withReturnPath(RoutePaths.LOGIN, returnTo);
+
+export const getRegisterPath = (returnTo: string): string =>
+  withReturnPath(RoutePaths.REGISTER, returnTo);
 
 /**
  * Where to go after signing in. The value comes from the address bar, so only
