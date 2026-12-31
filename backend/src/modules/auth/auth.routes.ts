@@ -1,0 +1,44 @@
+import { Router } from "express";
+import {
+  createAuthRateLimiter,
+  createLoginFailureLimiter,
+} from "../../middleware/rateLimiter.js";
+import { validateBody } from "../../middleware/validateRequest.js";
+import * as controller from "./auth.controller.js";
+import {
+  forgotPasswordSchema,
+  loginSchema,
+  registerSchema,
+  resetPasswordSchema,
+} from "./auth.validation.js";
+
+const authLimiter = createAuthRateLimiter();
+
+export const authRoutes = Router()
+  .post(
+    "/register",
+    authLimiter,
+    validateBody(registerSchema),
+    controller.register,
+  )
+  .post(
+    "/login",
+    authLimiter,
+    validateBody(loginSchema),
+    createLoginFailureLimiter(),
+    controller.login,
+  )
+  .post("/refresh", controller.refresh)
+  .post("/logout", controller.logout)
+  .post(
+    "/forgot-password",
+    authLimiter,
+    validateBody(forgotPasswordSchema),
+    controller.forgotPassword,
+  )
+  .post(
+    "/reset-password",
+    authLimiter,
+    validateBody(resetPasswordSchema),
+    controller.resetPassword,
+  );

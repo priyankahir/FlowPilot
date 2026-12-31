@@ -14,6 +14,15 @@ const envSchema = z.object({
     ),
   TRUST_PROXY_HOPS: z.coerce.number().int().min(0).default(0),
   RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(300),
+  AUTH_RATE_LIMIT_PER_15_MINUTES: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(30),
+  FRONTEND_ORIGIN: z
+    .url({ protocol: /^https?$/ })
+    .transform((url) => new URL(url).origin),
+  JWT_ACCESS_SECRET: z.string().min(32, "must be at least 32 characters"),
 });
 
 export type Env = z.infer<typeof envSchema>;
