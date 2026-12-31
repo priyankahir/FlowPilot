@@ -1,6 +1,6 @@
 # Authentication flow
 
-**Status: the API is built. The sign-in pages are next.**
+**Status: the API and the sign-in pages are built. Protected pages are next.**
 
 ## Tokens
 
@@ -40,7 +40,15 @@ Each sign-in has one session document. A refresh replaces its token hash with a 
 | Replaced less than 10 seconds ago | 409 `REFRESH_CONFLICT`, session kept |
 | Any other token for the session | Treated as theft: session revoked, 401 |
 
-The 409 exists because two browser tabs can refresh at the same moment, which looks like reuse. The client should repeat its request with the cookies the other tab received.
+The 409 exists because two browser tabs can refresh at the same moment, which looks like reuse.
+
+## In the browser
+
+`frontend/src/lib/apiClient.ts` renews the session, so the rest of the frontend never handles expiry:
+
+1. A request answered with 401 `UNAUTHENTICATED` triggers one refresh, shared by all requests waiting at that moment.
+2. After the refresh, each request is repeated once. After a 409 it first waits half a second for the other tab's cookies.
+3. If the refresh fails, the caller gets that error. A 401 means the visitor is signed out.
 
 ## Other flows
 

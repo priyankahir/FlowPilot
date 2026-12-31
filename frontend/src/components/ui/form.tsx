@@ -42,7 +42,12 @@ const useFormField = () => {
   const formState = useFormState({ name: field.name });
   const { error } = getFieldState(field.name, formState);
 
-  return { error, controlId: `${id}-control`, messageId: `${id}-message` };
+  return {
+    error,
+    controlId: `${id}-control`,
+    hintId: `${id}-hint`,
+    messageId: `${id}-message`,
+  };
 };
 
 const FormItem = (props: ComponentProps<"div">) => (
@@ -77,13 +82,28 @@ const FormLabel = ({
   );
 };
 
-const FormControl = (props: ComponentProps<typeof Slot.Root>) => {
-  const { error, controlId, messageId } = useFormField();
+const FormControl = ({
+  hasHint = false,
+  ...props
+}: ComponentProps<typeof Slot.Root> & { hasHint?: boolean }) => {
+  const { error, controlId, hintId, messageId } = useFormField();
   return (
     <Slot.Root
       id={controlId}
       aria-invalid={Boolean(error)}
-      aria-describedby={error ? messageId : undefined}
+      aria-describedby={cn(hasHint && hintId, error && messageId) || undefined}
+      {...props}
+    />
+  );
+};
+
+/** Needs `hasHint` on the FormControl, so that screen readers announce it. */
+const FormHint = ({ className, ...props }: ComponentProps<"p">) => {
+  const { hintId } = useFormField();
+  return (
+    <p
+      id={hintId}
+      className={cn("mt-1 text-xs text-(--text-secondary)", className)}
       {...props}
     />
   );
@@ -104,4 +124,12 @@ const FormMessage = ({ className, ...props }: ComponentProps<"p">) => {
   );
 };
 
-export { Form, FormControl, FormField, FormItem, FormLabel, FormMessage };
+export {
+  Form,
+  FormControl,
+  FormField,
+  FormHint,
+  FormItem,
+  FormLabel,
+  FormMessage,
+};

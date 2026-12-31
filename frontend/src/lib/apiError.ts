@@ -22,6 +22,10 @@ const getApiErrorResponse = (error: unknown) => {
   return isApiErrorResponse(data) ? data : undefined;
 };
 
+/** The API's stable error code. Branch on this, never on messages. */
+export const getApiErrorCode = (error: unknown): string | undefined =>
+  getApiErrorResponse(error)?.code;
+
 /** A message that is safe and useful to show to the user. */
 export function getApiErrorMessage(error: unknown): string {
   if (isAxiosError(error) && !error.response) return NETWORK_MESSAGE;
@@ -52,4 +56,15 @@ export function applyFieldErrors<T extends FieldValues>(
     applied = true;
   }
   return applied;
+}
+
+/** Shows a failed submit on its fields, or above the form when it belongs to no field. */
+export function showSubmitError<T extends FieldValues>(
+  error: unknown,
+  setError: UseFormSetError<T>,
+  fields: readonly Path<T>[],
+): void {
+  if (!applyFieldErrors(error, setError, fields)) {
+    setError("root", { type: "server", message: getApiErrorMessage(error) });
+  }
 }

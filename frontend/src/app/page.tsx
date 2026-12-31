@@ -1,8 +1,9 @@
 import Logo from "@/components/common/Logo";
 import ThemeToggle from "@/components/common/ThemeToggle";
+import AccountActions from "@/features/auth/AccountActions";
 import SystemStatusCard from "@/features/system-status/SystemStatusCard";
 
-/** Interim page: replaced by the (marketing) landing page once sign-up exists. */
+/** Interim page: replaced by the (marketing) landing page once there is a product to show. */
 const HomePage = () => (
   <div className="app-background flex min-h-dvh flex-col px-4 py-6 lg:px-8">
     <header className="flex items-center justify-between">
@@ -16,9 +17,11 @@ const HomePage = () => (
         </h1>
         <p className="text-(--text-secondary)">
           FlowPilot is being built to audit websites on a schedule and turn the
-          results into prioritised recommendations. Accounts are not open yet.
+          results into prioritised recommendations. You can create an account
+          today; audits are not available yet.
         </p>
       </div>
+      <AccountActions />
       <SystemStatusCard />
     </main>
   </div>
