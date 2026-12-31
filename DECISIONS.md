@@ -26,7 +26,7 @@ Newer majors exist, but `typescript-eslint` and `eslint-config-next` currently s
 
 ### Local MongoDB through mongodb-memory-server-core (Built)
 
-Tests and `yarn db:local` run a real MongoDB server without a manual installation. The `-core` package is used because the standard one downloads a large binary during every `yarn install`, including in CI jobs that never need it.
+Tests and `yarn db:local` run a real MongoDB server without a manual installation. Setting `TEST_MONGODB_URI` runs the tests against another server instead; its database name must end in `_test`, because the tests empty it. The `-core` package is used because the standard one downloads a large binary during every `yarn install`, including in CI jobs that never need it.
 
 ### jsdom 29 (Built)
 
@@ -51,9 +51,15 @@ Choices made for FlowPilot:
 | `dark:` follows the theme class | Keeps utilities in step with the theme toggle |
 | Plain English strings, no i18n library | Only one language is required |
 
-## Authentication (Planned)
+## Authentication (Built)
 
-Access and refresh tokens both live in HTTP-only cookies. The refresh token is random, stored as a hash, and replaced on every use. Reusing a replaced token revokes the whole session family. Details: [AUTHENTICATION_FLOW.md](docs/AUTHENTICATION_FLOW.md).
+Access and refresh tokens both live in HTTP-only cookies. The refresh token is random, stored as a hash, and replaced on every use.
+
+**One document per sign-in.** The token hash is replaced in place instead of inserting a new document for every refresh. Rotation is then one atomic update with no transaction, and the session id inside the token still lets any old token be traced and rejected. The cost is that only the latest replacement is remembered.
+
+**Origin check instead of CSRF tokens.** The frontend and API share one origin, so comparing the `Origin` header is enough and needs no extra state. API tools must send the header themselves.
+
+Details: [AUTHENTICATION_FLOW.md](docs/AUTHENTICATION_FLOW.md).
 
 ## Payments (Planned)
 
@@ -94,7 +100,7 @@ Next steps, in order:
 
 ## Mocked services
 
-None in the code today. Planned: email is written to the development log instead of being sent.
+**Email.** No email is sent. In development the password reset link is written to the log. In production an error is logged without the link, so password reset needs a real provider in `email.service.ts` before deployment.
 
 ## Deviations from the brief
 

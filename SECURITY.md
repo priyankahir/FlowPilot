@@ -13,31 +13,27 @@
 | Body validation that drops unknown fields | `backend/src/middleware/validateRequest.ts` |
 | Unexpected errors logged, generic message returned | `backend/src/middleware/errorHandler.ts` |
 | Request logs hold method, path and status only, never headers or query strings | `backend/src/app.ts` |
+| Passwords hashed with bcrypt, cost 12. Passwords over 72 bytes are rejected because bcrypt ignores the rest | `backend/src/modules/auth/password.ts`, `auth.validation.ts` |
+| Tokens only in `HttpOnly`, `SameSite=Lax` cookies, `Secure` in production; the refresh cookie is limited to `/api/v1/auth` | `backend/src/modules/auth/auth.cookies.ts` |
+| Refresh tokens stored as hashes and replaced on every use; reuse ends the session | `backend/src/modules/auth/refresh-session.service.ts` |
+| Reset links are single-use, expire after 30 minutes and end every session | `backend/src/modules/auth/password-reset.service.ts` |
+| Login and forgot-password give the same answer whether or not an account exists | `backend/src/modules/auth/` |
+| CSRF: every request other than GET must have the frontend's `Origin` | `backend/src/middleware/verifyOrigin.ts` |
+| Stricter limits for sign-in, registration and password reset per IP, and for failed sign-ins per email | `backend/src/middleware/rateLimiter.ts` |
 | `.env` files ignored; only templates are tracked | `.gitignore` |
 
 ## Planned
 
-### Passwords and sessions
-
-- bcrypt with a cost of 12. Passwords over 72 bytes are rejected, because bcrypt ignores the rest.
-- Login and forgot-password give the same answer whether or not an account exists.
-- Refresh and password-reset tokens are random 256-bit values stored as SHA-256 hashes. Reset tokens are single-use and expire after 30 minutes.
-- A password reset revokes every session.
-
-### Cookies and CSRF
-
-- `HttpOnly`, `SameSite=Lax`, and `Secure` in production. The refresh cookie is limited to `/api/v1/auth`.
-- State-changing requests must carry an `Origin` that matches the frontend. The payment webhook is exempt because it uses a signature instead of cookies.
-
 ### Authorisation and ownership
 
-- Express checks roles and ownership on every request. Route protection in Next.js is only for navigation.
+- Express checks ownership on every request. Route protection in Next.js is only for navigation.
 - Queries include the owner: `findOne({ _id, userId })`. Another user's resource returns 404, so its existence is not revealed.
+- Admin routes check the role in the database as well as in the token.
 - Plan limits are enforced in backend services.
 
 ### Rate limiting
 
-Stricter limits on login, registration, password reset and manual audits, by IP and by account.
+A stricter limit on manual audits.
 
 ### SSRF
 
@@ -51,7 +47,7 @@ The audit engine fetches addresses supplied by users, which makes this the highe
 
 ### Webhooks
 
-The HMAC signature is verified over the raw body with a constant-time comparison before parsing. Event ids are unique, and the amount and currency are compared with the stored order.
+The payment webhook will be exempt from the `Origin` check because it uses a signature instead of cookies. The HMAC signature is verified over the raw body with a constant-time comparison before parsing. Event ids are unique, and the amount and currency are compared with the stored order.
 
 ### AI
 
@@ -59,6 +55,9 @@ Page text can contain instructions aimed at the model. It is passed as data, out
 
 ## Known limitations
 
+- Registration reveals that an email already has an account. Hiding this needs email verification.
+- An access token stays valid until it expires, up to 15 minutes after logout, password reset or deactivation.
+- Ten failed sign-ins block an email for 15 minutes, so someone can deliberately block another person's sign-in for that time.
 - Rate-limit counters are held in memory, so they reset on restart and are not shared between instances.
 - `TRUST_PROXY_HOPS` must match the deployment. If clients can reach the API directly while it is 1 or more, they can forge their address and avoid rate limits.
 - The frontend does not have a Content Security Policy yet. It is scheduled for hardening, because it depends on the payment script.
