@@ -23,7 +23,8 @@ const Input = ({
           "focus-visible:ring-2 focus-visible:ring-(--color-primary) focus-visible:ring-offset-1 focus-visible:ring-offset-(--bg-app) focus-visible:outline-none",
           "aria-invalid:border-(--rejected-icon)",
           "disabled:cursor-not-allowed disabled:bg-(--bg-surface-hover) disabled:text-(--text-muted)",
-          isPassword && "pr-11",
+          // Edge adds its own reveal button, which would sit next to ours.
+          isPassword && "pr-11 [&::-ms-reveal]:hidden",
           className,
         )}
         {...props}
