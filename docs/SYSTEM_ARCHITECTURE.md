@@ -4,14 +4,14 @@
 flowchart LR
   Browser -->|"pages and /api/v1"| Next[Next.js]
   Next -->|rewrite| API[Express API]
-  Gateway[Payment gateway] -->|webhook| API
+  Gateway["Payment gateway (simulated)"] -->|signed webhook| API
   API --> DB[(MongoDB)]
   Worker["Audit worker (planned)"] --> DB
   Worker --> Sites[Public websites]
   Worker --> AI[AI provider]
 ```
 
-Today the Next.js application, the API with its health module, and the MongoDB connection exist. The worker, gateway and AI provider arrive in later phases.
+The website, the API and the database exist today. The payment gateway is simulated inside the API but reports payments through the same signed webhook. The worker and AI provider arrive in later phases.
 
 ## Processes
 
@@ -40,10 +40,10 @@ backend/
 │   ├── config/             Environment and logger
 │   ├── constants/          Error codes
 │   ├── database/           Connection and health probe
-│   ├── integrations/       External systems, such as email
+│   ├── integrations/       External systems: email and payments
 │   ├── middleware/         Authentication, validation, rate limiting, errors
-│   ├── modules/            One folder per domain: auth, users, subscriptions, health
-│   ├── utils/              AppError, response bodies, random tokens
+│   ├── modules/            One folder per domain: auth, users, subscriptions, payments, health
+│   ├── utils/              AppError, response bodies, pagination, random tokens
 │   ├── routes.ts           Mounts modules under /api/v1
 │   ├── app.ts              Builds the Express app, without side effects
 │   └── server.ts           Startup and graceful shutdown
@@ -75,12 +75,12 @@ State has one home each: server data in TanStack Query, form state in React Hook
 
 ## Routes
 
-The home page, `/pricing`, the account pages, `/dashboard`, `/dashboard/billing` and `/dashboard/settings` exist today. The rest are planned.
+The home page, `/pricing`, the account pages, `/dashboard`, `/dashboard/billing`, `/dashboard/billing/checkout` and `/dashboard/settings` exist today. The rest are planned.
 
 | Area | Paths |
 | --- | --- |
 | Public | `/`, `/pricing`, `/login`, `/register`, `/forgot-password`, `/reset-password` |
-| Dashboard | `/dashboard`, `/dashboard/websites`, `/dashboard/websites/new`, `/dashboard/websites/[websiteId]`, `/dashboard/websites/[websiteId]/audits/[auditId]`, `/dashboard/billing`, `/dashboard/settings` |
+| Dashboard | `/dashboard`, `/dashboard/websites`, `/dashboard/websites/new`, `/dashboard/websites/[websiteId]`, `/dashboard/websites/[websiteId]/audits/[auditId]`, `/dashboard/billing`, `/dashboard/billing/checkout`, `/dashboard/settings` |
 | Admin | `/admin`, `/admin/users`, `/admin/users/[userId]` |
 
 `proxy.ts`, the Next.js 16 name for middleware, redirects signed-out visitors. The API remains the authority on access.

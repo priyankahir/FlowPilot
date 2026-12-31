@@ -2,7 +2,7 @@
 
 Base path: `/api/v1`.
 
-Every request other than GET must carry an `Origin` header equal to `FRONTEND_ORIGIN`, otherwise the answer is 403. Browsers send it automatically; API tools such as Postman need it added.
+Every request other than GET must carry an `Origin` header equal to `FRONTEND_ORIGIN`, otherwise the answer is 403. The payment webhook is the only exception, because its signature protects it. Browsers send it automatically; API tools such as Postman need it added.
 
 ## Responses
 
@@ -21,15 +21,16 @@ Every request other than GET must carry an `Origin` header equal to `FRONTEND_OR
 
 `error` is present only for validation failures. Clients should branch on `code`; `message` is written for people. Every response has an `X-Request-Id` header that matches the server log.
 
-Paginated lists will return `data: { results, page, pageSize, total, totalPages }`.
+Paginated lists take `?page=1&pageSize=10` and return `data: { results, page, pageSize, total, totalPages }`. Invalid values fall back to the defaults.
 
 ## Status codes
 
 | Status | Meaning | Status of use |
 | --- | --- | --- |
 | 200, 201, 202 | Success, created, queued | 200 and 201 in use |
-| 400 | Malformed request, or an invalid reset link | In use |
+| 400 | Malformed request, invalid reset link or invalid signature | In use |
 | 401 | Not signed in, or wrong credentials | In use |
+| 402 | The payment was declined | In use |
 | 403 | Wrong origin, or role or plan does not allow it | In use for origin |
 | 404 | Missing, or owned by someone else | In use |
 | 409 | Conflict, such as an email already registered | In use |
@@ -57,6 +58,11 @@ Paginated lists will return `data: { results, page, pageSize, total, totalPages 
 | GET | `/subscriptions/plans` | `{ currency, periodDays, plans }`. Prices are in paise |
 | GET | `/subscriptions/me` | Signed-in user. `{ plan, currentPeriodEnd }` with the limits in force now |
 | POST | `/subscriptions/me/downgrade` | Signed-in user. `{ plan }`, `free` or `pro`. 409 `PLAN_CHANGE_NOT_ALLOWED` unless it is below the current plan |
+| POST | `/payments/orders` | Signed-in user. `{ plan }`, `pro` or `business`. 201 with the order. The price comes from the server. 409 `PLAN_CHANGE_NOT_ALLOWED` if it is below the current plan |
+| POST | `/payments/simulated-checkout` | Signed-in user. `{ orderId, outcome }`, `success` or `failure`. Stands in for the provider's payment window and returns `{ orderId, paymentId, signature }`. 402 `PAYMENT_DECLINED`, 409 `ORDER_CLOSED` |
+| POST | `/payments/verify` | Signed-in user. `{ orderId, paymentId, signature }`. Activates the plan and returns the same data as `/subscriptions/me`. 400 `INVALID_SIGNATURE`, 409 `ORDER_CLOSED` |
+| GET | `/payments` | Signed-in user. Their payments, newest first, paginated |
+| POST | `/payments/webhook` | Payment provider. `X-Payment-Signature` is the HMAC-SHA256 of the raw body. A repeated event is answered with 200 and ignored |
 
 Register, login, refresh, change password and `/users/me` return `data: { id, name, email, role }`. Tokens travel only in cookies.
 
@@ -64,9 +70,6 @@ Register, login, refresh, change password and `/users/me` return `data: { id, na
 
 | Method | Path | Access |
 | --- | --- | --- |
-| POST | `/payments/orders`, `/payments/verify` | User |
-| GET | `/payments` | User |
-| POST | `/payments/webhook` | Gateway signature |
 | GET, POST | `/websites` | User |
 | GET, PATCH, DELETE | `/websites/:websiteId` | Owner |
 | GET, POST | `/websites/:websiteId/audits` | Owner |

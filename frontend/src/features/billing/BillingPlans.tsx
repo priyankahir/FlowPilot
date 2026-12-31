@@ -2,12 +2,14 @@
 
 import ConfirmDialog from "@/components/common/ConfirmDialog";
 import { showToast } from "@/components/feedback/showToast";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getCheckoutPath } from "@/constants/routePaths";
 import { getApiErrorMessage } from "@/lib/apiError";
 import { formatDate } from "@/lib/format";
 import { RefreshCw } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { useDowngrade, useSubscription, type Plan } from "./billing.service";
 import PlanGrid from "./PlanGrid";
@@ -29,13 +31,18 @@ const BillingPlans = () => {
   };
 
   const renderAction = (plan: Plan, plans: Plan[]) => {
-    if (!currentPlan || plan.id === currentPlan.id) return null;
+    if (!currentPlan || (plan.id === currentPlan.id && plan.price === 0)) {
+      return null;
+    }
     const rank = (id: string) => plans.findIndex((item) => item.id === id);
-    if (rank(plan.id) > rank(currentPlan.id)) {
+    if (rank(plan.id) >= rank(currentPlan.id)) {
       return (
-        <p className="flex h-10 items-center justify-center text-sm text-(--text-secondary)">
-          Not on sale yet
-        </p>
+        <Link
+          href={getCheckoutPath(plan.id)}
+          className={buttonVariants({ fullWidth: true })}
+        >
+          {plan.id === currentPlan.id ? "Add days" : `Upgrade to ${plan.name}`}
+        </Link>
       );
     }
     return (

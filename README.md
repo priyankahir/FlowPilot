@@ -20,8 +20,8 @@ The project is built in phases, and this README describes only what works today.
 | --- | --- | --- |
 | 1. Foundation | Both applications, design system, error handling, tests | Done |
 | 2. Authentication | Accounts, rotating refresh sessions, roles, dashboard layout | Done |
-| 3. Billing | Free, Pro and Business plans, simulated checkout, webhooks | In progress: plans, pricing and downgrades done, checkout next |
-| 4. Audits | SSRF-safe crawler, transparent scoring, scheduled jobs | Planned |
+| 3. Billing | Free, Pro and Business plans, simulated checkout, webhooks | Done |
+| 4. Audits | SSRF-safe crawler, transparent scoring, scheduled jobs | Next |
 | 5. AI recommendations | Validated suggestions from the audit report | Planned |
 | 6. Dashboard and admin | Audit history, reports, admin area | Planned |
 
@@ -55,6 +55,8 @@ The browser only talks to one origin, so cookies stay first-party and CORS is no
 | Session renewal shared by simultaneous requests | [frontend/src/lib/apiClient.ts](frontend/src/lib/apiClient.ts) |
 | Route protection and safe return after sign-in | [frontend/src/proxy.ts](frontend/src/proxy.ts), [loginRedirect.ts](frontend/src/lib/loginRedirect.ts) |
 | Plan limits, defined once and checked in one service | [backend/src/modules/subscriptions/plans.ts](backend/src/modules/subscriptions/plans.ts), [entitlement.service.ts](backend/src/modules/subscriptions/entitlement.service.ts) |
+| Payments that count once, whichever report arrives first | [backend/src/modules/payments/payment.service.ts](backend/src/modules/payments/payment.service.ts), [payments.test.ts](backend/tests/payments.test.ts) |
+| Simulated payment gateway with signed messages | [backend/src/integrations/payments/simulated-gateway.ts](backend/src/integrations/payments/simulated-gateway.ts) |
 | Accessible form components | [frontend/src/components/ui/form.tsx](frontend/src/components/ui/form.tsx) |
 | Why each choice was made | [DECISIONS.md](DECISIONS.md) |
 
@@ -90,7 +92,7 @@ cp backend/.env.example backend/.env
 cp frontend/.env.example frontend/.env.local
 ```
 
-Set `JWT_ACCESS_SECRET` in `backend/.env` to a random value:
+Set `JWT_ACCESS_SECRET`, `PAYMENT_KEY_SECRET` and `PAYMENT_WEBHOOK_SECRET` in `backend/.env`, each to its own random value:
 
 ```bash
 node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
@@ -104,7 +106,7 @@ Choose one:
 
 - **Bundled local database.** `yarn db:local` runs a real MongoDB on port 27017 and keeps its data in `backend/.data`. The first run downloads the MongoDB binary (about 900 MB on Windows) into `~/.cache/mongodb-binaries`, and `yarn test` reuses it.
 - **MongoDB Atlas.** Set `MONGODB_URI` in `backend/.env` to the connection string of a free cluster.
-- **Your own server.** It must be a replica set, because payment and plan changes will use transactions.
+- **Your own server.** It must be a replica set, because payments use transactions.
 
 Tests use the bundled database unless `TEST_MONGODB_URI` is set. Its database name must end in `_test`, because every run empties it.
 
@@ -154,6 +156,8 @@ Set `SEED_PASSWORD` in `backend/.env`, then run `yarn seed`. It creates or reset
 | `admin@flowpilot.test` | Admin |
 
 Sign in at http://localhost:3000/login. The script refuses to run in production.
+
+Payments are simulated: any account can buy a plan on the billing page, and no money moves. The checkout can also simulate a declined payment.
 
 No email is sent. After using "Forgot password?", copy the reset link from the backend log.
 

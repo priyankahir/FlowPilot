@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import { ErrorCode } from "../../constants/errorCodes.js";
+import { isDuplicateKeyError } from "../../database/isDuplicateKeyError.js";
 import { AppError } from "../../utils/AppError.js";
 import { type UserDocument, UserModel } from "../users/user.model.js";
 import { type PublicUser, toPublicUser } from "../users/user.service.js";
@@ -19,8 +20,6 @@ import {
 } from "./refresh-session.service.js";
 
 export type AuthResult = { user: PublicUser; tokens: AuthTokens };
-
-const DUPLICATE_KEY = 11000;
 
 const toAuthResult = (
   user: UserDocument,
@@ -49,10 +48,7 @@ export async function register(
       passwordHash,
     });
   } catch (error) {
-    if (
-      error instanceof mongoose.mongo.MongoServerError &&
-      error.code === DUPLICATE_KEY
-    ) {
+    if (isDuplicateKeyError(error)) {
       const message = "An account with this email already exists";
       throw new AppError(409, ErrorCode.EMAIL_TAKEN, message, {
         email: [message],

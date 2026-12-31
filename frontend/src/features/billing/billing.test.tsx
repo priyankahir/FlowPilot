@@ -2,10 +2,12 @@ import { apiClient } from "@/lib/apiClient";
 import QueryProvider from "@/providers/QueryProvider";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { AxiosError } from "axios";
+import { AxiosError, type AxiosResponse } from "axios";
 import { afterEach, expect, it, vi } from "vitest";
 import type { Plan } from "./billing.service";
 import BillingPlans from "./BillingPlans";
+import Checkout from "./Checkout";
+import PaymentHistory from "./PaymentHistory";
 import PricingPlans from "./PricingPlans";
 
 const free: Plan = {
@@ -79,17 +81,25 @@ it("describes each plan from the limits of the API", async () => {
 
   const businessPlan = await findPlan("Business");
   expect(businessPlan.getByText("₹2,999")).toBeInTheDocument();
+  expect(businessPlan.getByRole("link")).toHaveAttribute(
+    "href",
+    "/dashboard/billing/checkout?plan=business",
+  );
   expect(businessPlan.getByText("Unlimited websites")).toBeInTheDocument();
   expect(
     businessPlan.getByText("Audits up to every 15 minutes"),
   ).toBeInTheDocument();
 });
 
-it("offers a user on Free nothing to change to", async () => {
+it("offers a user on Free only upgrades", async () => {
   serve(free, null);
   renderBilling();
   expect(await screen.findByText(/no time limit\.$/)).toBeInTheDocument();
   await findPlan("Pro");
+  expect(screen.getAllByRole("link").map((link) => link.textContent)).toEqual([
+    "Upgrade to Pro",
+    "Upgrade to Business",
+  ]);
   expect(screen.queryByRole("button")).not.toBeInTheDocument();
 });
 
@@ -148,4 +158,129 @@ it("explains a failure to load and can retry", async () => {
   }
 
   expect(await screen.findByText(/no time limit\.$/)).toBeInTheDocument();
+});
+
+const orderedPayment = {
+  id: "1",
+  orderId: "order_1",
+  plan: "pro",
+  amount: 99900,
+  currency: "INR",
+  status: "created",
+  createdAt: "2027-01-11T10:00:00.000Z",
+};
+
+const renderCheckout = (planId: unknown) =>
+  render(
+    <QueryProvider>
+      <Checkout planId={planId} />
+    </QueryProvider>,
+  );
+
+it("pays in the steps of a real provider and shows the new plan", async () => {
+  serve(free, null);
+  const confirmation = { orderId: "order_1", paymentId: "p", signature: "s" };
+  post
+    .mockResolvedValueOnce({ data: { data: orderedPayment } })
+    .mockResolvedValueOnce({ data: { data: confirmation } })
+    .mockResolvedValueOnce({
+      data: {
+        data: { plan: pro, currentPeriodEnd: "2027-02-10T10:00:00.000Z" },
+      },
+    });
+  renderCheckout("pro");
+  expect(await screen.findByText(/No money moves/)).toBeInTheDocument();
+
+  await userEvent.click(
+    screen.getByRole("button", { name: "Pay ₹999 (simulated)" }),
+  );
+
+  expect(await screen.findByRole("status")).toHaveTextContent(
+    /You are on the Pro plan.*10 February 2027/,
+  );
+  expect(post.mock.calls).toEqual([
+    ["/payments/orders", { plan: "pro" }],
+    [
+      "/payments/simulated-checkout",
+      { orderId: "order_1", outcome: "success" },
+    ],
+    ["/payments/verify", confirmation],
+  ]);
+});
+
+it("explains a declined payment and lets the user try again", async () => {
+  serve(free, null);
+  post
+    .mockResolvedValueOnce({ data: { data: orderedPayment } })
+    .mockRejectedValueOnce(
+      new AxiosError("failed", undefined, undefined, undefined, {
+        status: 402,
+        data: {
+          success: false,
+          code: "PAYMENT_DECLINED",
+          message: "The payment was declined. Nothing was charged.",
+        },
+      } as AxiosResponse),
+    );
+  renderCheckout("pro");
+
+  await userEvent.click(
+    await screen.findByRole("button", { name: "Simulate a declined payment" }),
+  );
+
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "Nothing was charged",
+  );
+  expect(screen.getByRole("button", { name: /^Pay/ })).toBeEnabled();
+});
+
+it("says what happens to the days of the current plan", async () => {
+  serve(pro, "2027-02-10T10:00:00.000Z");
+  const { unmount } = renderCheckout("pro");
+  expect(await screen.findByText(/^Adds 30 days/)).toBeInTheDocument();
+  unmount();
+
+  renderCheckout("business");
+  expect(await screen.findByText(/not carried over/)).toBeInTheDocument();
+});
+
+it.each([undefined, "free", "enterprise", ["pro"]])(
+  "does not sell the plan %j",
+  async (planId) => {
+    serve(free, null);
+    renderCheckout(planId);
+    expect(await screen.findByText(/Choose a paid plan/)).toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  },
+);
+
+it("lists payments page by page", async () => {
+  get.mockImplementation(async (_url, config) => {
+    const page = (config?.params as { page: number }).page;
+    return {
+      data: {
+        data: {
+          results: [
+            { ...orderedPayment, status: page === 1 ? "paid" : "cancelled" },
+          ],
+          page,
+          pageSize: 1,
+          total: 2,
+          totalPages: 2,
+        },
+      },
+    };
+  });
+  render(
+    <QueryProvider>
+      <PaymentHistory />
+    </QueryProvider>,
+  );
+  expect(await screen.findByText("Paid")).toBeInTheDocument();
+  expect(screen.getByText("₹999")).toBeInTheDocument();
+
+  await userEvent.click(screen.getByRole("button", { name: "Older" }));
+
+  expect(await screen.findByText("Cancelled")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Older" })).toBeDisabled();
 });

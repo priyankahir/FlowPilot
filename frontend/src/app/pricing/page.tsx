@@ -13,8 +13,8 @@ const PricingPage = () => (
           Plans for one website or many
         </h1>
         <p className="mx-auto max-w-xl text-(--text-secondary)">
-          FlowPilot is still being built. You can create a free account today;
-          audits and paid plans are not available yet.
+          FlowPilot is still being built, so audits are not available yet.
+          Payments are simulated: you can try every plan and no money moves.
         </p>
       </div>
       <PricingPlans />

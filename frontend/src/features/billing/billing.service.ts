@@ -1,6 +1,11 @@
 import { apiClient } from "@/lib/apiClient";
-import type { ApiResponse } from "@/types/api.types";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { ApiResponse, Page } from "@/types/api.types";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 
 export type PlanId = "free" | "pro" | "business";
 
@@ -29,7 +34,26 @@ export type Subscription = {
   currentPeriodEnd: string | null;
 };
 
+export type Payment = {
+  id: string;
+  orderId: string;
+  plan: PlanId;
+  /** In minor units. */
+  amount: number;
+  currency: string;
+  /** Created orders were started but not paid. */
+  status: "created" | "paid" | "cancelled";
+  createdAt: string;
+};
+
+type PaymentConfirmation = {
+  orderId: string;
+  paymentId: string;
+  signature: string;
+};
+
 const SUBSCRIPTION_KEY = ["subscription"];
+const PAYMENTS_KEY = ["payments"];
 
 export const usePlans = () =>
   useQuery({
@@ -69,5 +93,52 @@ export const useDowngrade = () => {
     // A refusal means the plan shown here is out of date.
     onError: () =>
       queryClient.invalidateQueries({ queryKey: SUBSCRIPTION_KEY }),
+  });
+};
+
+export const usePayments = (page: number) =>
+  useQuery({
+    queryKey: [...PAYMENTS_KEY, page],
+    queryFn: async ({ signal }) =>
+      (
+        await apiClient.get<ApiResponse<Page<Payment>>>("/payments", {
+          params: { page },
+          signal,
+        })
+      ).data.data,
+    placeholderData: keepPreviousData,
+  });
+
+type PaymentRequest = { plan: PlanId; outcome: "success" | "failure" };
+
+/**
+ * Order, checkout, confirmation: the steps of a real provider. The second one
+ * stands in for the provider's own payment window.
+ */
+async function pay({ plan, outcome }: PaymentRequest): Promise<Subscription> {
+  const order = await apiClient.post<ApiResponse<Payment>>("/payments/orders", {
+    plan,
+  });
+  const confirmation = await apiClient.post<ApiResponse<PaymentConfirmation>>(
+    "/payments/simulated-checkout",
+    { orderId: order.data.data.orderId, outcome },
+  );
+  const result = await apiClient.post<ApiResponse<Subscription>>(
+    "/payments/verify",
+    confirmation.data.data,
+  );
+  return result.data.data;
+}
+
+export const usePayment = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: pay,
+    // Also after an error: the webhook may have activated the plan regardless.
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: SUBSCRIPTION_KEY }),
+        queryClient.invalidateQueries({ queryKey: PAYMENTS_KEY }),
+      ]),
   });
 };
