@@ -4,6 +4,14 @@ export type ApiResponse<T> = {
   data: T;
 };
 
+export type Page<T> = {
+  results: T[];
+  page: number;
+  pageSize: number;
+  total: number;
+  totalPages: number;
+};
+
 export type ApiErrorResponse = {
   success: false;
   message: string;
