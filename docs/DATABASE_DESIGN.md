@@ -19,8 +19,8 @@ erDiagram
 | Collection | Main fields | Indexes |
 | --- | --- | --- |
 | `users` | name, email (lowercase), passwordHash, role, isActive | unique `email` |
-| `refreshSessions` | userId, familyId, tokenHash, expiresAt, rotatedAt, revokedAt, userAgent | unique `tokenHash`; `familyId`; `userId`; TTL `expiresAt` |
-| `passwordResetTokens` | userId, tokenHash, expiresAt, usedAt | unique `tokenHash`; `userId`; TTL `expiresAt` |
+| `refreshSessions` | _id (UUID), userId, tokenHash, previousTokenHash, rotatedAt, revokedAt, expiresAt, userAgent | `userId`; TTL `expiresAt` |
+| `passwordResetTokens` | userId, tokenHash, expiresAt | unique `tokenHash`; `userId`; TTL `expiresAt` |
 | `subscriptions` | userId, plan, status, currentPeriodStart, currentPeriodEnd | unique `userId`; `status, currentPeriodEnd` |
 | `payments` | userId, plan, amount (minor units), currency, status, gatewayOrderId, gatewayPaymentId, paidAt | unique `gatewayOrderId`; unique partial `gatewayPaymentId`; `userId, createdAt desc` |
 | `websites` | userId, name, url, normalizedUrl, status, pauseReason, auditIntervalMinutes, nextAuditAt, latestScore | unique `userId, normalizedUrl`; `userId, createdAt desc`; `status, nextAuditAt` |
@@ -37,4 +37,4 @@ erDiagram
 - **Embedding.** Issues and page results are embedded in the report because they are always read with it. A crawl has at most six pages, which keeps documents small.
 - **Money** is stored as integers in minor units.
 - **Pagination** uses `page` and `pageSize` with a maximum of 100. Each list has an index matching its filter and sort.
-- **Index creation** is automatic in development and an explicit deployment step in production.
+- **Index creation** runs at startup and finishes before the API accepts requests, so unique rules hold from the first write.

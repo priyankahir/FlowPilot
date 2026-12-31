@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import cookieParser from "cookie-parser";
 import express, { type Express } from "express";
 import helmet from "helmet";
 import { pinoHttp } from "pino-http";
@@ -6,6 +7,7 @@ import { env } from "./config/env.js";
 import { logger } from "./config/logger.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 import { createGlobalRateLimiter } from "./middleware/rateLimiter.js";
+import { verifyOrigin } from "./middleware/verifyOrigin.js";
 import { apiRoutes } from "./routes.js";
 
 export function createApp(): Express {
@@ -35,7 +37,9 @@ export function createApp(): Express {
     }),
   );
   app.use("/api", createGlobalRateLimiter());
+  app.use("/api", verifyOrigin);
   app.use(express.json({ limit: "100kb" }));
+  app.use(cookieParser());
 
   app.use("/api/v1", apiRoutes);
 

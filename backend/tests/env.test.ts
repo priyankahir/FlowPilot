@@ -4,11 +4,23 @@ import { parseEnv } from "../src/config/env.js";
 const valid = {
   NODE_ENV: "production",
   MONGODB_URI: "mongodb+srv://user:s3cret@cluster.example/flowpilot",
+  FRONTEND_ORIGIN: "https://flowpilot.example/",
+  JWT_ACCESS_SECRET: "x".repeat(32),
 };
 
 describe("parseEnv", () => {
   it("applies defaults and does not trust proxies unless told to", () => {
     expect(parseEnv(valid)).toMatchObject({ PORT: 4000, TRUST_PROXY_HOPS: 0 });
+  });
+
+  it("reduces the frontend address to its origin", () => {
+    expect(parseEnv(valid).FRONTEND_ORIGIN).toBe("https://flowpilot.example");
+  });
+
+  it("refuses a signing secret that is easy to guess", () => {
+    expect(() => parseEnv({ ...valid, JWT_ACCESS_SECRET: "secret" })).toThrow(
+      /JWT_ACCESS_SECRET/,
+    );
   });
 
   it("names every invalid variable", () => {
