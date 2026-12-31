@@ -1,6 +1,7 @@
 "use client";
 
 import ConfirmDialog from "@/components/common/ConfirmDialog";
+import LoadError from "@/components/common/LoadError";
 import { showToast } from "@/components/feedback/showToast";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -8,7 +9,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { getCheckoutPath } from "@/constants/routePaths";
 import { getApiErrorMessage } from "@/lib/apiError";
 import { formatDate } from "@/lib/format";
-import { RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { useDowngrade, useSubscription, type Plan } from "./billing.service";
@@ -63,18 +63,12 @@ const BillingPlans = () => {
               : `${subscription.plan.name}, with no time limit.`}
           </p>
         ) : error ? (
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-4">
-            <p className="text-sm text-(--rejected-icon)">
-              {getApiErrorMessage(error)}
-            </p>
-            <Button
-              variant="outline"
-              leftIcon={RefreshCw}
-              isLoading={isFetching}
-              onClick={() => void refetch()}
-            >
-              Try again
-            </Button>
+          <div className="mt-2">
+            <LoadError
+              error={error}
+              onRetry={refetch}
+              isRetrying={isFetching}
+            />
           </div>
         ) : (
           <Skeleton className="mt-2 h-5 max-w-sm" />
@@ -91,7 +85,9 @@ const BillingPlans = () => {
       >
         {target?.price === 0
           ? "Your paid plan ends now. The remaining days are not refunded."
-          : "The lower limits apply now. Your paid days stay, and the price difference is not refunded."}
+          : "The lower limits apply now. Your paid days stay, and the price difference is not refunded."}{" "}
+        If you have more websites than the plan allows, the newest are paused.
+        Nothing is deleted.
       </ConfirmDialog>
     </div>
   );

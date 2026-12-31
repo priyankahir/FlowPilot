@@ -2,6 +2,10 @@
 @import "../styles/variables.css";
 @import "../styles/common.css";
 @import "../styles/toast.css";
+@import "../styles/select.css";
+
+/* Its classes are not found automatically, because packages are not searched. */
+@source "../../node_modules/react-multiselect-ui/dist";
 
 /* Follow the next-themes class rather than the OS preference. */
 @custom-variant dark (&:where(.dark, .dark *));

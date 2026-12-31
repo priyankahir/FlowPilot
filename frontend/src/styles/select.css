@@ -1,0 +1,40 @@
+/*
+ * react-multiselect-ui is styled with Tailwind's zinc colours. They are pointed
+ * at our own colours here, so that the list follows both themes.
+ */
+.select-trigger,
+.select-content {
+  --color-white: var(--bg-surface);
+  --color-zinc-100: var(--bg-surface-hover);
+  --color-zinc-200: var(--border-default);
+  --color-zinc-300: var(--color-primary-border);
+  --color-zinc-400: var(--text-muted);
+  --color-zinc-500: var(--text-secondary);
+  --color-zinc-700: var(--text-primary);
+  --color-zinc-900: var(--text-primary);
+  --color-zinc-950: var(--color-primary);
+}
+
+.dark .select-trigger,
+.dark .select-content {
+  --color-zinc-100: var(--text-primary);
+  --color-zinc-300: var(--text-primary);
+  --color-zinc-500: var(--text-muted);
+  --color-zinc-700: var(--color-primary-border);
+  --color-zinc-800: var(--border-default);
+  --color-zinc-950: var(--bg-surface);
+}
+
+.select-trigger {
+  min-height: calc(var(--spacing) * 11);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+}
+
+.select-trigger[aria-invalid="true"] {
+  border-color: var(--rejected-icon);
+}
+
+.select-content {
+  border-radius: var(--radius-lg);
+}

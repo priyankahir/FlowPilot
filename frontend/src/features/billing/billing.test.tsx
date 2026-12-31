@@ -279,8 +279,8 @@ it("lists payments page by page", async () => {
   expect(await screen.findByText("Paid")).toBeInTheDocument();
   expect(screen.getByText("₹999")).toBeInTheDocument();
 
-  await userEvent.click(screen.getByRole("button", { name: "Older" }));
+  await userEvent.click(screen.getByRole("button", { name: "Next" }));
 
   expect(await screen.findByText("Cancelled")).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "Older" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Next" })).toBeDisabled();
 });

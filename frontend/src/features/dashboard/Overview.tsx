@@ -14,7 +14,12 @@ const Overview = () => {
     <>
       <PageHeading
         title={`Welcome, ${user.name}`}
-        description="Your account is ready. Website audits are not available yet."
+        description={
+          <>
+            Your account is ready. Audits are not available yet, but you can{" "}
+            <TextLink href={RoutePaths.WEBSITES}>add your websites</TextLink>.
+          </>
+        }
       />
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>

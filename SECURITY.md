@@ -25,6 +25,9 @@
 | Payment confirmations and webhooks need a valid HMAC-SHA256 signature, compared in constant time; webhooks are checked over the raw body before parsing | `backend/src/integrations/payments/simulated-gateway.ts` |
 | Prices come from the server, and a webhook's amount and currency must match the stored order | `backend/src/modules/payments/payment.service.ts` |
 | A payment counts once, however often it is reported; another user's order is answered with 404 | `backend/src/modules/payments/payment.service.ts` |
+| Ownership: website queries always include the user, so another user's website is answered with 404 | `backend/src/modules/websites/website.service.ts` |
+| Plan limits are checked by the API in a transaction, so parallel requests cannot exceed them | `backend/src/modules/websites/website-limits.service.ts` |
+| Website addresses must be domain names on the default ports, without credentials. IP addresses are refused in every notation | `backend/src/modules/websites/website-url.ts` |
 | `.env` files ignored; only templates are tracked | `.gitignore` |
 
 ## Planned
@@ -32,9 +35,7 @@
 ### Authorisation and ownership
 
 - Express checks ownership on every request. Route protection in Next.js is only for navigation.
-- Queries include the owner: `findOne({ _id, userId })`. Another user's resource returns 404, so its existence is not revealed.
 - Admin routes check the role in the database as well as in the token.
-- Plan limits are enforced in backend services.
 
 ### Rate limiting
 
@@ -44,7 +45,7 @@ A stricter limit on manual audits.
 
 The audit engine fetches addresses supplied by users, which makes this the highest-risk feature.
 
-- Only HTTP and HTTPS on their default ports, with no credentials in the URL.
+- The form of the address is already checked when a website is added. That is not enough, because a domain name can point to any address.
 - Every resolved address must be public. Loopback, private, link-local (including cloud metadata), carrier-grade NAT, multicast and reserved ranges are rejected, for IPv4, IPv6 and IPv4-mapped IPv6.
 - The connection uses the address that was checked, so DNS cannot change between check and use.
 - Redirects are followed manually and every destination is checked again.

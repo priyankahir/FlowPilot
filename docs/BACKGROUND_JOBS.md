@@ -6,10 +6,11 @@
 
 | Job | Trigger | Work |
 | --- | --- | --- |
-| `dispatch-due-audits` | Every minute | Finds websites whose `nextAuditAt` has passed, creates their runs, queues `run-audit` |
+| `dispatch-due-audits` | Every minute | Finds websites whose `nextAuditAt` has passed, applies the plan limits of their owners, creates the runs, queues `run-audit` |
 | `run-audit` | Dispatcher or a manual request | Crawls, scores, saves the report, queues `generate-recommendations` when the plan allows |
 | `generate-recommendations` | Completed audit | Calls the AI provider and saves validated output |
-| `expire-subscriptions` | Hourly | Moves ended subscriptions to Free and applies downgrade rules |
+
+Expired subscriptions need no job: a plan is compared with the current time on every check, and its limits are applied when websites are read or dispatched.
 
 HTTP handlers only create the run and queue the job, then answer 202.
 
