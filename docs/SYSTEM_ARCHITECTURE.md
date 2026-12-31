@@ -58,12 +58,14 @@ frontend/src/
 ├── components/
 │   ├── ui/         Design-system primitives
 │   ├── common/     Shared application components
+│   ├── layout/     Dashboard sidebar, header and menus
 │   └── feedback/   Toasts and full-page messages
 ├── features/       One folder per domain: views, hooks, API calls, schemas
 ├── config/         Environment validation
 ├── constants/      Route paths
 ├── hooks/          Shared hooks
-├── lib/            API client, error mapping, class merging
+├── lib/            API client, error mapping, sign-in redirects
+├── proxy.ts        Redirects for signed-out and signed-in visitors
 ├── providers/      Query and theme providers
 ├── styles/         Design tokens
 └── types/          API contracts
@@ -73,7 +75,7 @@ State has one home each: server data in TanStack Query, form state in React Hook
 
 ## Routes
 
-`/`, `/login`, `/register`, `/forgot-password` and `/reset-password` exist today. The rest are planned.
+The home page, the account pages, `/dashboard` and `/dashboard/settings` exist today. The rest are planned.
 
 | Area | Paths |
 | --- | --- |
@@ -81,4 +83,4 @@ State has one home each: server data in TanStack Query, form state in React Hook
 | Dashboard | `/dashboard`, `/dashboard/websites`, `/dashboard/websites/new`, `/dashboard/websites/[websiteId]`, `/dashboard/websites/[websiteId]/audits/[auditId]`, `/dashboard/billing`, `/dashboard/settings` |
 | Admin | `/admin`, `/admin/users`, `/admin/users/[userId]` |
 
-`proxy.ts`, the Next.js 16 name for middleware, will redirect signed-out visitors. The API remains the authority on access.
+`proxy.ts`, the Next.js 16 name for middleware, redirects signed-out visitors. The API remains the authority on access.

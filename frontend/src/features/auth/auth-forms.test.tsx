@@ -11,7 +11,7 @@ import LoginForm from "./LoginForm";
 import RegisterForm from "./RegisterForm";
 import ResetPasswordForm from "./ResetPasswordForm";
 
-const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
+const router = vi.hoisted(() => ({ replace: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
 
 const post = vi.spyOn(apiClient, "post");
@@ -41,13 +41,15 @@ const apiFailure = (
 const submit = (name: string) =>
   userEvent.click(screen.getByRole("button", { name }));
 
-it("signs in and leaves the page", async () => {
-  renderInApp(<LoginForm />);
+it("signs in and continues where the visitor was going", async () => {
+  renderInApp(<LoginForm returnTo="/dashboard/settings" />);
   await userEvent.type(screen.getByLabelText("Email"), " demo@example.com ");
   await userEvent.type(screen.getByLabelText("Password"), "Password1");
   await submit("Sign in");
 
-  await waitFor(() => expect(router.push).toHaveBeenCalledWith("/"));
+  await waitFor(() =>
+    expect(router.replace).toHaveBeenCalledWith("/dashboard/settings"),
+  );
   expect(post).toHaveBeenCalledWith("/auth/login", {
     email: "demo@example.com",
     password: "Password1",
@@ -58,7 +60,7 @@ it("shows a rejected sign-in above the form and stays on the page", async () => 
   post.mockRejectedValue(
     apiFailure("INVALID_CREDENTIALS", "Incorrect email or password"),
   );
-  renderInApp(<LoginForm />);
+  renderInApp(<LoginForm returnTo="/dashboard/settings" />);
   await userEvent.type(screen.getByLabelText("Email"), "demo@example.com");
   await userEvent.type(screen.getByLabelText("Password"), "wrong");
   await submit("Sign in");
@@ -66,7 +68,7 @@ it("shows a rejected sign-in above the form and stays on the page", async () => 
   expect(await screen.findByRole("alert")).toHaveTextContent(
     "Incorrect email or password",
   );
-  expect(router.push).not.toHaveBeenCalled();
+  expect(router.replace).not.toHaveBeenCalled();
 });
 
 it("checks registration before sending it", async () => {
@@ -140,16 +142,13 @@ it("explains a used or expired reset link", async () => {
   );
 });
 
-it("shows the signed-in user until they sign out", async () => {
+it("leads a signed-in user to the dashboard", async () => {
   get.mockResolvedValue({ data: { data: { name: "Demo User" } } });
   renderInApp(<AccountActions />);
   expect(await screen.findByText("Demo User")).toBeInTheDocument();
-
-  await submit("Sign out");
-
-  expect(await screen.findByRole("link", { name: "Sign in" })).toHaveAttribute(
+  expect(screen.getByRole("link", { name: "Open dashboard" })).toHaveAttribute(
     "href",
-    "/login",
+    "/dashboard",
   );
 });
 

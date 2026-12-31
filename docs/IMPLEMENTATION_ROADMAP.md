@@ -5,8 +5,8 @@ A phase is finished when its checks pass, its behaviour is verified in the runni
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 1. Foundation | Both applications, design tokens, error handling, tests, documentation | Done |
-| 2. Authentication | Users, sessions, password reset, route protection, dashboard layout, demo seed | In progress: API, seed and sign-in pages done |
-| 3. Billing | Plans, entitlement service, checkout, webhooks, downgrade rules | |
+| 2. Authentication | Users, sessions, password reset, route protection, dashboard layout, demo seed | Done |
+| 3. Billing | Plans, entitlement service, checkout, webhooks, downgrade rules | Next |
 | 4. Audits | Websites, SSRF-safe fetching, crawler, scoring, worker, scheduling | |
 | 5. AI recommendations | Provider interface, validated output, retry | |
 | 6. Dashboard and admin | Audit history, report views, admin area, marketing and pricing pages | |

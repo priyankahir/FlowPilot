@@ -7,6 +7,11 @@ FlowPilot is a subscription SaaS that audits public websites on a schedule and t
   <img src="docs/images/home-light.png" alt="FlowPilot home page showing live API and database status">
 </picture>
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/dashboard-dark.png">
+  <img src="docs/images/dashboard-light.png" alt="FlowPilot dashboard with sidebar, account details and system status">
+</picture>
+
 ## Status
 
 The project is built in phases, and this README describes only what works today.
@@ -14,8 +19,8 @@ The project is built in phases, and this README describes only what works today.
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 1. Foundation | Both applications, design system, error handling, tests | Done |
-| 2. Authentication | Accounts, rotating refresh sessions, roles, dashboard layout | In progress: API and sign-in pages done, dashboard layout next |
-| 3. Billing | Free, Pro and Business plans with enforced limits | Planned |
+| 2. Authentication | Accounts, rotating refresh sessions, roles, dashboard layout | Done |
+| 3. Billing | Free, Pro and Business plans with enforced limits | Next |
 | 4. Audits | SSRF-safe crawler, transparent scoring, scheduled jobs | Planned |
 | 5. AI recommendations | Validated suggestions from the audit report | Planned |
 | 6. Dashboard and admin | Audit history, reports, admin area | Planned |
@@ -48,6 +53,7 @@ The browser only talks to one origin, so cookies stay first-party and CORS is no
 | Authentication tests against a real database | [backend/tests/auth.test.ts](backend/tests/auth.test.ts) |
 | API errors mapped to user messages and form fields | [frontend/src/lib/apiError.ts](frontend/src/lib/apiError.ts) |
 | Session renewal shared by simultaneous requests | [frontend/src/lib/apiClient.ts](frontend/src/lib/apiClient.ts) |
+| Route protection and safe return after sign-in | [frontend/src/proxy.ts](frontend/src/proxy.ts), [loginRedirect.ts](frontend/src/lib/loginRedirect.ts) |
 | Accessible form components | [frontend/src/components/ui/form.tsx](frontend/src/components/ui/form.tsx) |
 | Why each choice was made | [DECISIONS.md](DECISIONS.md) |
 
@@ -70,10 +76,10 @@ Agenda, Cheerio and Zustand are part of the chosen stack. Each is installed in t
 
 ## Setup
 
-Run in `backend/` and in `frontend/`:
+Run every command from the main folder. This installs both applications:
 
 ```bash
-yarn install
+yarn setup
 ```
 
 Then create the environment files:
@@ -95,7 +101,7 @@ The other example values work for local development. Both applications validate 
 
 Choose one:
 
-- **Bundled local database.** `yarn db:local` in `backend/` runs a real MongoDB on port 27017 and keeps its data in `backend/.data`. The first run downloads the MongoDB binary (about 900 MB on Windows) into `~/.cache/mongodb-binaries`, and `yarn test` reuses it.
+- **Bundled local database.** `yarn db:local` runs a real MongoDB on port 27017 and keeps its data in `backend/.data`. The first run downloads the MongoDB binary (about 900 MB on Windows) into `~/.cache/mongodb-binaries`, and `yarn test` reuses it.
 - **MongoDB Atlas.** Set `MONGODB_URI` in `backend/.env` to the connection string of a free cluster.
 - **Your own server.** It must be a replica set, because payment and plan changes will use transactions.
 
@@ -105,19 +111,29 @@ If `yarn db:local` or `yarn test` stops with exit code `3221225781`, the Visual 
 
 ## Running
 
-Use three terminals, or two if you use Atlas and skip `yarn db:local`:
+```bash
+yarn dev
+```
 
-| Directory   | Command         | Serves                       |
-| ----------- | --------------- | ---------------------------- |
-| `backend/`  | `yarn db:local` | MongoDB on port 27017        |
-| `backend/`  | `yarn dev`      | http://localhost:4000/api/v1 |
-| `frontend/` | `yarn dev`      | http://localhost:3000        |
+This starts the website on http://localhost:3000 and the API on http://localhost:4000/api/v1. Lines in the output start with `[web]` or `[api]`, and Ctrl+C stops both. If you use the bundled database, run `yarn db:local` in a second terminal first.
 
-The home page shows live API and database status. For production, run `yarn build` and `yarn start` in each application.
+The home page shows live API and database status.
+
+| Command | Purpose |
+| --- | --- |
+| `yarn setup` | Install the dependencies of both applications |
+| `yarn dev` | Run both with automatic reload |
+| `yarn build` | Build both for production |
+| `yarn start` | Run both production builds |
+| `yarn seed` | Create the demo accounts |
+| `yarn db:local` | Run the bundled database |
+| `yarn verify` | Run every check in both applications |
+
+Each application can also be run on its own with `yarn dev` in `backend/` or `frontend/`.
 
 ## Quality checks
 
-Both applications provide the same scripts:
+`yarn verify` in the main folder checks both applications. Inside `backend/` or `frontend/` these scripts are available:
 
 | Command             | Purpose                      |
 | ------------------- | ---------------------------- |
@@ -129,7 +145,7 @@ Both applications provide the same scripts:
 
 ## Demo account
 
-Set `SEED_PASSWORD` in `backend/.env`, then run `yarn seed` in `backend/`. It creates or resets two accounts with that password:
+Set `SEED_PASSWORD` in `backend/.env`, then run `yarn seed`. It creates or resets two accounts with that password:
 
 | Email | Role |
 | --- | --- |

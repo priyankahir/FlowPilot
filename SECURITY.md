@@ -20,6 +20,7 @@
 | Login and forgot-password give the same answer whether or not an account exists | `backend/src/modules/auth/` |
 | CSRF: every request other than GET must have the frontend's `Origin` | `backend/src/middleware/verifyOrigin.ts` |
 | Stricter limits for sign-in, registration and password reset per IP, and for failed sign-ins per email | `backend/src/middleware/rateLimiter.ts` |
+| Sign-in returns only to pages under `/dashboard`, never to another site | `frontend/src/lib/loginRedirect.ts` |
 | `.env` files ignored; only templates are tracked | `.gitignore` |
 
 ## Planned
@@ -56,7 +57,7 @@ Page text can contain instructions aimed at the model. It is passed as data, out
 ## Known limitations
 
 - Registration reveals that an email already has an account. Hiding this needs email verification.
-- An access token stays valid until it expires, up to 15 minutes after logout, password reset or deactivation.
+- An access token stays valid until it expires, up to 15 minutes after logout, a password change or a reset. `/users/me` checks the account itself, so a deactivated user loses it at once.
 - Ten failed sign-ins block an email for 15 minutes, so someone can deliberately block another person's sign-in for that time.
 - Rate-limit counters are held in memory, so they reset on restart and are not shared between instances.
 - `TRUST_PROXY_HOPS` must match the deployment. If clients can reach the API directly while it is 1 or more, they can forge their address and avoid rate limits.

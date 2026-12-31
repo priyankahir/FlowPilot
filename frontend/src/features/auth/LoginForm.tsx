@@ -1,5 +1,6 @@
 "use client";
 
+import AppForm from "@/components/common/AppForm";
 import TextField from "@/components/common/TextField";
 import TextLink from "@/components/common/TextLink";
 import { RoutePaths } from "@/constants/routePaths";
@@ -9,9 +10,9 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { loginSchema, type LoginValues } from "./auth.schemas";
 import { useLogin } from "./auth.service";
-import AuthForm from "./AuthForm";
 
-const LoginForm = () => {
+/** `returnTo` must already be checked, because it can come from the address bar. */
+const LoginForm = ({ returnTo }: { returnTo: string }) => {
   const router = useRouter();
   const login = useLogin();
   const form = useForm({
@@ -21,13 +22,14 @@ const LoginForm = () => {
 
   const onSubmit = (values: LoginValues) =>
     login.mutate(values, {
-      onSuccess: () => router.push(RoutePaths.HOME),
+      onSuccess: () => router.replace(returnTo),
       onError: (error) =>
         showSubmitError(error, form.setError, ["email", "password"]),
     });
 
   return (
-    <AuthForm
+    <AppForm
+      fullWidth
       form={form}
       onSubmit={onSubmit}
       submitLabel="Sign in"
@@ -50,7 +52,7 @@ const LoginForm = () => {
       <p className="text-right text-sm">
         <TextLink href={RoutePaths.FORGOT_PASSWORD}>Forgot password?</TextLink>
       </p>
-    </AuthForm>
+    </AppForm>
   );
 };
 

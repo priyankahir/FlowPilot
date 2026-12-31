@@ -50,6 +50,6 @@ Types: `feat`, `fix`, `test`, `docs`, `refactor`, `chore`.
 
 ## Before opening a pull request
 
-1. Run `yarn verify` in each application you changed.
+1. Run `yarn verify` in the main folder.
 2. Update the documentation if behaviour changed.
 3. Describe what changed, why, and how it was tested.

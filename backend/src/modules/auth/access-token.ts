@@ -3,7 +3,7 @@ import { z } from "zod";
 import { env } from "../../config/env.js";
 import { USER_ROLES, type UserRole } from "../users/user.model.js";
 
-export const ACCESS_TOKEN_TTL_MS = 15 * 60 * 1000;
+const ACCESS_TOKEN_TTL_SECONDS = 15 * 60;
 
 const ALGORITHM = "HS256";
 const ISSUER = "flowpilot";
@@ -20,7 +20,7 @@ export const signAccessToken = ({ userId, role }: AuthContext): string =>
     algorithm: ALGORITHM,
     issuer: ISSUER,
     subject: userId,
-    expiresIn: ACCESS_TOKEN_TTL_MS / 1000,
+    expiresIn: ACCESS_TOKEN_TTL_SECONDS,
   });
 
 export function verifyAccessToken(token: string): AuthContext | undefined {
