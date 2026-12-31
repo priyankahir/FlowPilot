@@ -2,12 +2,13 @@
 
 import { RoutePaths } from "@/constants/routePaths";
 import { cn } from "@/lib/utils";
-import { CreditCard, LayoutDashboard, Settings } from "lucide-react";
+import { CreditCard, Globe, LayoutDashboard, Settings } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const NAV_ITEMS = [
   { label: "Overview", href: RoutePaths.DASHBOARD, icon: LayoutDashboard },
+  { label: "Websites", href: RoutePaths.WEBSITES, icon: Globe },
   { label: "Billing", href: RoutePaths.BILLING, icon: CreditCard },
   { label: "Settings", href: RoutePaths.SETTINGS, icon: Settings },
 ];

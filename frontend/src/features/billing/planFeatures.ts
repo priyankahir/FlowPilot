@@ -1,12 +1,5 @@
+import { formatInterval } from "@/lib/format";
 import type { Plan } from "./billing.service";
-
-const MINUTES_PER_HOUR = 60;
-
-const formatInterval = (minutes: number): string => {
-  if (minutes < MINUTES_PER_HOUR) return `${minutes} minutes`;
-  const hours = minutes / MINUTES_PER_HOUR;
-  return hours === 1 ? "hour" : `${hours} hours`;
-};
 
 export type PlanFeature = { label: string; isIncluded: boolean };
 

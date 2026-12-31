@@ -1,13 +1,22 @@
-type PageHeadingProps = { title: string; description: string };
+import type { ReactNode } from "react";
 
-const PageHeading = ({ title, description }: PageHeadingProps) => (
-  <div className="mb-6 space-y-1">
-    <h1 className="text-2xl font-semibold tracking-tight wrap-break-word">
-      {title}
-    </h1>
-    <p className="text-sm text-(--text-secondary) sm:text-base">
-      {description}
-    </p>
+type PageHeadingProps = {
+  title: string;
+  description: ReactNode;
+  action?: ReactNode;
+};
+
+const PageHeading = ({ title, description, action }: PageHeadingProps) => (
+  <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div className="min-w-0 space-y-1">
+      <h1 className="text-2xl font-semibold tracking-tight wrap-break-word">
+        {title}
+      </h1>
+      <div className="text-sm text-(--text-secondary) sm:text-base">
+        {description}
+      </div>
+    </div>
+    {action}
   </div>
 );
 

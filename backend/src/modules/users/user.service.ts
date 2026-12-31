@@ -1,3 +1,4 @@
+import type { ClientSession } from "mongoose";
 import { ErrorCode } from "../../constants/errorCodes.js";
 import { AppError } from "../../utils/AppError.js";
 import { type UserDocument, UserModel, type UserRole } from "./user.model.js";
@@ -25,6 +26,22 @@ export async function getCurrentUser(userId: string): Promise<PublicUser> {
   const user = await UserModel.findOne({ _id: userId, isActive: true });
   if (!user) throw accountUnavailable();
   return toPublicUser(user);
+}
+
+/**
+ * Makes transactions for the same user run one after another: MongoDB lets only
+ * one of them change this document, and the others start again afterwards.
+ */
+export async function lockUser(
+  userId: string,
+  session: ClientSession,
+): Promise<void> {
+  const { matchedCount } = await UserModel.updateOne(
+    { _id: userId, isActive: true },
+    { $inc: { lockCount: 1 } },
+    { session, timestamps: false },
+  );
+  if (matchedCount === 0) throw accountUnavailable();
 }
 
 export async function updateProfile(

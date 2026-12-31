@@ -2,30 +2,12 @@ import request from "supertest";
 import { describe, expect, it } from "vitest";
 import { getEntitlements } from "../src/modules/subscriptions/entitlement.service.js";
 import type { PaidPlanId } from "../src/modules/subscriptions/plans.js";
-import { SubscriptionModel } from "../src/modules/subscriptions/subscription.model.js";
-import { app, post, signUp, useDatabase } from "./helpers/api.js";
+import { app, post, signUpWithPlan, useDatabase } from "./helpers/api.js";
 
 useDatabase();
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-/** A signed-in user whose paid period ends in the given number of days. */
-async function signUpWithPlan(plan?: PaidPlanId, endsInDays = 10) {
-  const { client, response } = await signUp();
-  const userId = (response.body as { data: { id: string } }).data.id;
-  if (plan) {
-    await SubscriptionModel.create({
-      userId,
-      plan,
-      currentPeriodStart: new Date(Date.now() - 20 * DAY_MS),
-      currentPeriodEnd: new Date(Date.now() + endsInDays * DAY_MS),
-    });
-  }
-  return { client, userId };
-}
-
 const downgrade = (
-  client: Awaited<ReturnType<typeof signUp>>["client"],
+  client: Awaited<ReturnType<typeof signUpWithPlan>>["client"],
   plan: string,
 ) => post("/subscriptions/me/downgrade", { plan }, client);
 

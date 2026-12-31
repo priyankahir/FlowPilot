@@ -52,3 +52,6 @@ export const PLANS: Record<PlanId, Plan> = {
 
 export const getPlansAbove = (planId: PlanId): PaidPlanId[] =>
   PAID_PLAN_IDS.filter((id) => PLAN_IDS.indexOf(id) > PLAN_IDS.indexOf(planId));
+
+export const getPlansBelow = (planId: PlanId): PlanId[] =>
+  PLAN_IDS.slice(0, PLAN_IDS.indexOf(planId));

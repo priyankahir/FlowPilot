@@ -1,3 +1,4 @@
+import { WEBSITES_KEY } from "@/features/websites/websites.service";
 import { apiClient } from "@/lib/apiClient";
 import type { ApiResponse, Page } from "@/types/api.types";
 import {
@@ -88,8 +89,10 @@ export const useDowngrade = () => {
           { plan },
         )
       ).data.data,
-    onSuccess: (subscription) =>
-      queryClient.setQueryData(SUBSCRIPTION_KEY, subscription),
+    onSuccess: (subscription) => {
+      queryClient.setQueryData(SUBSCRIPTION_KEY, subscription);
+      return queryClient.invalidateQueries({ queryKey: WEBSITES_KEY });
+    },
     // A refusal means the plan shown here is out of date.
     onError: () =>
       queryClient.invalidateQueries({ queryKey: SUBSCRIPTION_KEY }),
@@ -139,6 +142,7 @@ export const usePayment = () => {
       Promise.all([
         queryClient.invalidateQueries({ queryKey: SUBSCRIPTION_KEY }),
         queryClient.invalidateQueries({ queryKey: PAYMENTS_KEY }),
+        queryClient.invalidateQueries({ queryKey: WEBSITES_KEY }),
       ]),
   });
 };

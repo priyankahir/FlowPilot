@@ -21,7 +21,7 @@ The project is built in phases, and this README describes only what works today.
 | 1. Foundation | Both applications, design system, error handling, tests | Done |
 | 2. Authentication | Accounts, rotating refresh sessions, roles, dashboard layout | Done |
 | 3. Billing | Free, Pro and Business plans, simulated checkout, webhooks | Done |
-| 4. Audits | SSRF-safe crawler, transparent scoring, scheduled jobs | Next |
+| 4. Audits | Websites, SSRF-safe crawler, transparent scoring, scheduled jobs | In progress: websites and plan limits done, crawler next |
 | 5. AI recommendations | Validated suggestions from the audit report | Planned |
 | 6. Dashboard and admin | Audit history, reports, admin area | Planned |
 
@@ -56,6 +56,7 @@ The browser only talks to one origin, so cookies stay first-party and CORS is no
 | Route protection and safe return after sign-in | [frontend/src/proxy.ts](frontend/src/proxy.ts), [loginRedirect.ts](frontend/src/lib/loginRedirect.ts) |
 | Plan limits, defined once and checked in one service | [backend/src/modules/subscriptions/plans.ts](backend/src/modules/subscriptions/plans.ts), [entitlement.service.ts](backend/src/modules/subscriptions/entitlement.service.ts) |
 | Payments that count once, whichever report arrives first | [backend/src/modules/payments/payment.service.ts](backend/src/modules/payments/payment.service.ts), [payments.test.ts](backend/tests/payments.test.ts) |
+| Plan limits that hold when requests race and when a plan expires | [backend/src/modules/websites/website-limits.service.ts](backend/src/modules/websites/website-limits.service.ts), [websites.test.ts](backend/tests/websites.test.ts) |
 | Simulated payment gateway with signed messages | [backend/src/integrations/payments/simulated-gateway.ts](backend/src/integrations/payments/simulated-gateway.ts) |
 | Accessible form components | [frontend/src/components/ui/form.tsx](frontend/src/components/ui/form.tsx) |
 | Why each choice was made | [DECISIONS.md](DECISIONS.md) |

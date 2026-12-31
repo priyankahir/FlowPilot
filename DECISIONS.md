@@ -36,6 +36,14 @@ Later versions require Node.js 24.15, which is newer than the minimum this proje
 
 The API exits with a clear message if MongoDB is unreachable at startup, instead of serving requests that cannot succeed. If the database drops later, the process stays up, the driver reconnects, and `/health` returns 503.
 
+### Dropdown from react-multiselect-ui (Built)
+
+Its single-choice mode gives a searchable list that works with keyboard and screen readers. `components/ui/select.tsx` is the only file that knows the package, so it can be replaced in one place. The wrapper also covers what version 2.1.0 lacks: types, a connection to labels and error messages, and search by label. The version is pinned exactly, because the package is young and has a single maintainer. It brings its own copies of Radix Popover, cmdk and tailwind-merge, which adds about 34 KB (compressed) to the pages that use it.
+
+### Long keep-alive between Next.js and the API (Built)
+
+Next.js reuses its connections to the API. Node.js closes idle ones after 5 seconds by default, so a request sent at that moment failed when the website was busy. The API now keeps them open for 65 seconds.
+
 ## Frontend design (Built)
 
 The visual language and several patterns are adapted from an earlier Next.js project: design tokens, dark theme, Poppins, `class-variance-authority` variants, a view component paired with a `useX` hook, and TanStack Query hooks in `*.service.ts` files.
@@ -83,15 +91,23 @@ Details: [AUTHENTICATION_FLOW.md](docs/AUTHENTICATION_FLOW.md).
 
 **Prices (Built).** The brief sets the limits but not the prices. ₹999 for Pro and ₹2,999 for Business are example values.
 
-**Excess websites (Planned, with the websites in phase 4).**
+**Excess websites (Built).** When a plan allows fewer websites than are active, the oldest stay active and the rest are paused. Nothing is deleted. Intervals shorter than the plan allows are raised to its minimum. An upgrade resumes what a lower plan paused, but not what the user paused.
 
-When a plan's limit drops below the number of active websites, the oldest websites up to the new limit stay active and the rest are paused with the reason `plan_limit`. The user can choose a different website to keep. Nothing is deleted. Intervals shorter than the new plan allows are raised to its minimum. Upgrading resumes websites paused for `plan_limit`, but not those the user paused.
+**Limits are applied when websites are used, not when the plan changes (Built).** Plans change in four ways: payment, webhook, downgrade and expiry, and expiry is not an event. One function compares the stored websites with the plan in force and corrects them. It runs whenever websites are read, and the audit dispatcher will call it too.
+
+**The user decides which websites to keep (Built).** A paused website remembers the plan that paused it and resumes by itself only on a higher plan. A place that becomes free on the same plan stays free, so pausing one website and resuming another works as expected.
+
+**Adding counts every website, resuming counts active ones (Built).** Otherwise a Free user could collect any number of paused websites.
+
+**A website's address cannot change (Built).** Its audits belong to that address. The same address with `http`, `https` or `www` counts as one website.
 
 ## Audits and jobs (Planned)
 
 **Scoring.** Every check has a fixed weight and a documented rule, so a score can be explained line by line. See [WEBSITE_AUDIT_ENGINE.md](docs/WEBSITE_AUDIT_ENGINE.md).
 
 **Scheduling.** `nextAuditAt` on the website is the source of truth. A dispatcher job runs every minute and queues one Agenda job per due website. One recurring Agenda job per website was rejected because every plan change would have to rewrite stored jobs, and the two could drift apart.
+
+**Races between requests of one user (Built).** Changes that depend on a limit run in a transaction that first updates the user's document. MongoDB lets only one such transaction proceed, so two simultaneous requests cannot both take the last place.
 
 **Idempotency.** Unique indexes, not application checks, guarantee one active run per website and one run per scheduled slot. See [BACKGROUND_JOBS.md](docs/BACKGROUND_JOBS.md).
 

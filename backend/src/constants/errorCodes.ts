@@ -11,6 +11,9 @@ export const ErrorCode = {
   /** Another request just refreshed this session: retry with the new cookies. */
   REFRESH_CONFLICT: "REFRESH_CONFLICT",
   PLAN_CHANGE_NOT_ALLOWED: "PLAN_CHANGE_NOT_ALLOWED",
+  /** Allowed on a higher plan. */
+  PLAN_LIMIT_REACHED: "PLAN_LIMIT_REACHED",
+  WEBSITE_EXISTS: "WEBSITE_EXISTS",
   PAYMENT_DECLINED: "PAYMENT_DECLINED",
   /** The order was paid or replaced by a newer one. */
   ORDER_CLOSED: "ORDER_CLOSED",
