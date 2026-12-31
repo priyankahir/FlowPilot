@@ -6,7 +6,7 @@
 erDiagram
   User ||--o{ RefreshSession : has
   User ||--o{ PasswordResetToken : requests
-  User ||--|| Subscription : has
+  User ||--o| Subscription : has
   User ||--o{ Payment : makes
   User ||--o{ Website : owns
   Website ||--o{ AuditRun : has
@@ -21,7 +21,7 @@ erDiagram
 | `users` | name, email (lowercase), passwordHash, role, isActive | unique `email` |
 | `refreshSessions` | _id (UUID), userId, tokenHash, previousTokenHash, rotatedAt, revokedAt, expiresAt, userAgent | `userId`; TTL `expiresAt` |
 | `passwordResetTokens` | userId, tokenHash, expiresAt | unique `tokenHash`; `userId`; TTL `expiresAt` |
-| `subscriptions` | userId, plan, status, currentPeriodStart, currentPeriodEnd | unique `userId`; `status, currentPeriodEnd` |
+| `subscriptions` | userId, plan (pro or business), currentPeriodStart, currentPeriodEnd | unique `userId` |
 | `payments` | userId, plan, amount (minor units), currency, status, gatewayOrderId, gatewayPaymentId, paidAt | unique `gatewayOrderId`; unique partial `gatewayPaymentId`; `userId, createdAt desc` |
 | `websites` | userId, name, url, normalizedUrl, status, pauseReason, auditIntervalMinutes, nextAuditAt, latestScore | unique `userId, normalizedUrl`; `userId, createdAt desc`; `status, nextAuditAt` |
 | `auditRuns` | websiteId, userId, trigger, status, isActive, scheduledFor, attempts, startedAt, finishedAt, failureReason, aiStatus | unique partial `websiteId` where `isActive`; unique `websiteId, scheduledFor`; `websiteId, createdAt desc` |
@@ -35,6 +35,7 @@ erDiagram
 - **Uniqueness lives in indexes.** One active run per website, one report per run and one record per webhook event hold even when requests race.
 - **Transactions** cover changes that must succeed together: activating a plan, and pausing websites during a downgrade. They require a replica set.
 - **Embedding.** Issues and page results are embedded in the report because they are always read with it. A crawl has at most six pages, which keeps documents small.
+- **Subscriptions** are active until `currentPeriodEnd`. There is no status field that could disagree with that date, and no document for users who never paid.
 - **Money** is stored as integers in minor units.
 - **Pagination** uses `page` and `pageSize` with a maximum of 100. Each list has an index matching its filter and sort.
 - **Index creation** runs at startup and finishes before the API accepts requests, so unique rules hold from the first write.

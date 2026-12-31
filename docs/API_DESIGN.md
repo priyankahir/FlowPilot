@@ -54,6 +54,9 @@ Paginated lists will return `data: { results, page, pageSize, total, totalPages 
 | POST | `/auth/change-password` | Signed-in user. `{ currentPassword, newPassword }`. 400 `INVALID_CREDENTIALS`. Signs out other devices |
 | GET | `/users/me` | Signed-in user |
 | PATCH | `/users/me` | Signed-in user. `{ name }` |
+| GET | `/subscriptions/plans` | `{ currency, periodDays, plans }`. Prices are in paise |
+| GET | `/subscriptions/me` | Signed-in user. `{ plan, currentPeriodEnd }` with the limits in force now |
+| POST | `/subscriptions/me/downgrade` | Signed-in user. `{ plan }`, `free` or `pro`. 409 `PLAN_CHANGE_NOT_ALLOWED` unless it is below the current plan |
 
 Register, login, refresh, change password and `/users/me` return `data: { id, name, email, role }`. Tokens travel only in cookies.
 
@@ -61,9 +64,6 @@ Register, login, refresh, change password and `/users/me` return `data: { id, na
 
 | Method | Path | Access |
 | --- | --- | --- |
-| GET | `/subscriptions/plans` | Public |
-| GET | `/subscriptions/me` | User |
-| POST | `/subscriptions/me/downgrade` | User |
 | POST | `/payments/orders`, `/payments/verify` | User |
 | GET | `/payments` | User |
 | POST | `/payments/webhook` | Gateway signature |

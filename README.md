@@ -20,7 +20,7 @@ The project is built in phases, and this README describes only what works today.
 | --- | --- | --- |
 | 1. Foundation | Both applications, design system, error handling, tests | Done |
 | 2. Authentication | Accounts, rotating refresh sessions, roles, dashboard layout | Done |
-| 3. Billing | Free, Pro and Business plans with enforced limits | Next |
+| 3. Billing | Free, Pro and Business plans, simulated checkout, webhooks | In progress: plans, pricing and downgrades done, checkout next |
 | 4. Audits | SSRF-safe crawler, transparent scoring, scheduled jobs | Planned |
 | 5. AI recommendations | Validated suggestions from the audit report | Planned |
 | 6. Dashboard and admin | Audit history, reports, admin area | Planned |
@@ -54,6 +54,7 @@ The browser only talks to one origin, so cookies stay first-party and CORS is no
 | API errors mapped to user messages and form fields | [frontend/src/lib/apiError.ts](frontend/src/lib/apiError.ts) |
 | Session renewal shared by simultaneous requests | [frontend/src/lib/apiClient.ts](frontend/src/lib/apiClient.ts) |
 | Route protection and safe return after sign-in | [frontend/src/proxy.ts](frontend/src/proxy.ts), [loginRedirect.ts](frontend/src/lib/loginRedirect.ts) |
+| Plan limits, defined once and checked in one service | [backend/src/modules/subscriptions/plans.ts](backend/src/modules/subscriptions/plans.ts), [entitlement.service.ts](backend/src/modules/subscriptions/entitlement.service.ts) |
 | Accessible form components | [frontend/src/components/ui/form.tsx](frontend/src/components/ui/form.tsx) |
 | Why each choice was made | [DECISIONS.md](DECISIONS.md) |
 
