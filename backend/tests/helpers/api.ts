@@ -6,6 +6,8 @@ import {
   connectDatabase,
   disconnectDatabase,
 } from "../../src/database/connection.js";
+import type { PaidPlanId } from "../../src/modules/subscriptions/plans.js";
+import { SubscriptionModel } from "../../src/modules/subscriptions/subscription.model.js";
 
 export const ORIGIN = "http://localhost:3000";
 export const PASSWORD = "Correct-horse-1";
@@ -36,6 +38,32 @@ export async function signUp() {
     client,
   );
   return { client, email, response };
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Replaces the plan of a user. Without a plan, or in the past, that is Free. */
+export async function setPlan(
+  userId: string,
+  plan?: PaidPlanId,
+  endsInDays = 10,
+) {
+  await SubscriptionModel.deleteOne({ userId });
+  if (!plan) return;
+  await SubscriptionModel.create({
+    userId,
+    plan,
+    currentPeriodStart: new Date(Date.now() - 20 * DAY_MS),
+    currentPeriodEnd: new Date(Date.now() + endsInDays * DAY_MS),
+  });
+}
+
+/** A signed-in user whose paid period ends in the given number of days. */
+export async function signUpWithPlan(plan?: PaidPlanId, endsInDays?: number) {
+  const { client, response } = await signUp();
+  const userId = (response.body as { data: { id: string } }).data.id;
+  await setPlan(userId, plan, endsInDays);
+  return { client, userId };
 }
 
 /** The raw cookie pair, for replaying a token after the client has moved on. */

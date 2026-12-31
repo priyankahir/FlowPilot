@@ -10,6 +10,8 @@ export type User = {
   passwordHash: string;
   role: UserRole;
   isActive: boolean;
+  /** Changed by lockUser and never read. */
+  lockCount: number;
   createdAt: Date;
   updatedAt: Date;
 };
@@ -31,6 +33,7 @@ const userSchema = new Schema<User>(
     passwordHash: { type: String, required: true, select: false },
     role: { type: String, enum: USER_ROLES, default: "user" },
     isActive: { type: Boolean, default: true },
+    lockCount: { type: Number, default: 0, select: false },
   },
   { timestamps: true },
 );
