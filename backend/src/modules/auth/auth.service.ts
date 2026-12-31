@@ -5,10 +5,15 @@ import { type UserDocument, UserModel } from "../users/user.model.js";
 import { type PublicUser, toPublicUser } from "../users/user.service.js";
 import { signAccessToken } from "./access-token.js";
 import type { AuthTokens } from "./auth.cookies.js";
-import type { LoginInput, RegisterInput } from "./auth.validation.js";
+import type {
+  ChangePasswordInput,
+  LoginInput,
+  RegisterInput,
+} from "./auth.validation.js";
 import { hashPassword, verifyPassword } from "./password.js";
 import {
   createRefreshSession,
+  revokeAllUserSessions,
   revokeRefreshSession,
   rotateRefreshToken,
 } from "./refresh-session.service.js";
@@ -88,4 +93,31 @@ export async function refresh(refreshToken: string): Promise<AuthResult> {
     throw new AppError(401, ErrorCode.UNAUTHENTICATED, "Please sign in");
   }
   return toAuthResult(user, session.token);
+}
+
+/** Signs out every device, then starts a new session for the one that asked. */
+export async function changePassword(
+  userId: string,
+  { currentPassword, newPassword }: ChangePasswordInput,
+  userAgent?: string,
+): Promise<AuthResult> {
+  const user = await UserModel.findOne({ _id: userId, isActive: true }).select(
+    "+passwordHash",
+  );
+  if (!user) {
+    throw new AppError(401, ErrorCode.UNAUTHENTICATED, "Please sign in");
+  }
+  if (!(await verifyPassword(currentPassword, user.passwordHash))) {
+    const message = "Your current password is incorrect";
+    throw new AppError(400, ErrorCode.INVALID_CREDENTIALS, message, {
+      currentPassword: [message],
+    });
+  }
+
+  const passwordHash = await hashPassword(newPassword);
+  await mongoose.connection.transaction(async (session) => {
+    await UserModel.updateOne({ _id: user._id }, { passwordHash }, { session });
+    await revokeAllUserSessions(user._id, session);
+  });
+  return toAuthResult(user, await createRefreshSession(user._id, userAgent));
 }

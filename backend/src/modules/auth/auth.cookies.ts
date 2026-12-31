@@ -1,6 +1,5 @@
 import type { CookieOptions, Request, Response } from "express";
 import { env } from "../../config/env.js";
-import { ACCESS_TOKEN_TTL_MS } from "./access-token.js";
 import { REFRESH_TOKEN_TTL_MS } from "./refresh-session.service.js";
 
 const ACCESS_COOKIE = "fp_access";
@@ -18,9 +17,11 @@ const refreshOptions: CookieOptions = { ...baseOptions, path: "/api/v1/auth" };
 export type AuthTokens = { accessToken: string; refreshToken: string };
 
 export function setAuthCookies(res: Response, tokens: AuthTokens): void {
+  // Kept for as long as the session, although the token inside expires sooner.
+  // The frontend can then tell a session worth refreshing from a visitor.
   res.cookie(ACCESS_COOKIE, tokens.accessToken, {
     ...accessOptions,
-    maxAge: ACCESS_TOKEN_TTL_MS,
+    maxAge: REFRESH_TOKEN_TTL_MS,
   });
   res.cookie(REFRESH_COOKIE, tokens.refreshToken, {
     ...refreshOptions,

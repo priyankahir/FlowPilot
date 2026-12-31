@@ -183,11 +183,16 @@ describe("refresh", () => {
     expect((await post("/auth/refresh", {}, client)).status).toBe(401);
   });
 
-  it("clears the cookies when the session is over", async () => {
-    const response = await refreshWith("fp_refresh=unknown.token");
-    expect(response.status).toBe(401);
-    expect(getCookie(response, "fp_refresh")).toMatch(/^fp_refresh=;/);
-  });
+  // A leftover access cookie would make the website redirect in circles.
+  it.each(["fp_refresh=unknown.token", "fp_access=leftover"])(
+    "clears both cookies when only %s is left",
+    async (cookie) => {
+      const response = await refreshWith(cookie);
+      expect(response.status).toBe(401);
+      expect(getCookie(response, "fp_refresh")).toMatch(/^fp_refresh=;/);
+      expect(getCookie(response, "fp_access")).toMatch(/^fp_access=;/);
+    },
+  );
 });
 
 describe("logout", () => {

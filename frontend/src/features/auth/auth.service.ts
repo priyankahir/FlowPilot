@@ -3,8 +3,10 @@ import { getApiErrorCode } from "@/lib/apiError";
 import type { ApiResponse } from "@/types/api.types";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
+  ChangePasswordValues,
   ForgotPasswordValues,
   LoginValues,
+  ProfileValues,
   RegisterValues,
   ResetPasswordValues,
 } from "./auth.schemas";
@@ -90,3 +92,19 @@ export const useResetPassword = () => {
     onSuccess: () => setCurrentUser(null),
   });
 };
+
+export const useUpdateProfile = () => {
+  const setCurrentUser = useSetCurrentUser();
+  return useMutation({
+    mutationFn: async (values: ProfileValues) =>
+      (await apiClient.patch<ApiResponse<CurrentUser>>("/users/me", values))
+        .data.data,
+    onSuccess: setCurrentUser,
+  });
+};
+
+export const useChangePassword = () =>
+  useMutation({
+    mutationFn: (values: ChangePasswordValues) =>
+      apiClient.post("/auth/change-password", values),
+  });

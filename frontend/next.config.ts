@@ -5,6 +5,8 @@ const { API_ORIGIN } = parseServerEnv(process.env);
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // The main folder has its own lockfile, which Next.js would take for the project root.
+  turbopack: { root: import.meta.dirname },
   async rewrites() {
     return [
       {

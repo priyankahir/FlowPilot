@@ -24,17 +24,19 @@ const newPassword = yup
 export const PASSWORD_HINT =
   "At least 8 characters, with upper and lower case letters and a number.";
 
+const name = yup
+  .string()
+  .trim()
+  .required("Enter your name")
+  .max(80, "Use at most 80 characters");
+
 export const loginSchema = yup.object({
   email,
   password: yup.string().required("Enter your password"),
 });
 
 export const registerSchema = yup.object({
-  name: yup
-    .string()
-    .trim()
-    .required("Enter your name")
-    .max(80, "Use at most 80 characters"),
+  name,
   email,
   password: newPassword,
 });
@@ -43,7 +45,16 @@ export const forgotPasswordSchema = yup.object({ email });
 
 export const resetPasswordSchema = yup.object({ password: newPassword });
 
+export const profileSchema = yup.object({ name });
+
+export const changePasswordSchema = yup.object({
+  currentPassword: yup.string().required("Enter your current password"),
+  newPassword,
+});
+
 export type LoginValues = yup.InferType<typeof loginSchema>;
 export type RegisterValues = yup.InferType<typeof registerSchema>;
 export type ForgotPasswordValues = yup.InferType<typeof forgotPasswordSchema>;
 export type ResetPasswordValues = yup.InferType<typeof resetPasswordSchema>;
+export type ProfileValues = yup.InferType<typeof profileSchema>;
+export type ChangePasswordValues = yup.InferType<typeof changePasswordSchema>;

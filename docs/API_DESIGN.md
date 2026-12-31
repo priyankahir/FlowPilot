@@ -51,16 +51,16 @@ Paginated lists will return `data: { results, page, pageSize, total, totalPages 
 | POST | `/auth/logout` | Ends the session and clears the cookies |
 | POST | `/auth/forgot-password` | `{ email }`. Same answer for every address |
 | POST | `/auth/reset-password` | `{ token, password }`. 400 `INVALID_RESET_TOKEN` |
+| POST | `/auth/change-password` | Signed-in user. `{ currentPassword, newPassword }`. 400 `INVALID_CREDENTIALS`. Signs out other devices |
 | GET | `/users/me` | Signed-in user |
+| PATCH | `/users/me` | Signed-in user. `{ name }` |
 
-Register, login, refresh and `/users/me` return `data: { id, name, email, role }`. Tokens travel only in cookies.
+Register, login, refresh, change password and `/users/me` return `data: { id, name, email, role }`. Tokens travel only in cookies.
 
 ### Planned
 
 | Method | Path | Access |
 | --- | --- | --- |
-| PATCH | `/users/me` | User |
-| POST | `/users/me/password` | User |
 | GET | `/subscriptions/plans` | Public |
 | GET | `/subscriptions/me` | User |
 | POST | `/subscriptions/me/downgrade` | User |
