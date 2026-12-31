@@ -122,6 +122,7 @@ Not available yet. A seed script for a demo user and an admin is planned with th
 
 ## Documentation
 
+- [CONTRIBUTING.md](CONTRIBUTING.md): branches, commits and pull requests
 - [DECISIONS.md](DECISIONS.md): why things are the way they are
 - [SECURITY.md](SECURITY.md): security model and known limitations
 - [System architecture](docs/SYSTEM_ARCHITECTURE.md)
