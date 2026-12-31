@@ -44,6 +44,13 @@ const useSetCurrentUser = () => {
   return async (user: CurrentUser | null) => {
     // A slower, older answer must not overwrite this one.
     await queryClient.cancelQueries({ queryKey: CURRENT_USER_KEY });
+    const previous = queryClient.getQueryData<CurrentUser>(CURRENT_USER_KEY);
+    if (previous?.id !== user?.id) {
+      // Nothing loaded for one account may be shown to the next.
+      queryClient.removeQueries({
+        predicate: ({ queryKey }) => queryKey[0] !== CURRENT_USER_KEY[0],
+      });
+    }
     queryClient.setQueryData(CURRENT_USER_KEY, user);
   };
 };

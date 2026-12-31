@@ -7,22 +7,12 @@ body {
   background-color: var(--bg-app);
   background-image: radial-gradient(
     ellipse 6px 3px at center,
-    rgba(0, 0, 0, 0.06) 0%,
-    rgba(0, 0, 0, 0.04) 40%,
-    rgba(0, 0, 0, 0.02) 60%,
+    rgba(var(--bg-pattern), 0.1) 0%,
+    rgba(var(--bg-pattern), 0.06) 40%,
+    rgba(var(--bg-pattern), 0.03) 60%,
     transparent 70%
   );
   background-size: 24px 20px;
-}
-
-.dark .app-background {
-  background-image: radial-gradient(
-    ellipse 6px 3px at center,
-    rgba(255, 255, 255, 0.06) 0%,
-    rgba(255, 255, 255, 0.04) 40%,
-    rgba(255, 255, 255, 0.02) 60%,
-    transparent 70%
-  );
 }
 
 @keyframes shimmer {
