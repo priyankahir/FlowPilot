@@ -1,10 +1,13 @@
 import { z } from "zod";
+import { userNameSchema } from "../users/user.validation.js";
 
 const email = z
   .string()
   .trim()
   .toLowerCase()
   .pipe(z.email("Enter a valid email address").max(254));
+
+const existingPassword = z.string().min(1, "Enter your password").max(200);
 
 const newPassword = z
   .string()
@@ -16,14 +19,14 @@ const newPassword = z
   .refine((value) => Buffer.byteLength(value) <= 72, "Use a shorter password");
 
 export const registerSchema = z.object({
-  name: z.string().trim().min(1, "Enter your name").max(80),
+  name: userNameSchema,
   email,
   password: newPassword,
 });
 
 export const loginSchema = z.object({
   email,
-  password: z.string().min(1, "Enter your password").max(200),
+  password: existingPassword,
 });
 
 export const forgotPasswordSchema = z.object({ email });
@@ -33,7 +36,13 @@ export const resetPasswordSchema = z.object({
   password: newPassword,
 });
 
+export const changePasswordSchema = z.object({
+  currentPassword: existingPassword,
+  newPassword,
+});
+
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
 export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
+export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;

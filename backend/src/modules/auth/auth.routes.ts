@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { authenticate } from "../../middleware/authenticate.js";
 import {
   createAuthRateLimiter,
   createLoginFailureLimiter,
@@ -6,6 +7,7 @@ import {
 import { validateBody } from "../../middleware/validateRequest.js";
 import * as controller from "./auth.controller.js";
 import {
+  changePasswordSchema,
   forgotPasswordSchema,
   loginSchema,
   registerSchema,
@@ -41,4 +43,11 @@ export const authRoutes = Router()
     authLimiter,
     validateBody(resetPasswordSchema),
     controller.resetPassword,
+  )
+  .post(
+    "/change-password",
+    authLimiter,
+    authenticate,
+    validateBody(changePasswordSchema),
+    controller.changePassword,
   );

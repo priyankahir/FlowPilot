@@ -2,6 +2,7 @@ import type { RequestHandler, Response } from "express";
 import { logger } from "../../config/logger.js";
 import { ErrorCode } from "../../constants/errorCodes.js";
 import { successBody } from "../../utils/apiResponse.js";
+import { getAuth } from "../../middleware/authenticate.js";
 import { AppError } from "../../utils/AppError.js";
 import {
   clearAuthCookies,
@@ -10,6 +11,7 @@ import {
 } from "./auth.cookies.js";
 import * as authService from "./auth.service.js";
 import type {
+  ChangePasswordInput,
   ForgotPasswordInput,
   LoginInput,
   RegisterInput,
@@ -45,11 +47,11 @@ export const login: RequestHandler = async (req, res) => {
 };
 
 export const refresh: RequestHandler = async (req, res) => {
-  const refreshToken = readRefreshToken(req);
-  if (!refreshToken) {
-    throw new AppError(401, ErrorCode.UNAUTHENTICATED, "Please sign in");
-  }
   try {
+    const refreshToken = readRefreshToken(req);
+    if (!refreshToken) {
+      throw new AppError(401, ErrorCode.UNAUTHENTICATED, "Please sign in");
+    }
     sendAuthResult(
       res,
       await authService.refresh(refreshToken),
@@ -91,4 +93,13 @@ export const resetPassword: RequestHandler = async (req, res) => {
   await passwordResetService.resetPassword(req.body as ResetPasswordInput);
   clearAuthCookies(res);
   res.json(successBody(null, "Password changed. Please sign in."));
+};
+
+export const changePassword: RequestHandler = async (req, res) => {
+  const result = await authService.changePassword(
+    getAuth(req).userId,
+    req.body as ChangePasswordInput,
+    req.get("user-agent"),
+  );
+  sendAuthResult(res, result, "Password changed");
 };
