@@ -1,0 +1,104 @@
+# Decisions
+
+Each entry is marked **Built** (in the code today) or **Planned** (agreed design, not yet implemented).
+
+## Platform
+
+### Next.js and Express as separate applications (Built)
+
+Audits take many seconds and run on a schedule, so the backend needs a long-lived process that request-scoped Next.js handlers do not provide. Express owns all business logic; Next.js owns rendering. The cost is two deployments.
+
+### Same-origin API through a Next.js rewrite (Built)
+
+The browser calls `/api/v1/*` on the frontend and Next.js forwards it to Express. Cookies stay first-party and CORS is not needed. The cost is one extra hop, and the API origin is fixed when the frontend is built.
+
+### MongoDB and Agenda (Built / Planned)
+
+An audit report is a nested document that is written once and read whole, which suits MongoDB. Agenda stores jobs in the same database, so no Redis is required. Its throughput is lower than a Redis queue; see [Scaling](#scaling-to-10000-users-planned).
+
+### ES modules on the backend (Built)
+
+Agenda 6 is published only as ES modules. Its MongoDB backend accepts driver versions 6 and 7, which matches the driver used by Mongoose 9.
+
+### TypeScript 6.0 and ESLint 9 (Built)
+
+Newer majors exist, but `typescript-eslint` and `eslint-config-next` currently support TypeScript below 6.1, and the React lint plugin used by Next.js targets ESLint 9. ESLint 9 no longer receives updates, so both should move to 10 as soon as `eslint-config-next` supports it.
+
+### Local MongoDB through mongodb-memory-server-core (Built)
+
+Tests and `yarn db:local` run a real MongoDB server without a manual installation. The `-core` package is used because the standard one downloads a large binary during every `yarn install`, including in CI jobs that never need it.
+
+### jsdom 29 (Built)
+
+Later versions require Node.js 24.15, which is newer than the minimum this project declares.
+
+### Startup fails without a database (Built)
+
+The API exits with a clear message if MongoDB is unreachable at startup, instead of serving requests that cannot succeed. If the database drops later, the process stays up, the driver reconnects, and `/health` returns 503.
+
+## Frontend design (Built)
+
+The visual language and several patterns are adapted from an earlier Next.js project: design tokens, dark theme, Poppins, the amber gradient, `class-variance-authority` variants, a view component paired with a `useX` hook, and TanStack Query hooks in `*.service.ts` files.
+
+Choices made for FlowPilot:
+
+| Choice | Reason |
+| --- | --- |
+| Dark brown text on the amber gradient | White on `#f59e1a` has a contrast ratio of about 2.1:1; WCAG AA asks for 4.5:1 |
+| A darker amber, `--text-link`, for text | The brand amber is too light on white surfaces |
+| `features/` folders | Domain code stays together and route files stay thin |
+| Server-only `API_ORIGIN` | The browser never needs the backend address |
+| `dark:` follows the theme class | Keeps utilities in step with the theme toggle |
+| Plain English strings, no i18n library | Only one language is required |
+
+## Authentication (Planned)
+
+Access and refresh tokens both live in HTTP-only cookies. The refresh token is random, stored as a hash, and replaced on every use. Reusing a replaced token revokes the whole session family. Details: [AUTHENTICATION_FLOW.md](docs/AUTHENTICATION_FLOW.md).
+
+## Payments (Planned)
+
+**Razorpay test mode with the Orders API.** Each order buys one 30-day period. This demonstrates checkout, signature verification and webhooks without recurring mandates. The trade-off is that renewal is manual, which the interface will state.
+
+**Webhook synchronisation.** The browser callback and the webhook can arrive in either order, or only one may arrive. Both call the same idempotent activation function, which moves a payment from `created` to `paid` with one conditional update. Webhook event ids are stored under a unique index.
+
+## Plans and downgrades (Planned)
+
+One entitlement service answers every plan question: website limit, minimum interval, AI access and job priority.
+
+When a plan's limit drops below the number of active websites, the oldest websites up to the new limit stay active and the rest are paused with the reason `plan_limit`. The user can choose a different website to keep. Nothing is deleted. Intervals shorter than the new plan allows are raised to its minimum. Upgrading resumes websites paused for `plan_limit`, but not those the user paused.
+
+## Audits and jobs (Planned)
+
+**Scoring.** Every check has a fixed weight and a documented rule, so a score can be explained line by line. See [WEBSITE_AUDIT_ENGINE.md](docs/WEBSITE_AUDIT_ENGINE.md).
+
+**Scheduling.** `nextAuditAt` on the website is the source of truth. A dispatcher job runs every minute and queues one Agenda job per due website. One recurring Agenda job per website was rejected because every plan change would have to rewrite stored jobs, and the two could drift apart.
+
+**Idempotency.** Unique indexes, not application checks, guarantee one active run per website and one run per scheduled slot. See [BACKGROUND_JOBS.md](docs/BACKGROUND_JOBS.md).
+
+## AI provider (Planned)
+
+Gemini is the first choice because it offers a free tier and schema-constrained JSON output. It sits behind a small interface so Groq or OpenRouter can replace it through configuration. See [AI_INTEGRATION.md](docs/AI_INTEGRATION.md).
+
+## Scaling to 10,000 users (Planned)
+
+Illustrative load: 10,000 users with 1,000 on Business, each with five websites audited every 15 minutes, is 480,000 audits a day, or about 5.6 per second. At 10 seconds per audit that needs roughly 56 running at once.
+
+**First expected bottleneck: audit worker concurrency.** Workers run in their own process, so more can be added without touching the API.
+
+Next steps, in order:
+
+1. Add worker processes.
+2. Limit report growth with a retention period per plan.
+3. Move rate-limit counters to a shared store once the API runs on more than one instance.
+4. Replace Agenda with a Redis-backed queue if database polling becomes the limit.
+
+## Mocked services
+
+None in the code today. Planned: email is written to the development log instead of being sent.
+
+## Deviations from the brief
+
+- Module files are named `health.service.ts` rather than `service.ts`, so files are distinguishable in search and editor tabs.
+- Stack packages that nothing uses yet are not installed.
+- There is no `app/api/` directory, because Express serves the whole API.
+- The project root is the existing `FlowPilot` folder rather than a nested `flowpilot/`.

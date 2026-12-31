@@ -1,0 +1,81 @@
+# System architecture
+
+```mermaid
+flowchart LR
+  Browser -->|"pages and /api/v1"| Next[Next.js]
+  Next -->|rewrite| API[Express API]
+  Gateway[Payment gateway] -->|webhook| API
+  API --> DB[(MongoDB)]
+  Worker["Audit worker (planned)"] --> DB
+  Worker --> Sites[Public websites]
+  Worker --> AI[AI provider]
+```
+
+Today the Next.js application, the API with its health module, and the MongoDB connection exist. The worker, gateway and AI provider arrive in later phases.
+
+## Processes
+
+| Process | Responsibility |
+| --- | --- |
+| Next.js | Rendering, navigation guards, forwarding API calls |
+| API | Validation, authorisation, business rules, queueing work |
+| Worker (planned) | Running audits and AI analysis. Same codebase as the API with its own entry point, so a slow audit cannot slow down a request |
+
+## Backend layers
+
+`routes → middleware → controller → service → model`
+
+- **Routes** declare paths and middleware.
+- **Controllers** translate between HTTP and services. They contain no business rules.
+- **Services** hold business rules and know nothing about Express.
+- **Models** define schemas and indexes.
+- **Integrations** wrap external systems behind an interface owned by FlowPilot.
+
+A module calls another module through its service, never through its model.
+
+```text
+backend/
+├── scripts/local-db.ts     Local MongoDB for development
+├── src/
+│   ├── config/             Environment and logger
+│   ├── constants/          Error codes
+│   ├── database/           Connection and health probe
+│   ├── middleware/         Validation, rate limiting, errors
+│   ├── modules/health/     Reference module: routes, controller, service
+│   ├── utils/              AppError and response bodies
+│   ├── routes.ts           Mounts modules under /api/v1
+│   ├── app.ts              Builds the Express app, without side effects
+│   └── server.ts           Startup and graceful shutdown
+└── tests/
+```
+
+## Frontend structure
+
+```text
+frontend/src/
+├── app/            Routes, layouts and error pages
+├── components/
+│   ├── ui/         Design-system primitives
+│   ├── common/     Shared application components
+│   └── feedback/   Toasts and full-page messages
+├── features/       One folder per domain: views, hooks, API calls, schemas
+├── config/         Environment validation
+├── constants/      Route paths
+├── hooks/          Shared hooks
+├── lib/            API client, error mapping, class merging
+├── providers/      Query and theme providers
+├── styles/         Design tokens
+└── types/          API contracts
+```
+
+State has one home each: server data in TanStack Query, form state in React Hook Form, and shared interface state in Zustand when it is first needed.
+
+## Planned routes
+
+| Area | Paths |
+| --- | --- |
+| Public | `/`, `/pricing`, `/login`, `/register`, `/forgot-password`, `/reset-password` |
+| Dashboard | `/dashboard`, `/dashboard/websites`, `/dashboard/websites/new`, `/dashboard/websites/[websiteId]`, `/dashboard/websites/[websiteId]/audits/[auditId]`, `/dashboard/billing`, `/dashboard/settings` |
+| Admin | `/admin`, `/admin/users`, `/admin/users/[userId]` |
+
+`proxy.ts`, the Next.js 16 name for middleware, will redirect signed-out visitors. The API remains the authority on access.
