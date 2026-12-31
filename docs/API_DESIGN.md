@@ -31,7 +31,7 @@ Paginated lists take `?page=1&pageSize=10` and return `data: { results, page, pa
 | 400 | Malformed request, invalid reset link or invalid signature | In use |
 | 401 | Not signed in, or wrong credentials | In use |
 | 402 | The payment was declined | In use |
-| 403 | Wrong origin, or role or plan does not allow it | In use for origin |
+| 403 | Wrong origin, or role or plan does not allow it | In use for origin and plan |
 | 404 | Missing, or owned by someone else | In use |
 | 409 | Conflict, such as an email already registered | In use |
 | 422 | Validation failed | In use |
@@ -63,15 +63,20 @@ Paginated lists take `?page=1&pageSize=10` and return `data: { results, page, pa
 | POST | `/payments/verify` | Signed-in user. `{ orderId, paymentId, signature }`. Activates the plan and returns the same data as `/subscriptions/me`. 400 `INVALID_SIGNATURE`, 409 `ORDER_CLOSED` |
 | GET | `/payments` | Signed-in user. Their payments, newest first, paginated |
 | POST | `/payments/webhook` | Payment provider. `X-Payment-Signature` is the HMAC-SHA256 of the raw body. A repeated event is answered with 200 and ignored |
+| GET | `/websites` | Signed-in user. Their websites, newest first, paginated |
+| POST | `/websites` | Signed-in user. `{ url, name?, auditIntervalMinutes }`. 201, 403 `PLAN_LIMIT_REACHED`, 409 `WEBSITE_EXISTS`. The interval is 15, 60, 360, 1440 or 10080 |
+| GET | `/websites/:websiteId` | Owner |
+| PATCH | `/websites/:websiteId` | Owner. `{ name?, auditIntervalMinutes?, status? }`, with `active` or `paused` as status. 403 `PLAN_LIMIT_REACHED` |
+| DELETE | `/websites/:websiteId` | Owner |
 
 Register, login, refresh, change password and `/users/me` return `data: { id, name, email, role }`. Tokens travel only in cookies.
+
+A website is `{ id, name, url, status, isPausedByPlan, auditIntervalMinutes, createdAt }`.
 
 ### Planned
 
 | Method | Path | Access |
 | --- | --- | --- |
-| GET, POST | `/websites` | User |
-| GET, PATCH, DELETE | `/websites/:websiteId` | Owner |
 | GET, POST | `/websites/:websiteId/audits` | Owner |
 | GET | `/audits/:auditId` | Owner |
 | GET | `/recommendations/:auditId` | Owner on a plan with AI |
