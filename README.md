@@ -2,15 +2,51 @@
 
 FlowPilot is a subscription SaaS that audits public websites on a schedule and turns the results into prioritised, AI-assisted recommendations.
 
-> **Status: Phase 1 (foundation) is complete.** Both applications run, talk to each other and to MongoDB, and have linting, strict type-checking and tests. Accounts, billing, audits and AI are designed in [docs/](docs/) but not built yet. See the [roadmap](docs/IMPLEMENTATION_ROADMAP.md).
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/home-dark.png">
+  <img src="docs/images/home-light.png" alt="FlowPilot home page showing live API and database status">
+</picture>
 
-## Planned features
+## Status
 
-- Accounts with rotating refresh sessions, and user and admin roles
-- Free, Pro and Business plans, paid through a test-mode gateway
-- Scheduled background audits: SEO, performance, accessibility and technical checks
-- AI recommendations generated from the structured audit report
-- Audit history and an admin area
+The project is built in phases, and this README describes only what works today.
+
+| Phase | Scope | Status |
+| --- | --- | --- |
+| 1. Foundation | Both applications, design system, error handling, tests | Done |
+| 2. Authentication | Accounts, rotating refresh sessions, roles, dashboard layout | Next |
+| 3. Billing | Free, Pro and Business plans with enforced limits | Planned |
+| 4. Audits | SSRF-safe crawler, transparent scoring, scheduled jobs | Planned |
+| 5. AI recommendations | Validated suggestions from the audit report | Planned |
+| 6. Dashboard and admin | Audit history, reports, admin area | Planned |
+
+Details are in the [roadmap](docs/IMPLEMENTATION_ROADMAP.md).
+
+## Architecture
+
+```mermaid
+flowchart LR
+  Browser --> Next[Next.js]
+  Next -->|"/api/v1 rewrite"| API[Express API]
+  API --> DB[(MongoDB)]
+  Worker["Audit worker (planned)"] --> DB
+  Worker --> Sites[Public websites]
+  Worker --> AI[AI provider]
+```
+
+The browser only talks to one origin, so cookies stay first-party and CORS is not needed. Audits will run in a separate worker process, so a slow website cannot slow down the API.
+
+## Where to look first
+
+| Topic | File |
+| --- | --- |
+| Request pipeline: security headers, rate limit, logging, errors | [backend/src/app.ts](backend/src/app.ts) |
+| Startup and graceful shutdown | [backend/src/server.ts](backend/src/server.ts) |
+| One error format, with internal details never exposed | [backend/src/middleware/errorHandler.ts](backend/src/middleware/errorHandler.ts) |
+| Environment validation that never prints secret values | [backend/src/config/env.ts](backend/src/config/env.ts) |
+| API errors mapped to user messages and form fields | [frontend/src/lib/apiError.ts](frontend/src/lib/apiError.ts) |
+| Accessible form components | [frontend/src/components/ui/form.tsx](frontend/src/components/ui/form.tsx) |
+| Why each choice was made | [DECISIONS.md](DECISIONS.md) |
 
 ## Technology
 
@@ -58,7 +94,7 @@ If `yarn db:local` or `yarn test` stops with exit code `3221225781`, the Visual 
 
 ## Running
 
-Use three terminals:
+Use three terminals, or two if you use Atlas and skip `yarn db:local`:
 
 | Directory   | Command         | Serves                       |
 | ----------- | --------------- | ---------------------------- |
