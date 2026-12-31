@@ -1,0 +1,189 @@
+:root {
+  /* BRAND (Primary) — amber / orange (#F59E1A) */
+  --primary-50: #fef6e7;
+  --primary-100: #fde7c4;
+  --primary-150: #fbd69e;
+  --primary-200: #f9c478;
+  --primary-300: #f6b04e;
+  --primary-400: #f5a52e;
+  --primary-500: #f59e1a; /* BRAND */
+  --primary-600: #d48108;
+  --primary-700: #a36105;
+  --primary-800: #6f4203;
+  --primary-900: #3a2301;
+
+  /* Primary semantic usage */
+  --color-primary: var(--primary-500);
+  --color-primary-hover: var(--primary-600);
+  --color-primary-active: var(--primary-700);
+  --color-primary-subtle: var(--primary-50);
+  --color-primary-border: var(--primary-200);
+  --color-primary-ring: rgba(245, 158, 26, 0.35);
+  --color-primary-contrast: #2b1a00;
+
+  /* BACKGROUNDS */
+  --bg-app: #f4f6f8;
+  --bg-page: #ffffff;
+  --bg-surface: #ffffff;
+  --bg-surface-muted: var(--gray-100);
+  --bg-surface-hover: var(--gray-150);
+  --bg-overlay: rgba(0, 0, 0, 0.4);
+
+  /* TEXT */
+  --text-primary: #111827;
+  --text-secondary: #4b5563;
+  --text-muted: #6b7280;
+  --text-inverse: #ffffff;
+  --text-link: var(--primary-700);
+  --text-link-hover: var(--primary-800);
+
+  /* BORDERS & DIVIDERS */
+  --border-default: var(--gray-300);
+  --border-muted: var(--gray-200);
+  --border-strong: var(--gray-400);
+  --border-focus: var(--color-primary);
+
+  /* FEEDBACK – SUCCESS */
+  --success-bg: #ecfdf3;
+  --success-border: #86efac;
+  --success-icon-bg: #d1fae5;
+  --success-icon: #16a34a;
+  --success-text: #14532d;
+  --success-subtext: #166534;
+
+  /* FEEDBACK – WARNING / AMBER */
+  --amber-bg: #fffbeb;
+  --amber-border: #fde68a;
+  --amber-icon-bg: #fef3c7;
+  --amber-icon: #d97706;
+
+  --amber-chip-bg: #fffbeb;
+  --amber-chip-border: #fde68a;
+  --amber-chip-text: #b45309;
+
+  /* FEEDBACK – INFO */
+  --info-bg: #eff6ff;
+  --info-border: #bfdbfe;
+  --info-icon-bg: #dbeafe;
+  --info-icon: #2563eb;
+  --info-text: #1d4ed8;
+  --info-subtext: #2563eb;
+
+  /* FEEDBACK – ERROR / REJECTED */
+  --rejected-bg: #fef2f2;
+  --rejected-border: #fecaca;
+  --rejected-icon-bg: #fee2e2;
+  --rejected-icon: #dc2626;
+  --rejected-text: #7f1d1d;
+  --rejected-subtext: #b91c1c;
+
+  /* STATUS COLORS */
+  --color-success: #71b94d;
+  --color-error: #e74c3c;
+  --color-warning: #f59e0b;
+  --color-info: #3b82f6;
+
+  /* BASE COLORS */
+  --color-white: #ffffff;
+  --color-black: #000000;
+
+  /* GRAYSCALE */
+  --gray: #6e7c87;
+  --gray-50: #ffffff;
+  --gray-100: #fafafa;
+  --gray-150: #f5f5f5;
+  --gray-200: #f0f0f0;
+  --gray-250: #e6e8eb;
+  --gray-300: #d1d5db;
+  --gray-400: #9ca3af;
+  --gray-500: #6b7280;
+  --gray-600: #4b5563;
+  --gray-700: #374151;
+  --gray-800: #1f2937;
+
+  /* SKELETON / SHIMMER */
+  --skeleton-base: var(--gray-200);
+  --skeleton-highlight: var(--gray-150);
+}
+
+/* Dark Mode Overrides */
+.dark {
+  /* BRAND */
+  --color-primary: var(--primary-400);
+  --color-primary-hover: var(--primary-300);
+  --color-primary-active: var(--primary-200);
+  --color-primary-subtle: rgba(245, 158, 26, 0.15);
+  --color-primary-border: rgba(245, 158, 26, 0.4);
+  --color-primary-ring: rgba(245, 158, 26, 0.45);
+  --color-primary-contrast: #2b1a00;
+
+  /* BACKGROUNDS */
+  --bg-app: #0b0d11;
+  --bg-page: #0f1217;
+  --bg-surface: #111318;
+  --bg-surface-muted: #161a21;
+  --bg-surface-hover: #1e222b;
+  --bg-overlay: rgba(0, 0, 0, 0.6);
+
+  /* TEXT */
+  --text-primary: #f3f4f6;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-inverse: #0b0d11;
+  --text-link: var(--primary-300);
+  --text-link-hover: var(--primary-200);
+
+  /* BORDERS */
+  --border-default: #2a2f3a;
+  --border-muted: #1e222b;
+  --border-strong: #475569;
+  --border-focus: var(--color-primary);
+
+  /* SUCCESS */
+  --success-bg: #052e16;
+  --success-border: #14532d;
+  --success-icon-bg: #064e3b;
+  --success-icon: #4ade80;
+  --success-text: #dcfce7;
+  --success-subtext: #bbf7d0;
+
+  /* WARNING */
+  --amber-bg: #1c1917;
+  --amber-border: #78350f;
+  --amber-icon-bg: #292524;
+  --amber-icon: #fbbf24;
+
+  --amber-chip-bg: #1c1917;
+  --amber-chip-border: #78350f;
+  --amber-chip-text: #fde68a;
+
+  /* INFO */
+  --info-bg: #0f172a;
+  --info-border: #1e40af;
+  --info-icon-bg: #1e3a8a;
+  --info-icon: #60a5fa;
+  --info-text: #dbeafe;
+  --info-subtext: #93c5fd;
+
+  /* ERROR */
+  --rejected-bg: #450a0a;
+  --rejected-border: #7f1d1d;
+  --rejected-icon-bg: #7f1d1d;
+  --rejected-icon: #f87171;
+  --rejected-text: #fef2f2;
+  --rejected-subtext: #fecaca;
+
+  /* STATUS */
+  --color-success: #4cd964;
+  --color-error: #ff6b6b;
+  --color-warning: #f59e0b;
+  --color-info: #3b82f6;
+
+  /* BASE */
+  --color-white: #101010;
+  --color-black: #ffffff;
+
+  /* SKELETON / SHIMMER */
+  --skeleton-base: #1e222b;
+  --skeleton-highlight: #262b35;
+}

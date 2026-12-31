@@ -1,0 +1,56 @@
+body {
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+}
+
+.app-background {
+  background-color: var(--bg-app);
+  background-image: radial-gradient(
+    ellipse 6px 3px at center,
+    rgba(0, 0, 0, 0.06) 0%,
+    rgba(0, 0, 0, 0.04) 40%,
+    rgba(0, 0, 0, 0.02) 60%,
+    transparent 70%
+  );
+  background-size: 24px 20px;
+}
+
+.dark .app-background {
+  background-image: radial-gradient(
+    ellipse 6px 3px at center,
+    rgba(255, 255, 255, 0.06) 0%,
+    rgba(255, 255, 255, 0.04) 40%,
+    rgba(255, 255, 255, 0.02) 60%,
+    transparent 70%
+  );
+}
+
+@keyframes shimmer {
+  from {
+    background-position: -400px 0;
+  }
+  to {
+    background-position: 400px 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--skeleton-base) 25%,
+    var(--skeleton-highlight) 37%,
+    var(--skeleton-base) 63%
+  );
+  background-size: 400px 100%;
+  animation: shimmer 1.4s ease infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
