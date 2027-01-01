@@ -2,6 +2,10 @@
 
 **Status: built.** The code is in `backend/src/modules/audits/engine`, and `tests/scoring.test.ts` fixes the rules below.
 
+## Before a website is saved
+
+`website-reachability.ts` opens the address once, for at most 15 seconds and with the rules of an audit. An unknown domain, a private address, an invalid certificate, no answer, 404 and 410 are refused with the reason. Any other answer shows that the website exists.
+
 ## Stages
 
 1. **Validate** the URL and its addresses. Rules are in [SECURITY.md](../SECURITY.md#ssrf).

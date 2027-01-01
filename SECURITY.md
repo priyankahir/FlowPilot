@@ -23,7 +23,7 @@ Every control on this page exists in the code today. What is missing is listed a
 | Stricter limits for sign-in, registration and password reset per IP, and for failed sign-ins per email | `backend/src/middleware/rateLimiter.ts` |
 | Sign-in returns only to pages under `/dashboard` and `/admin`, never to another site | `frontend/src/lib/loginRedirect.ts` |
 | Without a payment, a user can only lower the plan; the check is part of the database update | `backend/src/modules/subscriptions/subscription.service.ts` |
-| Payment confirmations and webhooks need a valid HMAC-SHA256 signature, compared in constant time; webhooks are checked over the raw body before parsing | `backend/src/integrations/payments/simulated-gateway.ts` |
+| Payment confirmations and all webhooks, also those about plan changes, need a valid HMAC-SHA256 signature, compared in constant time; webhooks are checked over the raw body before parsing | `backend/src/integrations/payments/simulated-gateway.ts` |
 | Prices come from the server, and a webhook's amount and currency must match the stored order | `backend/src/modules/payments/payment.service.ts` |
 | A payment counts once, however often it is reported; another user's order is answered with 404 | `backend/src/modules/payments/payment.service.ts` |
 | Ownership: website queries always include the user, so another user's website is answered with 404 | `backend/src/modules/websites/website.service.ts` |
@@ -40,7 +40,7 @@ Every control on this page exists in the code today. What is missing is listed a
 
 The audit engine fetches addresses supplied by users, which makes this the highest-risk feature. The code is in `network-guard.ts` and `fetch-resource.ts` in `backend/src/modules/audits/engine`.
 
-- The form of the address is checked when a website is added. That is not enough, because a domain name can point to any address.
+- When a website is added, the form of its address is checked and one request is made to it. That is not enough, because a domain name can point to another address later. So every request is checked, this one and those of each audit.
 - Every resolved address must be public. Loopback, private, link-local (including cloud metadata), carrier-grade NAT, multicast and reserved ranges are rejected, for IPv4, IPv6 and IPv4 inside IPv6.
 - The check is the DNS lookup of the connection itself, so DNS cannot change between check and use.
 - Redirects are followed one by one and every destination is checked again. Only HTTP and HTTPS on their default ports are allowed.

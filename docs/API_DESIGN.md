@@ -60,9 +60,9 @@ Paginated lists take `?page=1&pageSize=10` and return `data: { results, page, pa
 | POST | `/payments/simulated-checkout` | Signed-in user. `{ orderId, outcome }`, `success` or `failure`. Stands in for the provider's payment window and returns `{ orderId, paymentId, signature }`. 402 `PAYMENT_DECLINED`, 409 `ORDER_CLOSED` |
 | POST | `/payments/verify` | Signed-in user. `{ orderId, paymentId, signature }`. Activates the plan and returns the same data as `/subscriptions/me`. 400 `INVALID_SIGNATURE`, 409 `ORDER_CLOSED` |
 | GET | `/payments` | Signed-in user. Their payments, newest first, paginated |
-| POST | `/payments/webhook` | Payment provider. `X-Payment-Signature` is the HMAC-SHA256 of the raw body. A repeated event is answered with 200 and ignored |
+| POST | `/payments/webhook` | Payment provider. `payment.succeeded`, `payment.failed`, `subscription.changed` or `subscription.cancelled`. `X-Payment-Signature` is the HMAC-SHA256 of the raw body. A repeated event is answered with 200 and ignored |
 | GET | `/websites` | Signed-in user. Their websites, newest first, paginated |
-| POST | `/websites` | Signed-in user. `{ url, name?, auditIntervalMinutes }`. 201, 403 `PLAN_LIMIT_REACHED`, 409 `WEBSITE_EXISTS`. The interval is 15, 60, 360, 1440 or 10080 |
+| POST | `/websites` | Signed-in user. `{ url, name?, auditIntervalMinutes }`. The address is opened before it is saved. 201, 403 `PLAN_LIMIT_REACHED`, 409 `WEBSITE_EXISTS`, 422 `WEBSITE_UNREACHABLE` with the reason on `url`. The interval is 15, 60, 360, 1440 or 10080 |
 | GET | `/websites/:websiteId` | Owner |
 | PATCH | `/websites/:websiteId` | Owner. `{ name?, auditIntervalMinutes?, status? }`, with `active` or `paused` as status. 403 `PLAN_LIMIT_REACHED` |
 | DELETE | `/websites/:websiteId` | Owner. Also deletes its audits |

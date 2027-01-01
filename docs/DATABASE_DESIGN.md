@@ -29,7 +29,7 @@ erDiagram
 | `agendaJobs` | Owned by Agenda, see [BACKGROUND_JOBS.md](BACKGROUND_JOBS.md) | Created by Agenda |
 | `aiRecommendations` | auditRunId, websiteId, userId, status, dueAt, attempts, startedAt, failureReason, summary, items, rewrites, problemsHash, provider, modelName, inputTokens, outputTokens | unique `auditRunId`; `status, dueAt`; `websiteId, problemsHash` |
 | `adminActions` | adminId, userId, action, detail, createdAt | `createdAt desc`; `userId, createdAt desc` |
-| `webhookEvents` | provider, eventId, type, gatewayOrderId | unique `provider, eventId` |
+| `webhookEvents` | provider, eventId, type, gatewayOrderId (payments), userId (plan changes) | unique `provider, eventId` |
 
 ## Rules
 

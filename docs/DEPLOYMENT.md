@@ -81,6 +81,15 @@ Do not set it higher than needed. Then visitors could invent an address for ever
 
 `yarn seed` refuses to run in production. Sign up on the website, then change `role` of this account from `user` to `admin` in the `users` collection with Atlas or Compass. It applies to the next request. From then on, admins give the role to others in the admin panel.
 
+## Accounts for reviewers
+
+Sign up on the live website with two addresses, and use passwords that you use nowhere else:
+
+1. A **test user**. Take the Business plan with the button for a successful payment on the simulated checkout; no card details are needed. Add two real websites, so that reports and recommendations are there from the start.
+2. An **admin**, as described above, if reviewers should see the admin panel. Admins can change every account, so take the role away after the review.
+
+Send the passwords with the submission. Do not write them into the repository.
+
 ## Checklist
 
 - [ ] `/api/v1/health` of the website answers with `"database":"up"`.

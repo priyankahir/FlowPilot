@@ -127,7 +127,7 @@ The other example values work for local development. Both applications validate 
 Choose one:
 
 - **Bundled local database.** `yarn db:local` runs a real MongoDB on port 27017 and keeps its data in `backend/.data`. The first run downloads the MongoDB binary (about 900 MB on Windows) into `~/.cache/mongodb-binaries`, and `yarn test` reuses it.
-- **MongoDB Atlas.** Set `MONGODB_URI` in `backend/.env` to the connection string of a free cluster. Add your IP address to its access list. A home connection gets a new address from time to time, so if the API suddenly cannot connect, add the current one.
+- **MongoDB Atlas.** The faster choice if the download above takes too long. Set `MONGODB_URI` in `backend/.env` to the connection string of a free cluster. Add your IP address to its access list. A home connection gets a new address from time to time, so if the API suddenly cannot connect, add the current one.
 - **Your own server.** It must be a replica set, because payments use transactions.
 
 Tests use the bundled database unless `TEST_MONGODB_URI` is set. Its database name must end in `_test`, because every run empties it.
@@ -174,7 +174,7 @@ Each part can also be run on its own: `yarn dev` in `backend/` or `frontend/`, a
 
 ### Browser tests
 
-`yarn e2e` builds the website, starts everything on ports 3100 and 4100 with a database of its own, and drives the installed Chrome. `E2E_BROWSER=msedge` takes Edge instead. One test audits `example.com`, so it needs the internet.
+`yarn e2e` builds the website, starts everything on ports 3100 and 4100 with a database of its own, and drives the installed Chrome. `E2E_BROWSER=msedge` takes Edge instead. Two tests look up real addresses and one of them audits `example.com`, so they need the internet.
 
 `yarn dev` can keep running. The production build is replaced by one for the tests, so run `yarn build` again before `yarn start`.
 
