@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 import request from "supertest";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { AuditError } from "../src/modules/audits/engine/audit-error.js";
+import { fetchResource } from "../src/modules/audits/engine/fetch-resource.js";
 import type { PublicWebsite } from "../src/modules/websites/website.service.js";
 import {
   app,
@@ -10,6 +12,11 @@ import {
   signUpWithPlan,
   useDatabase,
 } from "./helpers/api.js";
+
+// No test depends on a website of somebody else.
+vi.mock("../src/modules/audits/engine/fetch-resource.js", () => ({
+  fetchResource: vi.fn(() => Promise.resolve({ status: 200 })),
+}));
 
 useDatabase();
 
@@ -60,6 +67,51 @@ const activeNames = async (client: Client) =>
     .filter(({ status }) => status === "active")
     .map(({ name }) => name)
     .sort();
+
+describe("the check before a website is saved", () => {
+  const answerWith = (status: number) =>
+    vi
+      .mocked(fetchResource)
+      .mockResolvedValueOnce({ status } as Awaited<
+        ReturnType<typeof fetchResource>
+      >);
+
+  it("refuses an address that cannot be opened, with the reason on the field", async () => {
+    const { client } = await signUpWithPlan();
+    const message = "The address nowhere.example.com does not exist.";
+    vi.mocked(fetchResource).mockRejectedValueOnce(
+      new AuditError(message, false),
+    );
+
+    const response = await add(client);
+
+    expect(response.status).toBe(422);
+    expect(response.body).toMatchObject({
+      code: "WEBSITE_UNREACHABLE",
+      error: { url: [message] },
+    });
+    expect(await list(client)).toHaveLength(0);
+  });
+
+  it("refuses a page that is not there, but not a website that answers with an error", async () => {
+    const { client } = await signUpWithPlan("pro");
+    const statuses = [];
+    for (const status of [404, 410, 403, 503]) {
+      answerWith(status);
+      statuses.push((await add(client)).status);
+    }
+    expect(statuses).toEqual([422, 422, 201, 201]);
+  });
+
+  it("is not made when the plan has no room", async () => {
+    const { client } = await signUpWithPlan();
+    await add(client);
+    vi.mocked(fetchResource).mockClear();
+
+    expect((await add(client)).status).toBe(403);
+    expect(fetchResource).not.toHaveBeenCalled();
+  });
+});
 
 describe("adding a website", () => {
   it("tidies the address and uses it as the name", async () => {

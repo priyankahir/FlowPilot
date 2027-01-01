@@ -1,6 +1,6 @@
 import { Types } from "mongoose";
 import type request from "supertest";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { PublicAdminAction } from "../src/modules/admin/admin-action.service.js";
 import type { AdminAudit } from "../src/modules/admin/records.service.js";
 import { getStats, type Stats } from "../src/modules/admin/stats.service.js";
@@ -26,6 +26,11 @@ import {
 } from "./helpers/api.js";
 
 type Client = ReturnType<typeof request.agent>;
+
+// No test depends on a website of somebody else.
+vi.mock("../src/modules/audits/engine/fetch-resource.js", () => ({
+  fetchResource: vi.fn(() => Promise.resolve({ status: 200 })),
+}));
 
 useDatabase();
 

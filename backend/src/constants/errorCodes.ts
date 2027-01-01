@@ -18,6 +18,8 @@ export const ErrorCode = {
   /** Allowed on a higher plan. */
   PLAN_LIMIT_REACHED: "PLAN_LIMIT_REACHED",
   WEBSITE_EXISTS: "WEBSITE_EXISTS",
+  /** It does not exist, does not answer or is not public. */
+  WEBSITE_UNREACHABLE: "WEBSITE_UNREACHABLE",
   WEBSITE_PAUSED: "WEBSITE_PAUSED",
   AUDIT_RUNNING: "AUDIT_RUNNING",
   /** The plan sets how long to wait between two audits. */

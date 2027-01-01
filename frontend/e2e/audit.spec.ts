@@ -1,5 +1,20 @@
 import { expect, register, test } from "./fixtures";
 
+test("an address that does not exist is refused before it is saved", async ({
+  page,
+}) => {
+  await register(page);
+
+  await page.goto("/dashboard/websites/new");
+  const address = page.getByLabel("Address");
+  await address.fill("no-such-website.invalid");
+  await page.getByRole("button", { name: "Add website" }).click();
+
+  await expect(address).toHaveAccessibleDescription(/does not exist/);
+  await page.goto("/dashboard/websites");
+  await expect(page.getByText("No websites yet")).toBeVisible();
+});
+
 /** Visits a real website, so it needs the internet. example.com is meant for such use. */
 test("a website is added, audited by the worker and deleted", async ({
   page,

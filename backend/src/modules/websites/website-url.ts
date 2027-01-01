@@ -13,8 +13,8 @@ export type WebsiteAddress = {
 
 /**
  * Accepts what people type or paste, such as "example.com". This only checks the
- * form of the address. Where it leads can change at any time, so the network
- * check belongs to the moment the website is fetched.
+ * form of the address. Where it leads can change at any time, so every request
+ * checks that again.
  */
 export function parseWebsiteUrl(input: string): WebsiteAddress | undefined {
   const hasScheme = /^[a-z][a-z\d+.-]*:\/\//i.test(input);
