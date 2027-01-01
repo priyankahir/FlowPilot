@@ -97,4 +97,4 @@ const Button = ({
   );
 };
 
-export { Button, buttonVariants };
+export { Button, buttonVariants, type ButtonProps };
