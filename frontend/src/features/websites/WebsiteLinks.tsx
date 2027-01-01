@@ -15,7 +15,6 @@ export const AddWebsiteLink = ({ size, className }: LinkProps) => (
   </Link>
 );
 
-/** Takes the place of AddWebsiteLink while the plan has no place left. */
 export const UpgradeLink = ({ size, className }: LinkProps) => (
   <Link
     href={RoutePaths.BILLING}

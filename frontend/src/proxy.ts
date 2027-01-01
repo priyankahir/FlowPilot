@@ -25,7 +25,6 @@ const getRedirect = ({ cookies, nextUrl }: NextRequest): string | undefined => {
   if (GUEST_PAGES.includes(pathname) && hasSession) return RoutePaths.DASHBOARD;
 };
 
-/** Runs before a page is rendered. */
 export function proxy(request: NextRequest) {
   const redirect = getRedirect(request);
   if (redirect) return NextResponse.redirect(new URL(redirect, request.url));
@@ -43,6 +42,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // All pages, but not the API and the files of the build.
   matcher: ["/((?!api/|_next/).*)"],
 };

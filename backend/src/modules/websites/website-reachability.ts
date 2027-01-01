@@ -3,7 +3,6 @@ import { AppError } from "../../utils/AppError.js";
 import { AuditError } from "../audits/engine/audit-error.js";
 import { fetchResource } from "../audits/engine/fetch-resource.js";
 
-/** Including redirects. Somebody is waiting for the form. */
 const TIME_LIMIT_MS = 15_000;
 const MISSING_PAGE = [404, 410];
 

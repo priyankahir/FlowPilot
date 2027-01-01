@@ -1,4 +1,4 @@
-export type ServerEnv = { API_ORIGIN: string; SITE_URL: string };
+type ServerEnv = { API_ORIGIN: string; SITE_URL: string };
 
 const DEFAULT_SITE_URL = "http://localhost:3000";
 
@@ -9,7 +9,6 @@ const parseOrigin = (name: string, value: string): string => {
   return new URL(value).origin;
 };
 
-/** Fails the build or dev server early instead of proxying to "undefined". */
 export function parseServerEnv(
   source: Record<string, string | undefined>,
 ): ServerEnv {

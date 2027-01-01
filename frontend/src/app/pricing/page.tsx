@@ -25,7 +25,6 @@ const FACTS = [
 
 const PricingPage = async () => {
   const queryClient = new QueryClient();
-  // If this fails, the browser asks again and shows the error.
   await queryClient.prefetchQuery({
     queryKey: PLANS_KEY,
     queryFn: fetchPlans,

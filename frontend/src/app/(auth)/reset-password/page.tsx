@@ -14,13 +14,13 @@ export const metadata: Metadata = {
 const ResetPasswordPage = async ({
   searchParams,
 }: PageProps<"/reset-password">) => {
-  const { token } = await searchParams;
+  const { token, invited } = await searchParams;
 
   if (typeof token !== "string" || !token) {
     return (
       <AuthSection
         title="This link is incomplete"
-        description="Open the full link from your email, or request a new one."
+        description="Open the full link that you received, or request a new one."
         footer={<TextLink href={RoutePaths.LOGIN}>Back to sign in</TextLink>}
       >
         <Link
@@ -29,6 +29,18 @@ const ResetPasswordPage = async ({
         >
           Request a new link
         </Link>
+      </AuthSection>
+    );
+  }
+
+  if (invited) {
+    return (
+      <AuthSection
+        title="Welcome to FlowPilot"
+        description="Your account is ready. Choose a password to finish."
+        footer="Link expired? Ask your admin for a new one."
+      >
+        <ResetPasswordForm token={token} />
       </AuthSection>
     );
   }

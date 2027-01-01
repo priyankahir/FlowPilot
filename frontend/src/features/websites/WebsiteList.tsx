@@ -20,9 +20,7 @@ const PlanRoom = () => {
 
   const { total, limit, planName, isFull } = usage;
   return limit === null ? (
-    <p className="font-medium">
-      {total} added, with no limit on the {planName} plan.
-    </p>
+    <p className="font-medium">{total} added. There is no limit.</p>
   ) : (
     <>
       <p className="font-medium">

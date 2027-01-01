@@ -2,7 +2,6 @@ import { parseServerEnv } from "@/config/env";
 import { RoutePaths } from "@/constants/routePaths";
 import type { MetadataRoute } from "next";
 
-/** The pages that a visitor can find through a search. */
 const PUBLIC_PATHS = [
   RoutePaths.HOME,
   RoutePaths.PRICING,

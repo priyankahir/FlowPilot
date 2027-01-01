@@ -7,7 +7,6 @@ import { defineRecommendationJobs } from "./jobs/recommendation.jobs.js";
 /** The rest of a run that takes longer is recovered by the next worker. */
 const SHUTDOWN_TIMEOUT_MS = 25_000;
 
-/** Works on the job queue, apart from the API, so a slow website cannot slow down requests. */
 async function start(): Promise<void> {
   await connectDatabase();
   const agenda = await getAgenda();

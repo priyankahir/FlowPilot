@@ -76,7 +76,6 @@ export const simulatedGateway: PaymentGateway = {
   },
 };
 
-/** The signed message a provider would send for an event. */
 export function createWebhook(event: WebhookEvent) {
   const body = JSON.stringify(event);
   return {
@@ -85,7 +84,6 @@ export function createWebhook(event: WebhookEvent) {
   };
 }
 
-/** The provider reports a change of the subscription too, whoever asked for it. */
 export function simulatePlanChange(
   customerId: string,
   plan: PlanId,
@@ -101,10 +99,6 @@ export function simulatePlanChange(
   void sendWebhook(body, headers);
 }
 
-/**
- * What happens on the provider's checkout when the customer pays. The webhook
- * travels on its own, so it can arrive before or after the browser's confirmation.
- */
 export function simulatePayment(
   order: { orderId: string; amount: number; currency: string },
   outcome: "success" | "failure",

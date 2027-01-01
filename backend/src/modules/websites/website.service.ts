@@ -24,9 +24,7 @@ export type PublicWebsite = Pick<
 > & {
   id: string;
   isPausedByPlan: boolean;
-  /** Null while the website is paused. */
   nextAuditAt: Date | null;
-  /** Null until the first audit is completed. */
   latestScore: number | null;
   lastAuditedAt: Date | null;
 };
@@ -72,7 +70,6 @@ async function assertRoomFor(
   );
 }
 
-/** As they are stored. For their owner, use listWebsites. */
 export async function readWebsites(
   userId: string,
   query: PageQuery,
@@ -119,7 +116,6 @@ export async function addWebsite(
       session,
     );
 
-  // Nobody should wait for a website that there is no room for.
   await assertRoom();
   await assertReachable(address.url);
 
@@ -186,7 +182,6 @@ export async function updateWebsite(
   });
 }
 
-/** Also deletes its audits. */
 export async function deleteWebsite(
   userId: string,
   websiteId: string,

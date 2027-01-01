@@ -8,7 +8,6 @@ import { formatInterval } from "@/lib/format";
 import { useWebsiteUsage } from "./useWebsiteUsage";
 import WebsiteUsage from "./WebsiteUsage";
 
-/** What the plan still allows, next to the form that uses it. */
 const PlanLimits = ({ plan }: { plan: Plan }) => {
   const usage = useWebsiteUsage();
 
