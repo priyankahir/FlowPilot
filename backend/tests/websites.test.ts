@@ -157,6 +157,7 @@ describe("changing a website", () => {
     expect(response.status).toBe(200);
     expect(websiteOf(await client.get(`${PATH}/${added.id}`))).toEqual({
       ...added,
+      nextAuditAt: null,
       name: "Shop",
       auditIntervalMinutes: 60,
       status: "paused",

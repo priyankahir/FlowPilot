@@ -21,9 +21,9 @@ The project is built in phases, and this README describes only what works today.
 | 1. Foundation | Both applications, design system, error handling, tests | Done |
 | 2. Authentication | Accounts, rotating refresh sessions, roles, dashboard layout | Done |
 | 3. Billing | Free, Pro and Business plans, simulated checkout, webhooks | Done |
-| 4. Audits | Websites, SSRF-safe crawler, transparent scoring, scheduled jobs | In progress: websites and plan limits done, crawler next |
+| 4. Audits | Websites, SSRF-safe crawler, transparent scoring, scheduled jobs, reports | In progress: the audits run, their pages are next |
 | 5. AI recommendations | Validated suggestions from the audit report | Planned |
-| 6. Dashboard and admin | Audit history, reports, admin area | Planned |
+| 6. Dashboard and admin | Admin area | Planned |
 
 Details are in the [roadmap](docs/IMPLEMENTATION_ROADMAP.md).
 
@@ -34,12 +34,12 @@ flowchart LR
   Browser --> Next[Next.js]
   Next -->|"/api/v1 rewrite"| API[Express API]
   API --> DB[(MongoDB)]
-  Worker["Audit worker (planned)"] --> DB
+  Worker[Audit worker] --> DB
   Worker --> Sites[Public websites]
-  Worker --> AI[AI provider]
+  Worker --> AI["AI provider (planned)"]
 ```
 
-The browser only talks to one origin, so cookies stay first-party and CORS is not needed. Audits will run in a separate worker process, so a slow website cannot slow down the API.
+The browser only talks to one origin, so cookies stay first-party and CORS is not needed. Audits run in a separate worker process, so a slow website cannot slow down the API.
 
 ## Where to look first
 
@@ -71,7 +71,7 @@ The browser only talks to one origin, so cookies stay first-party and CORS is no
 | Database | MongoDB                                                                                      |
 | Testing  | Vitest, Testing Library, Supertest, mongodb-memory-server-core                                  |
 
-Agenda, Cheerio and Zustand are part of the chosen stack. Each is installed in the phase that first uses it.
+Audits use Agenda for jobs, Axios for requests and Cheerio for reading HTML. Zustand is part of the chosen stack and is installed when a feature needs it.
 
 ## Prerequisites
 
@@ -120,7 +120,7 @@ If `yarn db:local` or `yarn test` stops with exit code `3221225781`, the Visual 
 yarn dev
 ```
 
-This starts the website on http://localhost:3000 and the API on http://localhost:4000/api/v1. Lines in the output start with `[web]` or `[api]`, and Ctrl+C stops both. If you use the bundled database, run `yarn db:local` in a second terminal first.
+This starts the website on http://localhost:3000, the API on http://localhost:4000/api/v1 and the audit worker. Lines in the output start with `[web]`, `[api]` or `[worker]`, and Ctrl+C stops them all. If you use the bundled database, run `yarn db:local` in a second terminal first.
 
 The footer of the home page shows live API and database status.
 
@@ -129,14 +129,14 @@ Before building for production, set `SITE_URL` in `frontend/.env.local` to the p
 | Command | Purpose |
 | --- | --- |
 | `yarn setup` | Install the dependencies of both applications |
-| `yarn dev` | Run both with automatic reload |
+| `yarn dev` | Run the website, the API and the worker with automatic reload |
 | `yarn build` | Build both for production |
-| `yarn start` | Run both production builds |
+| `yarn start` | Run all production builds |
 | `yarn seed` | Create the demo accounts |
 | `yarn db:local` | Run the bundled database |
 | `yarn verify` | Run every check in both applications |
 
-Each application can also be run on its own with `yarn dev` in `backend/` or `frontend/`.
+Each part can also be run on its own: `yarn dev` in `backend/` or `frontend/`, and `yarn dev:worker` in `backend/`.
 
 ## Quality checks
 

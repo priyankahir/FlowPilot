@@ -23,9 +23,10 @@ erDiagram
 | `passwordResetTokens` | userId, tokenHash, expiresAt | unique `tokenHash`; `userId`; TTL `expiresAt` |
 | `subscriptions` | userId, plan (pro or business), currentPeriodStart, currentPeriodEnd | unique `userId` |
 | `payments` | userId, plan, amount (minor units), currency, status (created, paid or cancelled), gatewayOrderId, gatewayPaymentId, paidAt | unique `gatewayOrderId`; unique partial `gatewayPaymentId`; unique partial `userId` where status is created; `userId, createdAt desc` |
-| `websites` | userId, name, url, urlKey, status (active or paused), pausedByPlan, auditIntervalMinutes. With the audits: nextAuditAt, latestScore | unique `userId, urlKey`; `userId, createdAt desc`. With the audits: `status, nextAuditAt` |
-| `auditRuns` | websiteId, userId, trigger, status, isActive, scheduledFor, attempts, startedAt, finishedAt, failureReason, aiStatus | unique partial `websiteId` where `isActive`; unique `websiteId, scheduledFor`; `websiteId, createdAt desc` |
-| `auditReports` | auditRunId, websiteId, userId, overallScore, categoryScores, pages, issues, scoringVersion | unique `auditRunId`; `websiteId, createdAt desc` |
+| `websites` | userId, name, url, urlKey, status (active or paused), pausedByPlan, auditIntervalMinutes, nextAuditAt, latestScore, lastAuditedAt | unique `userId, urlKey`; `userId, createdAt desc`; `status, nextAuditAt` |
+| `auditRuns` | websiteId, userId, trigger (scheduled or manual), status, scheduledFor, dueAt, attempts, startedAt, finishedAt, failureReason, overallScore. With AI: aiStatus | unique partial `websiteId` where status is pending or processing; unique partial `websiteId, scheduledFor`; `websiteId, createdAt desc`; `status, dueAt` |
+| `auditReports` | auditRunId, websiteId, userId, overallScore, categoryScores, checks, issues, pages, scoringVersion | unique `auditRunId`; `websiteId, createdAt desc` |
+| `agendaJobs` | Owned by Agenda, see [BACKGROUND_JOBS.md](BACKGROUND_JOBS.md) | Created by Agenda |
 | `aiRecommendations` | auditReportId, websiteId, userId, items, provider, model, inputTokens, outputTokens | unique `auditReportId` |
 | `webhookEvents` | provider, eventId, type, gatewayOrderId | unique `provider, eventId` |
 
@@ -33,7 +34,7 @@ erDiagram
 
 - **Ownership.** Audit documents carry `userId`, so an ownership check never needs a join.
 - **Uniqueness lives in indexes.** One open order per user, one active run per website, one report per run and one record per webhook event hold even when requests race.
-- **Transactions** cover changes that must succeed together: activating a plan, and adding or pausing websites within a limit. They require a replica set.
+- **Transactions** cover changes that must succeed together: activating a plan, adding or pausing websites within a limit, saving a report, and deleting a website with its audits. They require a replica set.
 - **One user at a time.** A transaction that depends on a count first raises `lockCount` on the user. Others for the same user then wait for it and start again.
 - **Embedding.** Issues and page results are embedded in the report because they are always read with it. A crawl has at most six pages, which keeps documents small.
 - **Subscriptions** are active until `currentPeriodEnd`. There is no status field that could disagree with that date, and no document for users who never paid.

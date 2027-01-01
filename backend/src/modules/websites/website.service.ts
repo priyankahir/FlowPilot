@@ -1,8 +1,9 @@
-import type { ClientSession } from "mongoose";
+import mongoose, { type ClientSession } from "mongoose";
 import { ErrorCode } from "../../constants/errorCodes.js";
 import { isDuplicateKeyError } from "../../database/isDuplicateKeyError.js";
 import { AppError } from "../../utils/AppError.js";
 import { type Page, type PageQuery, toPage } from "../../utils/pagination.js";
+import { deleteAudits } from "../audits/delete-audits.js";
 import { getEntitlements } from "../subscriptions/entitlement.service.js";
 import type { Plan } from "../subscriptions/plans.js";
 import { applyPlanLimits, changeWebsites } from "./website-limits.service.js";
@@ -19,7 +20,15 @@ import type {
 export type PublicWebsite = Pick<
   Website,
   "name" | "url" | "status" | "auditIntervalMinutes" | "createdAt"
-> & { id: string; isPausedByPlan: boolean };
+> & {
+  id: string;
+  isPausedByPlan: boolean;
+  /** Null while the website is paused. */
+  nextAuditAt: Date | null;
+  /** Null until the first audit is completed. */
+  latestScore: number | null;
+  lastAuditedAt: Date | null;
+};
 
 const toPublicWebsite = (website: WebsiteDocument): PublicWebsite => ({
   id: website.id,
@@ -28,6 +37,9 @@ const toPublicWebsite = (website: WebsiteDocument): PublicWebsite => ({
   status: website.status,
   isPausedByPlan: website.pausedByPlan !== undefined,
   auditIntervalMinutes: website.auditIntervalMinutes,
+  nextAuditAt: website.status === "active" ? website.nextAuditAt : null,
+  latestScore: website.latestScore ?? null,
+  lastAuditedAt: website.lastAuditedAt ?? null,
   createdAt: website.createdAt,
 });
 
@@ -144,6 +156,9 @@ export async function updateWebsite(
     if (name) website.name = name;
     if (auditIntervalMinutes) {
       website.auditIntervalMinutes = auditIntervalMinutes;
+      const fromNow = new Date(Date.now() + auditIntervalMinutes * 60_000);
+      // A shorter interval counts from now. A longer one starts after the planned audit.
+      if (fromNow < website.nextAuditAt) website.nextAuditAt = fromNow;
     }
     if (status) {
       website.status = status;
@@ -155,13 +170,17 @@ export async function updateWebsite(
   });
 }
 
+/** Also deletes its audits. */
 export async function deleteWebsite(
   userId: string,
   websiteId: string,
 ): Promise<void> {
-  const { deletedCount } = await WebsiteModel.deleteOne({
-    _id: websiteId,
-    userId,
+  await mongoose.connection.transaction(async (session) => {
+    const { deletedCount } = await WebsiteModel.deleteOne(
+      { _id: websiteId, userId },
+      { session },
+    );
+    if (deletedCount === 0) throw websiteNotFound();
+    await deleteAudits(websiteId, session);
   });
-  if (deletedCount === 0) throw websiteNotFound();
 }

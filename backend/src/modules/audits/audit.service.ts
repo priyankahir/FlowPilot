@@ -1,0 +1,137 @@
+import { logger } from "../../config/logger.js";
+import { ErrorCode } from "../../constants/errorCodes.js";
+import { AppError } from "../../utils/AppError.js";
+import { type Page, type PageQuery, toPage } from "../../utils/pagination.js";
+import { getEntitlements } from "../subscriptions/entitlement.service.js";
+import { applyPlanLimits } from "../websites/website-limits.service.js";
+import { getOwnWebsite } from "../websites/website-schedule.service.js";
+import { type AuditReport, AuditReportModel } from "./audit-report.model.js";
+import {
+  ACTIVE_STATUSES,
+  type AuditRun,
+  type AuditRunDocument,
+  AuditRunModel,
+} from "./audit-run.model.js";
+import { getNextAllowedAt, startRun } from "./start-run.js";
+
+export type PublicRun = Pick<
+  AuditRun,
+  "trigger" | "status" | "attempts" | "createdAt"
+> & {
+  id: string;
+  websiteId: string;
+  overallScore: number | null;
+  failureReason: string | null;
+  finishedAt: Date | null;
+  /** Set while a failed attempt waits for the next one. */
+  retryAt: Date | null;
+};
+
+export type PublicReport = Pick<
+  AuditReport,
+  | "overallScore"
+  | "categoryScores"
+  | "checks"
+  | "issues"
+  | "pages"
+  | "scoringVersion"
+>;
+
+export type AuditDetails = PublicRun & {
+  website: { id: string; name: string; url: string };
+  /** Null until the run is completed. */
+  report: PublicReport | null;
+};
+
+const toPublicRun = (run: AuditRunDocument): PublicRun => ({
+  id: run.id,
+  websiteId: run.websiteId.toString(),
+  trigger: run.trigger,
+  status: run.status,
+  attempts: run.attempts,
+  overallScore: run.overallScore ?? null,
+  failureReason: run.failureReason ?? null,
+  createdAt: run.createdAt,
+  finishedAt: run.finishedAt ?? null,
+  retryAt: run.status === "pending" && run.attempts > 0 ? run.dueAt : null,
+});
+
+const auditRunning = () =>
+  new AppError(
+    409,
+    ErrorCode.AUDIT_RUNNING,
+    "An audit of this website is already on its way",
+  );
+
+/** Audits now instead of at the next planned time. The interval of the plan still counts. */
+export async function requestAudit(
+  userId: string,
+  websiteId: string,
+): Promise<PublicRun> {
+  await applyPlanLimits(userId);
+  const website = await getOwnWebsite(userId, websiteId);
+  if (website.status === "paused") {
+    throw new AppError(
+      409,
+      ErrorCode.WEBSITE_PAUSED,
+      "Resume this website before you audit it",
+    );
+  }
+  if (
+    await AuditRunModel.exists({ websiteId, status: { $in: ACTIVE_STATUSES } })
+  ) {
+    throw auditRunning();
+  }
+
+  const { plan } = await getEntitlements(userId);
+  const nextAllowedAt = await getNextAllowedAt(websiteId, plan);
+  if (nextAllowedAt > new Date()) {
+    throw new AppError(
+      429,
+      ErrorCode.AUDIT_TOO_SOON,
+      "This website was audited a short time ago. Your plan sets how soon it can be audited again.",
+    );
+  }
+
+  const run = await startRun(website, "manual");
+  if (!run) throw auditRunning();
+  logger.info({ runId: run.id, websiteId }, "Audit requested");
+  return toPublicRun(run);
+}
+
+export async function listAudits(
+  userId: string,
+  websiteId: string,
+  query: PageQuery,
+): Promise<Page<PublicRun>> {
+  await getOwnWebsite(userId, websiteId);
+  const [runs, total] = await Promise.all([
+    AuditRunModel.find({ websiteId })
+      .sort({ createdAt: -1, _id: -1 })
+      .skip((query.page - 1) * query.pageSize)
+      .limit(query.pageSize),
+    AuditRunModel.countDocuments({ websiteId }),
+  ]);
+  return toPage(runs.map(toPublicRun), total, query);
+}
+
+export async function getAudit(
+  userId: string,
+  auditId: string,
+): Promise<AuditDetails> {
+  const run = await AuditRunModel.findOne({ _id: auditId, userId });
+  if (!run) throw new AppError(404, ErrorCode.NOT_FOUND, "Audit not found");
+  const [website, report] = await Promise.all([
+    getOwnWebsite(userId, run.websiteId),
+    AuditReportModel.findOne({ auditRunId: run._id })
+      .select(
+        "-_id overallScore categoryScores checks issues pages scoringVersion",
+      )
+      .lean<PublicReport>(),
+  ]);
+  return {
+    ...toPublicRun(run),
+    website: { id: website.id, name: website.name, url: website.url },
+    report,
+  };
+}

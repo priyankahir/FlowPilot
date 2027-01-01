@@ -6,12 +6,12 @@ flowchart LR
   Next -->|rewrite| API[Express API]
   Gateway["Payment gateway (simulated)"] -->|signed webhook| API
   API --> DB[(MongoDB)]
-  Worker["Audit worker (planned)"] --> DB
+  Worker[Audit worker] --> DB
   Worker --> Sites[Public websites]
-  Worker --> AI[AI provider]
+  Worker --> AI["AI provider (planned)"]
 ```
 
-The website, the API and the database exist today. The payment gateway is simulated inside the API but reports payments through the same signed webhook. The worker and AI provider arrive in later phases.
+The website, the API, the worker and the database exist today. The payment gateway is simulated inside the API but reports payments through the same signed webhook. The AI provider arrives in Phase 5.
 
 ## Processes
 
@@ -19,7 +19,7 @@ The website, the API and the database exist today. The payment gateway is simula
 | --- | --- |
 | Next.js | Rendering, navigation guards, forwarding API calls |
 | API | Validation, authorisation, business rules, queueing work |
-| Worker (planned) | Running audits and AI analysis. Same codebase as the API with its own entry point, so a slow audit cannot slow down a request |
+| Worker | Planning and running audits, later also AI analysis. Same codebase as the API with its own entry point, so a slow audit cannot slow down a request |
 
 ## Backend layers
 
@@ -42,7 +42,8 @@ backend/
 │   ├── database/           Connection and health probe
 │   ├── integrations/       External systems: email and payments
 │   ├── middleware/         Authentication, validation, rate limiting, errors
-│   ├── modules/            One folder per domain: auth, users, subscriptions, payments, websites, health
+│   ├── jobs/               Job queue and its definitions
+│   ├── modules/            One folder per domain: auth, users, subscriptions, payments, websites, audits, health
 │   ├── utils/              AppError, response bodies, pagination, random tokens
 │   ├── routes.ts           Mounts modules under /api/v1
 │   ├── app.ts              Builds the Express app, without side effects
