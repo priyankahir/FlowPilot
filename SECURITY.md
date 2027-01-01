@@ -30,26 +30,23 @@
 | Website addresses must be domain names on the default ports, without credentials. IP addresses are refused in every notation | `backend/src/modules/websites/website-url.ts` |
 | `.env` files ignored; only templates are tracked | `.gitignore` |
 
+## SSRF
+
+The audit engine fetches addresses supplied by users, which makes this the highest-risk feature. The code is in `network-guard.ts` and `fetch-resource.ts` in `backend/src/modules/audits/engine`.
+
+- The form of the address is checked when a website is added. That is not enough, because a domain name can point to any address.
+- Every resolved address must be public. Loopback, private, link-local (including cloud metadata), carrier-grade NAT, multicast and reserved ranges are rejected, for IPv4, IPv6 and IPv4 inside IPv6.
+- The check is the DNS lookup of the connection itself, so DNS cannot change between check and use.
+- Redirects are followed one by one and every destination is checked again. Only HTTP and HTTPS on their default ports are allowed.
+- Time, size and redirect limits apply to each request. The size counts after decompression.
+- Proxies from the environment are ignored, because they would look up the address themselves.
+
 ## Planned
 
 ### Authorisation and ownership
 
 - Express checks ownership on every request. Route protection in Next.js is only for navigation.
 - Admin routes check the role in the database as well as in the token.
-
-### Rate limiting
-
-A stricter limit on manual audits.
-
-### SSRF
-
-The audit engine fetches addresses supplied by users, which makes this the highest-risk feature.
-
-- The form of the address is already checked when a website is added. That is not enough, because a domain name can point to any address.
-- Every resolved address must be public. Loopback, private, link-local (including cloud metadata), carrier-grade NAT, multicast and reserved ranges are rejected, for IPv4, IPv6 and IPv4-mapped IPv6.
-- The connection uses the address that was checked, so DNS cannot change between check and use.
-- Redirects are followed manually and every destination is checked again.
-- Time, size and redirect limits apply to each request.
 
 ### AI
 

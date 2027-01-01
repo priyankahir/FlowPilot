@@ -12,7 +12,7 @@ Audits take many seconds and run on a schedule, so the backend needs a long-live
 
 The browser calls `/api/v1/*` on the frontend and Next.js forwards it to Express. Cookies stay first-party and CORS is not needed. The cost is one extra hop, and the API origin is fixed when the frontend is built.
 
-### MongoDB and Agenda (Built / Planned)
+### MongoDB and Agenda (Built)
 
 An audit report is a nested document that is written once and read whole, which suits MongoDB. Agenda stores jobs in the same database, so no Redis is required. Its throughput is lower than a Redis queue; see [Scaling](#scaling-to-10000-users-planned).
 
@@ -98,7 +98,7 @@ Details: [AUTHENTICATION_FLOW.md](docs/AUTHENTICATION_FLOW.md).
 
 **Excess websites (Built).** When a plan allows fewer websites than are active, the oldest stay active and the rest are paused. Nothing is deleted. Intervals shorter than the plan allows are raised to its minimum. An upgrade resumes what a lower plan paused, but not what the user paused.
 
-**Limits are applied when websites are used, not when the plan changes (Built).** Plans change in four ways: payment, webhook, downgrade and expiry, and expiry is not an event. One function compares the stored websites with the plan in force and corrects them. It runs whenever websites are read, and the audit dispatcher will call it too.
+**Limits are applied when websites are used, not when the plan changes (Built).** Plans change in four ways: payment, webhook, downgrade and expiry, and expiry is not an event. One function compares the stored websites with the plan in force and corrects them. It runs whenever websites are read, and by the audit dispatcher.
 
 **The user decides which websites to keep (Built).** A paused website remembers the plan that paused it and resumes by itself only on a higher plan. A place that becomes free on the same plan stays free, so pausing one website and resuming another works as expected.
 
@@ -106,11 +106,17 @@ Details: [AUTHENTICATION_FLOW.md](docs/AUTHENTICATION_FLOW.md).
 
 **A website's address cannot change (Built).** Its audits belong to that address. The same address with `http`, `https` or `www` counts as one website.
 
-## Audits and jobs (Planned)
+## Audits and jobs (Built)
 
 **Scoring.** Every check has a fixed weight and a documented rule, so a score can be explained line by line. See [WEBSITE_AUDIT_ENGINE.md](docs/WEBSITE_AUDIT_ENGINE.md).
 
 **Scheduling.** `nextAuditAt` on the website is the source of truth. A dispatcher job runs every minute and queues one Agenda job per due website. One recurring Agenda job per website was rejected because every plan change would have to rewrite stored jobs, and the two could drift apart.
+
+**The plan interval also counts for manual audits.** Otherwise "audit now" would be a way around the limit. After a failed audit the wait is only five minutes, because its owner got nothing for it. Deleting a website and adding it again does start a new audit at once; this is accepted, since it also deletes the history.
+
+**Runs are numbered by attempt.** The number decides which worker owns a run. A worker that was believed lost and returns late cannot overwrite the result of the next one.
+
+**Our own loop follows redirects.** HTTP libraries would follow them without the address check, so every step is a request of its own.
 
 **Races between requests of one user (Built).** Changes that depend on a limit run in a transaction that first updates the user's document. MongoDB lets only one such transaction proceed, so two simultaneous requests cannot both take the last place.
 

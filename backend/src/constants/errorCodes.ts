@@ -14,6 +14,10 @@ export const ErrorCode = {
   /** Allowed on a higher plan. */
   PLAN_LIMIT_REACHED: "PLAN_LIMIT_REACHED",
   WEBSITE_EXISTS: "WEBSITE_EXISTS",
+  WEBSITE_PAUSED: "WEBSITE_PAUSED",
+  AUDIT_RUNNING: "AUDIT_RUNNING",
+  /** The plan sets how long to wait between two audits. */
+  AUDIT_TOO_SOON: "AUDIT_TOO_SOON",
   PAYMENT_DECLINED: "PAYMENT_DECLINED",
   /** The order was paid or replaced by a newer one. */
   ORDER_CLOSED: "ORDER_CLOSED",
