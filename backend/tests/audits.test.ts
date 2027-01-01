@@ -13,6 +13,7 @@ import {
 } from "../src/modules/audits/dispatch.service.js";
 import { executeRun } from "../src/modules/audits/execute-run.js";
 import type { PaidPlanId } from "../src/modules/subscriptions/plans.js";
+import { UserModel } from "../src/modules/users/user.model.js";
 import { WebsiteModel } from "../src/modules/websites/website.model.js";
 import {
   ORIGIN,
@@ -192,6 +193,16 @@ describe("the schedule", () => {
     expect(await AuditRunModel.exists({ websiteId: second._id })).toBeNull();
     expect((await WebsiteModel.findById(second._id))?.status).toBe("paused");
     expect(await runs()).toHaveLength(0);
+  });
+
+  it("starts nothing for a deactivated account, and asks again later", async () => {
+    const { runs, website, userId } = await setUp("pro", {
+      nextAuditAt: LONG_AGO,
+    });
+    await UserModel.updateOne({ _id: userId }, { isActive: false });
+    await dispatchDueAudits(1);
+    expect(await runs()).toHaveLength(0);
+    expect((await website()).nextAuditAt.getTime()).toBeGreaterThan(Date.now());
   });
 
   it("keeps the distance that the plan asks for", async () => {

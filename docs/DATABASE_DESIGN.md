@@ -18,13 +18,13 @@ erDiagram
 
 | Collection | Main fields | Indexes |
 | --- | --- | --- |
-| `users` | name, email (lowercase), passwordHash, role, isActive, lockCount | unique `email` |
+| `users` | name, email (lowercase), passwordHash, role, isActive, lockCount | unique `email`; `createdAt desc` |
 | `refreshSessions` | _id (UUID), userId, tokenHash, previousTokenHash, rotatedAt, revokedAt, expiresAt, userAgent | `userId`; TTL `expiresAt` |
 | `passwordResetTokens` | userId, tokenHash, expiresAt | unique `tokenHash`; `userId`; TTL `expiresAt` |
 | `subscriptions` | userId, plan (pro or business), currentPeriodStart, currentPeriodEnd | unique `userId` |
-| `payments` | userId, plan, amount (minor units), currency, status (created, paid or cancelled), gatewayOrderId, gatewayPaymentId, paidAt | unique `gatewayOrderId`; unique partial `gatewayPaymentId`; unique partial `userId` where status is created; `userId, createdAt desc` |
+| `payments` | userId, plan, amount (minor units), currency, status (created, paid or cancelled), gatewayOrderId, gatewayPaymentId, paidAt | unique `gatewayOrderId`; unique partial `gatewayPaymentId`; unique partial `userId` where status is created; `userId, createdAt desc`; `status, paidAt desc` |
 | `websites` | userId, name, url, urlKey, status (active or paused), pausedByPlan, auditIntervalMinutes, nextAuditAt, latestScore, lastAuditedAt | unique `userId, urlKey`; `userId, createdAt desc`; `status, nextAuditAt` |
-| `auditRuns` | websiteId, userId, trigger (scheduled or manual), status, scheduledFor, dueAt, attempts, startedAt, finishedAt, failureReason, overallScore | unique partial `websiteId` where status is pending or processing; unique partial `websiteId, scheduledFor`; `websiteId, createdAt desc`; `status, dueAt` |
+| `auditRuns` | websiteId, userId, trigger (scheduled or manual), status, scheduledFor, dueAt, attempts, startedAt, finishedAt, failureReason, overallScore | unique partial `websiteId` where status is pending or processing; unique partial `websiteId, scheduledFor`; `websiteId, createdAt desc`; `status, dueAt`; `createdAt desc` |
 | `auditReports` | auditRunId, websiteId, userId, overallScore, categoryScores, checks, issues, pages, pageSummaries, scoringVersion | unique `auditRunId`; `websiteId, createdAt desc` |
 | `agendaJobs` | Owned by Agenda, see [BACKGROUND_JOBS.md](BACKGROUND_JOBS.md) | Created by Agenda |
 | `aiRecommendations` | auditRunId, websiteId, userId, status, dueAt, attempts, startedAt, failureReason, summary, items, rewrites, problemsHash, provider, modelName, inputTokens, outputTokens | unique `auditRunId`; `status, dueAt`; `websiteId, problemsHash` |

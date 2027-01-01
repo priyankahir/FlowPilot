@@ -14,6 +14,13 @@ it("sends visitors to sign in and remembers the page", () => {
   );
 });
 
+it("protects the admin area in the same way", () => {
+  expect(visit("/admin/users")).toBe(
+    "http://localhost:3000/login?next=%2Fadmin%2Fusers",
+  );
+  expect(visit("/admin/users", "fp_access=token")).toBeNull();
+});
+
 it("sends signed-in users past the sign-in pages", () => {
   expect(visit("/login", "fp_access=token")).toBe(
     "http://localhost:3000/dashboard",

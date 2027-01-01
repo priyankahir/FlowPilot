@@ -1,22 +1,19 @@
 import jwt from "jsonwebtoken";
 import { z } from "zod";
 import { env } from "../../config/env.js";
-import { USER_ROLES, type UserRole } from "../users/user.model.js";
 
 const ACCESS_TOKEN_TTL_SECONDS = 15 * 60;
 
 const ALGORITHM = "HS256";
 const ISSUER = "flowpilot";
 
-const payloadSchema = z.object({
-  sub: z.string(),
-  role: z.enum(USER_ROLES),
-});
+const payloadSchema = z.object({ sub: z.string() });
 
-export type AuthContext = { userId: string; role: UserRole };
+/** Without the role, which can change while a token is still valid. */
+export type AuthContext = { userId: string };
 
-export const signAccessToken = ({ userId, role }: AuthContext): string =>
-  jwt.sign({ role }, env.JWT_ACCESS_SECRET, {
+export const signAccessToken = ({ userId }: AuthContext): string =>
+  jwt.sign({}, env.JWT_ACCESS_SECRET, {
     algorithm: ALGORITHM,
     issuer: ISSUER,
     subject: userId,
@@ -31,7 +28,7 @@ export function verifyAccessToken(token: string): AuthContext | undefined {
         issuer: ISSUER,
       }),
     );
-    return { userId: payload.sub, role: payload.role };
+    return { userId: payload.sub };
   } catch {
     return undefined;
   }

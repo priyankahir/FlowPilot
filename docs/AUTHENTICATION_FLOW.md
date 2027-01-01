@@ -6,7 +6,7 @@
 
 | Token | Form | Lifetime | Cookie path |
 | --- | --- | --- | --- |
-| Access (`fp_access`) | Signed JWT with user id and role | 15 minutes | `/` |
+| Access (`fp_access`) | Signed JWT with the user id | 15 minutes | `/` |
 | Refresh (`fp_refresh`) | Session id and a random 256-bit secret. Only the SHA-256 hash of the secret is stored | 7 days, renewed on every refresh | `/api/v1/auth` |
 
 The access cookie stays for as long as the session, although the token inside it expires after 15 minutes. This lets the website tell a session worth refreshing from a visitor.

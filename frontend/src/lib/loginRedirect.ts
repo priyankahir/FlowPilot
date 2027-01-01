@@ -1,6 +1,6 @@
 import { RoutePaths } from "@/constants/routePaths";
 
-const PROTECTED_PATH = /^\/dashboard(?=$|[/?])/;
+const PROTECTED_PATH = /^\/(dashboard|admin)(?=$|[/?])/;
 
 const withReturnPath = (path: string, returnTo: string): string =>
   `${path}?${new URLSearchParams({ next: returnTo })}`;

@@ -28,6 +28,9 @@ export async function getCurrentUser(userId: string): Promise<PublicUser> {
   return toPublicUser(user);
 }
 
+export const isActiveUser = async (userId: string): Promise<boolean> =>
+  (await UserModel.exists({ _id: userId, isActive: true })) !== null;
+
 /**
  * Makes transactions for the same user run one after another: MongoDB lets only
  * one of them change this document, and the others start again afterwards.

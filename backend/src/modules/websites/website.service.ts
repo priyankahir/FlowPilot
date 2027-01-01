@@ -71,11 +71,11 @@ async function assertRoomFor(
   );
 }
 
-export async function listWebsites(
+/** As they are stored. For their owner, use listWebsites. */
+export async function readWebsites(
   userId: string,
   query: PageQuery,
 ): Promise<Page<PublicWebsite>> {
-  await applyPlanLimits(userId);
   const [websites, total] = await Promise.all([
     WebsiteModel.find({ userId })
       .sort({ createdAt: -1, _id: -1 })
@@ -84,6 +84,14 @@ export async function listWebsites(
     WebsiteModel.countDocuments({ userId }),
   ]);
   return toPage(websites.map(toPublicWebsite), total, query);
+}
+
+export async function listWebsites(
+  userId: string,
+  query: PageQuery,
+): Promise<Page<PublicWebsite>> {
+  await applyPlanLimits(userId);
+  return readWebsites(userId, query);
 }
 
 export async function getWebsite(

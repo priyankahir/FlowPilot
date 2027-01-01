@@ -10,7 +10,9 @@ import { SESSION_COOKIE } from "./lib/session";
 export function proxy(request: NextRequest) {
   const hasSession = request.cookies.has(SESSION_COOKIE);
   const { pathname, search } = request.nextUrl;
-  const isProtected = pathname.startsWith(RoutePaths.DASHBOARD);
+  const isProtected =
+    pathname.startsWith(RoutePaths.DASHBOARD) ||
+    pathname.startsWith(RoutePaths.ADMIN);
 
   if (isProtected && !hasSession) {
     return NextResponse.redirect(
@@ -24,5 +26,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/login", "/register"],
+  matcher: ["/dashboard/:path*", "/admin/:path*", "/login", "/register"],
 };
