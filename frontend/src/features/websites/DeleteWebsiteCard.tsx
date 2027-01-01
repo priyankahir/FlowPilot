@@ -3,7 +3,7 @@
 import ConfirmDialog from "@/components/common/ConfirmDialog";
 import { showToast } from "@/components/feedback/showToast";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Card, CardHeader } from "@/components/ui/card";
 import { RoutePaths } from "@/constants/routePaths";
 import { getApiErrorMessage } from "@/lib/apiError";
 import { useRouter } from "next/navigation";
@@ -28,16 +28,20 @@ const DeleteWebsiteCard = ({ website }: { website: Website }) => {
     });
 
   return (
-    <Card className="flex flex-wrap items-center justify-between gap-4">
-      <div className="min-w-0 flex-1 basis-64 space-y-1.5">
-        <h2 className="font-semibold">Delete website</h2>
-        <p className="text-sm text-(--text-secondary)">
-          Frees its place in your plan. This cannot be undone.
-        </p>
-      </div>
-      <Button variant="danger" onClick={() => setIsAsking(true)}>
-        Delete
-      </Button>
+    <Card>
+      <CardHeader
+        title="Delete website"
+        description="Frees its place in your plan. This cannot be undone."
+        action={
+          <Button
+            variant="dangerOutline"
+            size="sm"
+            onClick={() => setIsAsking(true)}
+          >
+            Delete
+          </Button>
+        }
+      />
       <ConfirmDialog
         isOpen={isAsking}
         onClose={() => setIsAsking(false)}

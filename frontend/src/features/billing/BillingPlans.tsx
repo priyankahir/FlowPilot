@@ -1,21 +1,18 @@
 "use client";
 
 import ConfirmDialog from "@/components/common/ConfirmDialog";
-import LoadError from "@/components/common/LoadError";
 import { showToast } from "@/components/feedback/showToast";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import { getCheckoutPath } from "@/constants/routePaths";
 import { getApiErrorMessage } from "@/lib/apiError";
-import { formatDate } from "@/lib/format";
 import Link from "next/link";
 import { useState } from "react";
 import { useDowngrade, useSubscription, type Plan } from "./billing.service";
+import CurrentPlan from "./CurrentPlan";
 import PlanGrid from "./PlanGrid";
 
 const BillingPlans = () => {
-  const { data: subscription, error, isFetching, refetch } = useSubscription();
+  const { data: subscription } = useSubscription();
   const downgrade = useDowngrade();
   const [target, setTarget] = useState<Plan | null>(null);
   const currentPlan = subscription?.plan;
@@ -35,45 +32,31 @@ const BillingPlans = () => {
       return null;
     }
     const rank = (id: string) => plans.findIndex((item) => item.id === id);
-    if (rank(plan.id) >= rank(currentPlan.id)) {
+    const steps = rank(plan.id) - rank(currentPlan.id);
+    if (steps < 0) {
       return (
-        <Link
-          href={getCheckoutPath(plan.id)}
-          className={buttonVariants({ fullWidth: true })}
-        >
-          {plan.id === currentPlan.id ? "Add days" : `Upgrade to ${plan.name}`}
-        </Link>
+        <Button variant="outline" fullWidth onClick={() => setTarget(plan)}>
+          Change to {plan.name}
+        </Button>
       );
     }
     return (
-      <Button variant="outline" fullWidth onClick={() => setTarget(plan)}>
-        Change to {plan.name}
-      </Button>
+      <Link
+        href={getCheckoutPath(plan.id)}
+        className={buttonVariants({
+          // Only the next plan stands out.
+          variant: steps === 1 ? "primary" : "outline",
+          fullWidth: true,
+        })}
+      >
+        {steps === 0 ? "Add days" : `Upgrade to ${plan.name}`}
+      </Link>
     );
   };
 
   return (
-    <div className="space-y-6">
-      <Card aria-live="polite">
-        <h2 className="font-semibold">Current plan</h2>
-        {subscription ? (
-          <p className="mt-1 text-sm text-(--text-secondary)">
-            {subscription.currentPeriodEnd
-              ? `${subscription.plan.name}, paid until ${formatDate(subscription.currentPeriodEnd)}. It does not renew automatically. After that you move to Free.`
-              : `${subscription.plan.name}, with no time limit.`}
-          </p>
-        ) : error ? (
-          <div className="mt-2">
-            <LoadError
-              error={error}
-              onRetry={refetch}
-              isRetrying={isFetching}
-            />
-          </div>
-        ) : (
-          <Skeleton className="mt-2 h-5 max-w-sm" />
-        )}
-      </Card>
+    <>
+      <CurrentPlan />
       <PlanGrid currentPlanId={currentPlan?.id} renderAction={renderAction} />
       <ConfirmDialog
         isOpen={target !== null}
@@ -89,7 +72,7 @@ const BillingPlans = () => {
         If you have more websites than the plan allows, the newest are paused.
         Nothing is deleted.
       </ConfirmDialog>
-    </div>
+    </>
   );
 };
 

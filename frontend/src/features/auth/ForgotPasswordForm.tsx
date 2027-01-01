@@ -2,8 +2,10 @@
 
 import AppForm from "@/components/common/AppForm";
 import TextField from "@/components/common/TextField";
+import { Notice } from "@/components/ui/notice";
 import { showSubmitError } from "@/lib/apiError";
 import { yupResolver } from "@hookform/resolvers/yup";
+import { MailCheck } from "lucide-react";
 import { useForm } from "react-hook-form";
 import {
   forgotPasswordSchema,
@@ -25,12 +27,11 @@ const ForgotPasswordForm = () => {
 
   if (forgotPassword.isSuccess) {
     return (
-      <p
-        role="status"
-        className="rounded-lg border border-(--success-border) bg-(--success-bg) px-3 py-2.5 text-sm text-(--success-text)"
-      >
-        {forgotPassword.data}. It works once and expires after 30 minutes.
-      </p>
+      <div role="status">
+        <Notice icon={MailCheck}>
+          {forgotPassword.data}. It works once and expires after 30 minutes.
+        </Notice>
+      </div>
     );
   }
 
@@ -48,6 +49,7 @@ const ForgotPasswordForm = () => {
         label="Email"
         type="email"
         autoComplete="email"
+        placeholder="you@example.com"
       />
     </AppForm>
   );

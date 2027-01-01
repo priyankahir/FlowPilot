@@ -6,11 +6,19 @@ const WebsiteStatusBadge = ({
 }: {
   website: Website;
 }) => {
-  if (status === "active") return <Badge variant="success">Active</Badge>;
+  if (status === "active") {
+    return (
+      <Badge variant="success" hasDot>
+        Active
+      </Badge>
+    );
+  }
   return isPausedByPlan ? (
-    <Badge variant="warning">Paused by plan</Badge>
+    <Badge variant="warning" hasDot>
+      Paused by plan
+    </Badge>
   ) : (
-    <Badge>Paused</Badge>
+    <Badge hasDot>Paused</Badge>
   );
 };
 

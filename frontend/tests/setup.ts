@@ -4,15 +4,14 @@ import { afterEach, vi } from "vitest";
 
 afterEach(cleanup);
 
-// jsdom does no layout, but lists with a search field ask for these.
-vi.stubGlobal(
-  "ResizeObserver",
-  class {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  },
-);
+// jsdom does no layout, but some components ask for these.
+class SilentObserver {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+vi.stubGlobal("ResizeObserver", SilentObserver);
+vi.stubGlobal("IntersectionObserver", SilentObserver);
 if (typeof Element !== "undefined") {
   Element.prototype.scrollIntoView = () => {};
 }

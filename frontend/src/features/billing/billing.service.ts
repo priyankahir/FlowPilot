@@ -53,12 +53,13 @@ type PaymentConfirmation = {
   signature: string;
 };
 
+export const PLANS_KEY = ["plans"];
 const SUBSCRIPTION_KEY = ["subscription"];
 const PAYMENTS_KEY = ["payments"];
 
 export const usePlans = () =>
   useQuery({
-    queryKey: ["plans"],
+    queryKey: PLANS_KEY,
     queryFn: async ({ signal }) =>
       (
         await apiClient.get<ApiResponse<PlanCatalogue>>(

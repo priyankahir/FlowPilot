@@ -4,12 +4,12 @@ FlowPilot is a subscription SaaS that audits public websites on a schedule and t
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/home-dark.png">
-  <img src="docs/images/home-light.png" alt="FlowPilot home page showing live API and database status">
+  <img src="docs/images/home-light.png" alt="FlowPilot home page with a preview of the websites page">
 </picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/dashboard-dark.png">
-  <img src="docs/images/dashboard-light.png" alt="FlowPilot dashboard with sidebar, account details and system status">
+  <img src="docs/images/dashboard-light.png" alt="FlowPilot dashboard with the plan, its limits and the newest websites">
 </picture>
 
 ## Status
@@ -54,6 +54,7 @@ The browser only talks to one origin, so cookies stay first-party and CORS is no
 | API errors mapped to user messages and form fields | [frontend/src/lib/apiError.ts](frontend/src/lib/apiError.ts) |
 | Session renewal shared by simultaneous requests | [frontend/src/lib/apiClient.ts](frontend/src/lib/apiClient.ts) |
 | Route protection and safe return after sign-in | [frontend/src/proxy.ts](frontend/src/proxy.ts), [loginRedirect.ts](frontend/src/lib/loginRedirect.ts) |
+| Design tokens, both themes and the rules for using them | [frontend/src/styles/variables.css](frontend/src/styles/variables.css), [DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) |
 | Plan limits, defined once and checked in one service | [backend/src/modules/subscriptions/plans.ts](backend/src/modules/subscriptions/plans.ts), [entitlement.service.ts](backend/src/modules/subscriptions/entitlement.service.ts) |
 | Payments that count once, whichever report arrives first | [backend/src/modules/payments/payment.service.ts](backend/src/modules/payments/payment.service.ts), [payments.test.ts](backend/tests/payments.test.ts) |
 | Plan limits that hold when requests race and when a plan expires | [backend/src/modules/websites/website-limits.service.ts](backend/src/modules/websites/website-limits.service.ts), [websites.test.ts](backend/tests/websites.test.ts) |
@@ -106,7 +107,7 @@ The other example values work for local development. Both applications validate 
 Choose one:
 
 - **Bundled local database.** `yarn db:local` runs a real MongoDB on port 27017 and keeps its data in `backend/.data`. The first run downloads the MongoDB binary (about 900 MB on Windows) into `~/.cache/mongodb-binaries`, and `yarn test` reuses it.
-- **MongoDB Atlas.** Set `MONGODB_URI` in `backend/.env` to the connection string of a free cluster.
+- **MongoDB Atlas.** Set `MONGODB_URI` in `backend/.env` to the connection string of a free cluster. Add your IP address to its access list. A home connection gets a new address from time to time, so if the API suddenly cannot connect, add the current one.
 - **Your own server.** It must be a replica set, because payments use transactions.
 
 Tests use the bundled database unless `TEST_MONGODB_URI` is set. Its database name must end in `_test`, because every run empties it.
@@ -121,7 +122,9 @@ yarn dev
 
 This starts the website on http://localhost:3000 and the API on http://localhost:4000/api/v1. Lines in the output start with `[web]` or `[api]`, and Ctrl+C stops both. If you use the bundled database, run `yarn db:local` in a second terminal first.
 
-The home page shows live API and database status.
+The footer of the home page shows live API and database status.
+
+Before building for production, set `SITE_URL` in `frontend/.env.local` to the public address. The sitemap, `robots.txt`, canonical addresses and shared links use it.
 
 | Command | Purpose |
 | --- | --- |
@@ -171,6 +174,7 @@ No email is sent. After using "Forgot password?", copy the reset link from the b
 - [Database design](docs/DATABASE_DESIGN.md)
 - [API design](docs/API_DESIGN.md)
 - [Authentication flow](docs/AUTHENTICATION_FLOW.md)
+- [Design system](docs/DESIGN_SYSTEM.md)
 - [Background jobs](docs/BACKGROUND_JOBS.md)
 - [Website audit engine](docs/WEBSITE_AUDIT_ENGINE.md)
 - [AI integration](docs/AI_INTEGRATION.md)

@@ -1,11 +1,21 @@
 "use client";
 
+import CardMessage from "@/components/common/CardMessage";
 import LoadError from "@/components/common/LoadError";
 import Pagination from "@/components/common/Pagination";
 import { Badge, type BadgeProps } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Card, CardHeader } from "@/components/ui/card";
+import { TableSkeleton } from "@/components/ui/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { formatDate, formatPrice } from "@/lib/format";
+import { Receipt } from "lucide-react";
 import { useState } from "react";
 import { usePayments, type Payment } from "./billing.service";
 
@@ -18,65 +28,82 @@ const STATUS: Record<
   cancelled: { label: "Cancelled", variant: "neutral" },
 };
 
+const PaymentRow = ({ payment }: { payment: Payment }) => {
+  const status = STATUS[payment.status];
+  return (
+    <TableRow>
+      <TableCell className="@max-xl:row-start-2 @max-xl:text-xs @max-xl:text-(--text-secondary)">
+        {formatDate(payment.createdAt)}
+      </TableCell>
+      <TableCell className="capitalize @max-xl:row-start-1 @max-xl:font-medium">
+        {payment.plan}
+      </TableCell>
+      <TableCell className="@max-xl:row-start-2 @max-xl:justify-self-end">
+        <Badge variant={status.variant}>{status.label}</Badge>
+      </TableCell>
+      <TableCell className="text-right font-medium @max-xl:row-start-1">
+        {formatPrice(payment.amount, payment.currency)}
+      </TableCell>
+    </TableRow>
+  );
+};
+
 const PaymentTable = ({ payments }: { payments: Payment[] }) => (
-  <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-    <table className="w-full text-left text-sm">
-      <thead className="text-(--text-secondary)">
-        <tr className="border-b border-(--border-default)">
-          <th className="py-2.5 pr-4 font-medium">Date</th>
-          <th className="py-2.5 pr-4 font-medium">Plan</th>
-          <th className="py-2.5 pr-4 text-right font-medium">Amount</th>
-          <th className="py-2.5 text-right font-medium">Status</th>
-        </tr>
-      </thead>
-      <tbody className="divide-y divide-(--border-muted)">
-        {payments.map((payment) => {
-          const status = STATUS[payment.status];
-          return (
-            <tr key={payment.id}>
-              <td className="py-3 pr-4">{formatDate(payment.createdAt)}</td>
-              <td className="py-3 pr-4 capitalize">{payment.plan}</td>
-              <td className="py-3 pr-4 text-right whitespace-nowrap">
-                {formatPrice(payment.amount, payment.currency)}
-              </td>
-              <td className="py-3 text-right">
-                <Badge variant={status.variant}>{status.label}</Badge>
-              </td>
-            </tr>
-          );
-        })}
-      </tbody>
-    </table>
-  </div>
+  <Table>
+    <TableHeader>
+      <TableRow>
+        <TableHead>Date</TableHead>
+        <TableHead>Plan</TableHead>
+        <TableHead>Status</TableHead>
+        <TableHead className="text-right">Amount</TableHead>
+      </TableRow>
+    </TableHeader>
+    <TableBody>
+      {payments.map((payment) => (
+        <PaymentRow key={payment.id} payment={payment} />
+      ))}
+    </TableBody>
+  </Table>
 );
 
 const PaymentHistory = () => {
   const [page, setPage] = useState(1);
   const { data, error, isFetching, refetch } = usePayments(page);
 
-  return (
-    <Card className="mt-6 space-y-4">
-      <h2 className="font-semibold">Payment history</h2>
-      {data ? (
-        data.total === 0 ? (
-          <p className="text-sm text-(--text-secondary)">No payments yet.</p>
-        ) : (
-          <PaymentTable payments={data.results} />
-        )
-      ) : error ? (
-        <LoadError error={error} onRetry={refetch} isRetrying={isFetching} />
+  const renderPayments = () => {
+    if (data) {
+      return data.total === 0 ? (
+        <div className="px-(--card-padding) pb-(--card-padding)">
+          <CardMessage icon={Receipt} title="No payments yet" titleAs="h3">
+            They are listed here once you choose a paid plan.
+          </CardMessage>
+        </div>
       ) : (
-        <Skeleton className="h-24" />
-      )}
-      {data && (
-        <Pagination
-          label="Payment pages"
-          page={data.page}
-          totalPages={data.totalPages}
-          isBusy={isFetching}
-          onChange={setPage}
-        />
-      )}
+        <>
+          <PaymentTable payments={data.results} />
+          <Pagination
+            label="Payment pages"
+            page={data.page}
+            totalPages={data.totalPages}
+            isBusy={isFetching}
+            onChange={setPage}
+          />
+        </>
+      );
+    }
+    return error ? (
+      <div className="px-(--card-padding) pb-(--card-padding)">
+        <LoadError error={error} onRetry={refetch} isRetrying={isFetching} />
+      </div>
+    ) : (
+      <TableSkeleton label="Loading payments" rows={3} isCompact />
+    );
+  };
+
+  return (
+    <Card className="overflow-hidden p-0">
+      <CardHeader title="Payment history" className="p-(--card-padding) pb-4" />
+      {renderPayments()}
     </Card>
   );
 };

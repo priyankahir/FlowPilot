@@ -41,17 +41,25 @@ const LoginForm = ({ returnTo }: { returnTo: string }) => {
         label="Email"
         type="email"
         autoComplete="email"
+        placeholder="you@example.com"
       />
-      <TextField
-        control={form.control}
-        name="password"
-        label="Password"
-        type="password"
-        autoComplete="current-password"
-      />
-      <p className="text-right text-sm">
-        <TextLink href={RoutePaths.FORGOT_PASSWORD}>Forgot password?</TextLink>
-      </p>
+      <div className="relative">
+        <TextField
+          control={form.control}
+          name="password"
+          label="Password"
+          type="password"
+          autoComplete="current-password"
+          placeholder="Enter your password"
+        />
+        {/* On the line of the label, but after the field for the keyboard. */}
+        <TextLink
+          href={RoutePaths.FORGOT_PASSWORD}
+          className="absolute -top-2 right-0 py-2"
+        >
+          Forgot password?
+        </TextLink>
+      </div>
     </AppForm>
   );
 };

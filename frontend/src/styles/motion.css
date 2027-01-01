@@ -1,0 +1,145 @@
+/*
+ * Everything that comes and goes. Only opacity and transform move, so the page is
+ * never laid out again. A class plays the entrance, and the exit as soon as Radix sets
+ * data-state="closed". Radix removes the element when that animation has ended.
+ */
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes float-in {
+  from {
+    opacity: 0;
+    transform: var(--float-from);
+  }
+}
+
+@keyframes float-out {
+  to {
+    opacity: 0;
+    transform: var(--float-from);
+  }
+}
+
+@keyframes drawer-in {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes drawer-out {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+/* Menus, lists and tooltips, from the side of the control that they belong to */
+.animate-float-in {
+  animation: float-in var(--duration-fast) var(--ease-standard);
+}
+
+.animate-float-in[data-side="top"] {
+  --float-from: translateY(0.25rem);
+}
+
+.animate-float-in[data-side="right"] {
+  --float-from: translateX(-0.25rem);
+}
+
+.animate-float-in[data-side="bottom"] {
+  --float-from: translateY(-0.25rem);
+}
+
+.animate-float-in[data-side="left"] {
+  --float-from: translateX(0.25rem);
+}
+
+/* The tooltip of a neighbour, while the pointer moves along a row of icons */
+.animate-float-in[data-state="instant-open"] {
+  animation: none;
+}
+
+.animate-float-in[data-state="closed"] {
+  animation: float-out calc(var(--duration-fast) * 0.7) var(--ease-standard)
+    forwards;
+}
+
+/* Dialogs */
+.animate-dialog-in {
+  --float-from: scale(0.97);
+  animation: float-in var(--duration-base) var(--ease-standard);
+}
+
+.animate-dialog-in[data-state="closed"] {
+  animation: float-out var(--duration-fast) var(--ease-standard) forwards;
+}
+
+/* The dark layer behind a dialog or the drawer */
+.animate-fade-in {
+  animation: fade-in var(--duration-base) var(--ease-standard);
+}
+
+.animate-fade-in[data-state="closed"] {
+  animation: fade-out var(--duration-fast) var(--ease-standard) forwards;
+}
+
+.animate-drawer-in {
+  animation: drawer-in var(--duration-slow) var(--ease-standard);
+}
+
+.animate-drawer-in[data-state="closed"] {
+  animation: drawer-out var(--duration-base) var(--ease-standard) forwards;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(1.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The picture of the product, once, when the home page opens. Never transparent. */
+  .animate-rise {
+    animation: rise 700ms var(--ease-standard);
+  }
+
+  /* Sections of the home page rise into place while they are scrolled into view. */
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
+
+/* The theme changes in one cross-fade of the whole page. Both pictures inherit this. */
+::view-transition-group(root) {
+  animation-duration: var(--duration-base);
+  animation-timing-function: var(--ease-standard);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  ::view-transition-group(root),
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}

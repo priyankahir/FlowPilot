@@ -58,7 +58,7 @@ frontend/src/
 ├── components/
 │   ├── ui/         Design-system primitives
 │   ├── common/     Shared application components
-│   ├── layout/     Dashboard sidebar, header and menus
+│   ├── layout/     Frames of the public pages and the dashboard, navigation
 │   └── feedback/   Toasts and full-page messages
 ├── features/       One folder per domain: views, hooks, API calls, schemas
 ├── config/         Environment validation
@@ -66,8 +66,8 @@ frontend/src/
 ├── hooks/          Shared hooks
 ├── lib/            API client, error mapping, sign-in redirects
 ├── proxy.ts        Redirects for signed-out and signed-in visitors
-├── providers/      Query and theme providers
-├── styles/         Design tokens
+├── providers/      Query, theme and tooltip providers
+├── styles/         Design tokens, motion and the look of two packages
 └── types/          API contracts
 ```
 

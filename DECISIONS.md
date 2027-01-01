@@ -46,17 +46,22 @@ Next.js reuses its connections to the API. Node.js closes idle ones after 5 seco
 
 ## Frontend design (Built)
 
-The visual language and several patterns are adapted from an earlier Next.js project: design tokens, dark theme, Poppins, `class-variance-authority` variants, a view component paired with a `useX` hook, and TanStack Query hooks in `*.service.ts` files.
-
-Choices made for FlowPilot:
+Several patterns are adapted from an earlier Next.js project: design tokens, `class-variance-authority` variants, a view component paired with a `useX` hook, and TanStack Query hooks in `*.service.ts` files. The look is FlowPilot's own. Its rules are in [DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md).
 
 | Choice | Reason |
 | --- | --- |
-| Deep indigo and soft lavender, defined only as tokens in `variables.css` | The whole theme changes in one file |
-| White text on the primary colour in light mode, dark text in dark mode | The dark theme's lighter indigo is too bright for white text; WCAG AA asks for 4.5:1 |
+| Midnight navy and electric blue, defined only as tokens in `variables.css` | The whole theme changes in one file |
+| Each colour has one meaning: blue can be clicked, cyan informs, green, amber and red are states | A page can be understood at a glance |
+| Filled buttons use a deeper blue than the primary colour in dark mode | White text on the lighter blue reaches only 3.7:1; WCAG AA asks for 4.5:1 |
+| Glass only on what floats: header, menus, dialogs, tooltips, toasts | It shows that the page goes on behind them. Cards stay solid, so text on them is easy to read |
+| Dashboard pages follow the width of their container, not of the window | The sidebar can be collapsed, so the window does not say how much room a page has |
+| The sidebar state is an attribute on `<html>`, set by a small inline script | The server cannot know the choice. Reading it later would move the page after it has appeared |
 | `features/` folders | Domain code stays together and route files stay thin |
 | Server-only `API_ORIGIN` | The browser never needs the backend address |
-| `dark:` follows the theme class | Keeps utilities in step with the theme toggle |
+| The home and pricing pages get the plans on the server | Search engines read the prices in the HTML, and the page shows them without a loading state |
+| Visitors cause no API request on the home page | The server sees that there is no session cookie, so the code that talks to the API is not needed |
+| Each page gives only its title and description; the layout derives the canonical address and the sharing data | No page can forget them |
+| `dark:` follows the theme class | Keeps utilities in step with the theme switch |
 | Plain English strings, no i18n library | Only one language is required |
 
 ## Authentication (Built)

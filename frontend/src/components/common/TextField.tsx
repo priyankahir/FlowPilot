@@ -19,6 +19,8 @@ type TextFieldProps<TValues extends FieldValues> = Omit<
   control: Control<TValues>;
   name: FieldPath<TValues>;
   label: string;
+  /** An example or a short instruction. It disappears while typing, so rules belong in the hint. */
+  placeholder: string;
   hint?: string;
 };
 

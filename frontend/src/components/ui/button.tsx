@@ -5,31 +5,33 @@ import type { ComponentProps } from "react";
 
 const buttonVariants = cva(
   [
-    "relative inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap",
-    "rounded-lg text-sm font-medium select-none",
-    "transition-all duration-200 ease-out",
-    "ring-offset-(--bg-app) focus-visible:ring-2 focus-visible:ring-(--color-primary) focus-visible:ring-offset-2 focus-visible:outline-none",
-    "disabled:pointer-events-none disabled:opacity-50",
-    "active:translate-y-px active:scale-[0.97]",
+    "relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-lg border",
+    "text-sm font-medium whitespace-nowrap select-none",
+    "transition-[color,background-color,border-color,box-shadow,filter]",
+    // Pressed: a shade darker and flat on the page.
+    "active:shadow-none active:brightness-92",
+    "disabled:pointer-events-none disabled:not-aria-busy:opacity-50",
   ],
   {
     variants: {
       variant: {
         primary:
-          "border border-transparent bg-(--color-primary) text-(--color-primary-contrast) hover:bg-(--color-primary-hover) hover:shadow-sm",
+          "border-transparent bg-(--color-primary-solid) text-(--color-primary-contrast) shadow-(--shadow-card) hover:bg-(--color-primary-solid-hover)",
         outline:
-          "border border-(--border-default) bg-(--bg-surface) text-(--text-primary) hover:border-(--color-primary-border) hover:text-(--text-link)",
+          "border-(--border-input) bg-(--bg-surface) text-(--text-primary) shadow-(--shadow-card) hover:border-(--text-muted) hover:bg-(--bg-surface-hover)",
         ghost:
-          "bg-transparent text-(--text-link) hover:bg-(--color-primary-subtle)",
-        link: "bg-transparent text-(--text-primary) underline underline-offset-4 hover:text-(--text-link)",
+          "border-transparent text-(--text-secondary-strong) hover:bg-(--bg-muted) hover:text-(--text-primary)",
         danger:
-          "border border-transparent bg-red-600 text-white hover:bg-red-700",
+          "border-transparent bg-(--danger-solid) text-(--color-primary-contrast) shadow-(--shadow-card) hover:bg-(--danger-solid-hover)",
+        // Only opens a question, so it does not shout. The answer uses "danger".
+        dangerOutline:
+          "border-(--border-input) bg-(--bg-surface) text-(--danger-text) shadow-(--shadow-card) hover:border-(--danger-border) hover:bg-(--danger-bg)",
       },
       size: {
-        sm: "h-8 px-3 text-xs",
-        md: "h-10 px-4",
-        lg: "h-11 px-6 text-base",
-        icon: "size-10",
+        sm: "h-(--control-height-sm) gap-1.5 px-2.5",
+        md: "h-(--control-height) gap-2 px-3.5",
+        lg: "h-11 gap-2 px-5 text-md",
+        icon: "size-(--control-height)",
       },
       fullWidth: { true: "w-full" },
     },
@@ -56,24 +58,43 @@ const Button = ({
   type = "button",
   children,
   ...props
-}: ButtonProps) => (
-  <button
-    type={type}
-    disabled={disabled || isLoading}
-    aria-busy={isLoading || undefined}
-    className={cn(buttonVariants({ variant, size, fullWidth }), className)}
-    {...props}
-  >
-    {isLoading ? (
-      <LoaderCircle className="size-4.5 shrink-0 animate-spin" aria-hidden />
-    ) : (
-      LeftIcon && <LeftIcon className="size-4.5 shrink-0" aria-hidden />
-    )}
-    {children}
-    {RightIcon && !isLoading && (
-      <RightIcon className="size-4.5 shrink-0" aria-hidden />
-    )}
-  </button>
-);
+}: ButtonProps) => {
+  const spinner = (
+    <LoaderCircle className="size-4 shrink-0 animate-spin" aria-hidden />
+  );
+  // The spinner takes the place of the icon or covers the label, so the width stays the same.
+  const isCovered = isLoading && !LeftIcon;
+
+  return (
+    <button
+      type={type}
+      disabled={disabled || isLoading}
+      aria-busy={isLoading || undefined}
+      className={cn(buttonVariants({ variant, size, fullWidth }), className)}
+      {...props}
+    >
+      {isCovered && <span className="absolute">{spinner}</span>}
+      {LeftIcon &&
+        (isLoading ? (
+          spinner
+        ) : (
+          <LeftIcon className="size-4 shrink-0" aria-hidden />
+        ))}
+      {isCovered ? (
+        <span className="inline-flex items-center gap-[inherit] opacity-0">
+          {children}
+        </span>
+      ) : (
+        children
+      )}
+      {RightIcon && (
+        <RightIcon
+          className={cn("size-4 shrink-0", isCovered && "opacity-0")}
+          aria-hidden
+        />
+      )}
+    </button>
+  );
+};
 
 export { Button, buttonVariants };

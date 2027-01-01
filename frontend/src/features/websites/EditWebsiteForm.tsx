@@ -3,6 +3,7 @@
 import AppForm from "@/components/common/AppForm";
 import TextField from "@/components/common/TextField";
 import { showToast } from "@/components/feedback/showToast";
+import { FormRow } from "@/components/ui/form";
 import type { Plan } from "@/features/billing/billing.service";
 import { showSubmitError } from "@/lib/apiError";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -44,17 +45,20 @@ const EditWebsiteForm = ({
       submitLabel="Save changes"
       isBusy={updateWebsite.isPending}
     >
-      <TextField
-        control={form.control}
-        name="name"
-        label="Name"
-        autoComplete="off"
-      />
-      <AuditIntervalField
-        control={form.control}
-        name="auditIntervalMinutes"
-        plan={plan}
-      />
+      <FormRow>
+        <TextField
+          control={form.control}
+          name="name"
+          label="Name"
+          placeholder="e.g. Online shop"
+          autoComplete="off"
+        />
+        <AuditIntervalField
+          control={form.control}
+          name="auditIntervalMinutes"
+          plan={plan}
+        />
+      </FormRow>
     </AppForm>
   );
 };

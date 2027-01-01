@@ -1,21 +1,29 @@
-import { Skeleton } from "@/components/ui/skeleton";
+import { Card } from "@/components/ui/card";
+import { Skeleton, TableSkeleton } from "@/components/ui/skeleton";
+import { PlanLinkSkeleton } from "./PlanLink";
+import ShellFrame from "./ShellFrame";
 
-/** Same outline as DashboardShell, so nothing moves when the account has loaded. */
-const DashboardSkeleton = () => (
-  <div className="min-h-dvh lg:pl-64" role="status" aria-label="Loading">
-    <div className="fixed inset-y-0 left-0 hidden w-64 space-y-6 border-r border-(--border-muted) bg-(--bg-page) p-4 lg:block">
-      <Skeleton className="h-10 w-36" />
-      <Skeleton className="h-10" />
-      <Skeleton className="h-10" />
-    </div>
-    <div className="flex h-16 items-center justify-end border-b border-(--border-muted) bg-(--bg-page) px-4 lg:px-8">
-      <Skeleton className="h-10 w-40" />
-    </div>
-    <div className="mx-auto w-full max-w-5xl space-y-6 px-4 py-8 lg:px-8">
-      <Skeleton className="h-9 w-64" />
-      <Skeleton className="h-48" />
-    </div>
+const AccountSkeleton = () => (
+  <div className="flex items-center gap-2 px-2 lg:pr-2.5 lg:pl-1">
+    <Skeleton className="size-7 rounded-full" />
+    <Skeleton className="hidden h-4 w-28 sm:block" />
   </div>
+);
+
+/** The navigation already works while the account is loading. */
+const DashboardSkeleton = () => (
+  <ShellFrame plan={<PlanLinkSkeleton />} account={<AccountSkeleton />}>
+    <div className="mb-6 flex h-16 flex-col justify-between py-1 sm:h-14">
+      <Skeleton className="h-6 w-48" />
+      <Skeleton className="h-4 w-96 max-w-full" />
+    </div>
+    <Card className="overflow-hidden p-0">
+      <div className="flex h-18 items-center px-(--card-padding)">
+        <Skeleton className="h-5 w-40" />
+      </div>
+      <TableSkeleton label="Loading" rows={7} />
+    </Card>
+  </ShellFrame>
 );
 
 export default DashboardSkeleton;

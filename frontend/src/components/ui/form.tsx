@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import { CircleAlert } from "lucide-react";
 import { Slot } from "radix-ui";
 import { createContext, useContext, useId, type ComponentProps } from "react";
 import {
@@ -56,6 +57,14 @@ const FormItem = (props: ComponentProps<"div">) => (
   </FormItemContext.Provider>
 );
 
+/** Fields side by side where the form around them is wide enough. */
+const FormRow = ({ className, ...props }: ComponentProps<"div">) => (
+  <div
+    className={cn("grid items-start gap-4 @xl:grid-cols-2", className)}
+    {...props}
+  />
+);
+
 const FormLabel = ({
   className,
   required,
@@ -67,14 +76,14 @@ const FormLabel = ({
     <label
       htmlFor={controlId}
       className={cn(
-        "mb-1 block text-sm font-medium text-(--text-primary)",
+        "mb-1.5 block text-sm font-medium text-(--text-primary)",
         className,
       )}
       {...props}
     >
       {children}
       {required && (
-        <span aria-hidden className="ml-0.5 text-(--rejected-icon)">
+        <span aria-hidden className="ml-0.5 text-(--danger-icon)">
           *
         </span>
       )}
@@ -103,7 +112,7 @@ const FormHint = ({ className, ...props }: ComponentProps<"p">) => {
   return (
     <p
       id={hintId}
-      className={cn("mt-1 text-xs text-(--text-secondary)", className)}
+      className={cn("mt-1.5 text-xs text-(--text-secondary)", className)}
       {...props}
     />
   );
@@ -116,9 +125,13 @@ const FormMessage = ({ className, ...props }: ComponentProps<"p">) => {
     <p
       id={messageId}
       role="alert"
-      className={cn("mt-1 text-sm text-(--rejected-icon)", className)}
+      className={cn(
+        "mt-1.5 flex items-start gap-1.5 text-xs font-medium text-(--danger-text)",
+        className,
+      )}
       {...props}
     >
+      <CircleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden />
       {error.message}
     </p>
   );
@@ -132,4 +145,5 @@ export {
   FormItem,
   FormLabel,
   FormMessage,
+  FormRow,
 };

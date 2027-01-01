@@ -20,6 +20,7 @@ const Example = ({ onChange }: { onChange: (value: number) => void }) => {
         aria-label="Audit every"
         aria-describedby="error"
         aria-invalid
+        searchPlaceholder="Search intervals"
         options={options}
         value={value}
         onChange={(next) => {
