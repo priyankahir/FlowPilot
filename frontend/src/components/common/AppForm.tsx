@@ -2,6 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
+import { Notice } from "@/components/ui/notice";
 import type { ReactNode } from "react";
 import type {
   FieldValues,
@@ -35,18 +36,15 @@ const AppForm = <TValues extends FieldValues>({
       <form
         method="post"
         noValidate
-        className="space-y-4"
+        className="@container space-y-5"
         onSubmit={form.handleSubmit(onSubmit)}
       >
         {formError && (
-          <p
-            role="alert"
-            className="rounded-lg border border-(--rejected-border) bg-(--rejected-bg) px-3 py-2.5 text-sm text-(--rejected-text)"
-          >
+          <Notice variant="danger" role="alert">
             {formError}
-          </p>
+          </Notice>
         )}
-        {children}
+        <div className="space-y-4">{children}</div>
         <Button
           type="submit"
           size={fullWidth ? "lg" : "md"}

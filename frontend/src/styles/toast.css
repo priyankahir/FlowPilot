@@ -1,149 +1,29 @@
-/* Toast icon badge entrance — gentle spring scale */
-@keyframes toastIconBadgeIn {
-  0% {
-    opacity: 0;
-    transform: scale(0.4);
-  }
-  60% {
-    opacity: 1;
-    transform: scale(1.12);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
+/*
+ * Sonner places the toasts and moves them. This gives them our font and our timing. Its
+ * own styles come later in the page, so every rule has to be more specific than theirs.
+ */
+[data-sonner-toaster][data-y-position] {
+  font-family: inherit;
 }
 
-.animate-toast-icon-badge-in {
-  animation: toastIconBadgeIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+[data-sonner-toaster] [data-sonner-toast] {
+  transition: var(--duration-base) var(--ease-standard);
+  transition-property: opacity, transform;
 }
 
-/* Per-variant icon micro-animations — play after the badge lands (~0.4s) */
-
-/* Success — checkmark stroke draws in */
-@keyframes toastDrawStroke {
-  to {
-    stroke-dashoffset: 0;
-  }
+[data-sonner-toaster] [data-sonner-toast]:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  box-shadow: var(--shadow-float);
 }
 
-.toast-icon-success svg {
-  overflow: visible;
+/* A toast comes from just above its place, and leaves the same way a little faster. */
+[data-sonner-toaster] [data-sonner-toast][data-mounted="false"] {
+  --y: translateY(-0.5rem);
 }
 
-.toast-icon-success svg path {
-  stroke-dasharray: 26;
-  stroke-dashoffset: 26;
-  animation: toastDrawStroke 0.34s cubic-bezier(0.65, 0, 0.35, 1) 0.4s both;
-}
-
-/* Error — sharp shake to convey "something went wrong" */
-@keyframes toastErrorShake {
-  0%,
-  100% {
-    transform: translateX(0);
-  }
-  20% {
-    transform: translateX(-2.5px);
-  }
-  40% {
-    transform: translateX(2.5px);
-  }
-  60% {
-    transform: translateX(-1.5px);
-  }
-  80% {
-    transform: translateX(1.5px);
-  }
-}
-
-.toast-icon-error svg {
-  animation: toastErrorShake 0.5s ease-in-out 0.45s both;
-}
-
-/* Warning — single attention pulse */
-@keyframes toastWarningPulse {
-  0%,
-  100% {
-    transform: scale(1) rotate(0);
-  }
-  35% {
-    transform: scale(1.2) rotate(-4deg);
-  }
-  70% {
-    transform: scale(1.08) rotate(3deg);
-  }
-}
-
-.toast-icon-warning svg {
-  transform-origin: center;
-  animation: toastWarningPulse 0.6s ease-in-out 0.45s 1 both;
-}
-
-/* Info — lightbulb flicker / bright flash */
-@keyframes toastInfoGlow {
-  0%,
-  100% {
-    filter: brightness(1) drop-shadow(0 0 0 rgba(255, 255, 255, 0));
-  }
-  30% {
-    filter: brightness(1.7) drop-shadow(0 0 6px rgba(255, 255, 255, 0.9));
-  }
-  55% {
-    filter: brightness(1.1) drop-shadow(0 0 2px rgba(255, 255, 255, 0.4));
-  }
-  75% {
-    filter: brightness(1.5) drop-shadow(0 0 5px rgba(255, 255, 255, 0.8));
-  }
-}
-
-.toast-icon-info svg {
-  animation: toastInfoGlow 0.95s ease-in-out 0.4s 1 both;
-}
-
-/* Close button — drops in with a quarter-spin */
-@keyframes toastCloseIn {
-  0% {
-    opacity: 0;
-    transform: scale(0.5) rotate(-90deg);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1) rotate(0);
-  }
-}
-
-.animate-toast-close-in {
-  animation: toastCloseIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) 0.25s backwards;
-}
-
-/* Slide + fade entrance for the toast card */
-@keyframes toastCardIn {
-  0% {
-    opacity: 0;
-    transform: translateY(-10px) scale(0.96);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.animate-toast-card-in {
-  animation: toastCardIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-/* Progress bar that depletes over the toast's lifetime */
-@keyframes toastProgress {
-  from {
-    transform: scaleX(1);
-  }
-  to {
-    transform: scaleX(0);
-  }
-}
-
-.animate-toast-progress {
-  transform-origin: left center;
-  animation: toastProgress var(--toast-duration, 3000ms) linear forwards;
+[data-sonner-toaster]
+  [data-sonner-toast][data-removed="true"][data-swipe-out="false"] {
+  --y: translateY(calc(var(--offset) - 0.5rem)) !important;
+  transition-duration: var(--duration-fast);
 }
