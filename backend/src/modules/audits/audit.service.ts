@@ -5,6 +5,7 @@ import { AppError } from "../../utils/AppError.js";
 import { type Page, type PageQuery, toPage } from "../../utils/pagination.js";
 import { getEntitlements } from "../subscriptions/entitlement.service.js";
 import { applyPlanLimits } from "../websites/website-limits.service.js";
+import type { WebsiteDocument } from "../websites/website.model.js";
 import { getOwnWebsite } from "../websites/website-schedule.service.js";
 import { type AuditReport, AuditReportModel } from "./audit-report.model.js";
 import {
@@ -48,7 +49,7 @@ export type AuditDetails = PublicRun & {
   report: PublicReport | null;
 };
 
-const toPublicRun = (run: AuditRunDocument): PublicRun => ({
+export const toPublicRun = (run: AuditRunDocument): PublicRun => ({
   id: run.id,
   websiteId: run.websiteId.toString(),
   trigger: run.trigger,
@@ -68,13 +69,7 @@ const auditRunning = () =>
     "An audit of this website is already on its way",
   );
 
-/** Audits now instead of at the next planned time. The interval of the plan still counts. */
-export async function requestAudit(
-  userId: string,
-  websiteId: string,
-): Promise<PublicRun> {
-  await applyPlanLimits(userId);
-  const website = await getOwnWebsite(userId, websiteId);
+async function assertCanStart(website: WebsiteDocument): Promise<void> {
   if (website.status === "paused") {
     throw new AppError(
       409,
@@ -82,26 +77,41 @@ export async function requestAudit(
       "Resume this website before you audit it",
     );
   }
-  if (
-    await AuditRunModel.exists({ websiteId, status: { $in: ACTIVE_STATUSES } })
-  ) {
-    throw auditRunning();
-  }
+  const active = { websiteId: website._id, status: { $in: ACTIVE_STATUSES } };
+  if (await AuditRunModel.exists(active)) throw auditRunning();
+}
+
+/** Audits now, whatever the interval of the plan is. */
+export async function startManualAudit(
+  website: WebsiteDocument,
+): Promise<PublicRun> {
+  await assertCanStart(website);
+  const run = await startRun(website, "manual");
+  if (!run) throw auditRunning();
+  logger.info({ runId: run.id, websiteId: website.id }, "Audit requested");
+  return toPublicRun(run);
+}
+
+/** Audits now instead of at the next planned time. The interval of the plan still counts. */
+export async function requestAudit(
+  userId: string,
+  websiteId: string,
+): Promise<PublicRun> {
+  await applyPlanLimits(userId);
+  const website = await getOwnWebsite(userId, websiteId);
 
   const { plan } = await getEntitlements(userId);
   const nextAllowedAt = await getNextAllowedAt(websiteId, plan);
   if (nextAllowedAt > new Date()) {
+    // A pause or a running audit is the better explanation.
+    await assertCanStart(website);
     throw new AppError(
       429,
       ErrorCode.AUDIT_TOO_SOON,
       "This website was audited a short time ago. Your plan sets how soon it can be audited again.",
     );
   }
-
-  const run = await startRun(website, "manual");
-  if (!run) throw auditRunning();
-  logger.info({ runId: run.id, websiteId }, "Audit requested");
-  return toPublicRun(run);
+  return startManualAudit(website);
 }
 
 export async function listAudits(

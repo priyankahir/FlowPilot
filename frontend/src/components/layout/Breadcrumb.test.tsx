@@ -13,6 +13,17 @@ it("shows only the name of a main page", () => {
   expect(screen.queryByRole("link")).not.toBeInTheDocument();
 });
 
+it("leads from a user back to the list of users", () => {
+  usePathname.mockReturnValue("/admin/users/6b36c0c2");
+  render(<Breadcrumb />);
+
+  expect(screen.getByText("User details")).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Users" })).toHaveAttribute(
+    "href",
+    "/admin/users",
+  );
+});
+
 it.each([
   ["/dashboard/websites/new", "Add website", "Websites"],
   ["/dashboard/websites/6b36c0c2", "Website details", "Websites"],

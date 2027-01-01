@@ -28,7 +28,7 @@ The project is built in phases, and this README describes only what works today.
 | 3. Billing | Free, Pro and Business plans, simulated checkout, webhooks | Done |
 | 4. Audits | Websites, SSRF-safe crawler, transparent scoring, scheduled jobs, reports | Done |
 | 5. AI recommendations | An action plan with finished texts for each page, checked by our own code, and the points it is worth | Done |
-| 6. Admin area | Statistics, user search, accounts that can be deactivated, admin role | Done |
+| 6. Admin area | Trends and charts, control over users, plans, websites and audits, activity log | Done |
 
 Details are in the [roadmap](docs/IMPLEMENTATION_ROADMAP.md).
 
@@ -66,7 +66,8 @@ The browser only talks to one origin, so cookies stay first-party and CORS is no
 | Simulated payment gateway with signed messages | [backend/src/integrations/payments/simulated-gateway.ts](backend/src/integrations/payments/simulated-gateway.ts) |
 | Audit report: scores, problems grouped over the pages, live progress | [frontend/src/features/audits](frontend/src/features/audits) |
 | AI answers that are checked, sent back once with their mistakes, and only then saved | [ask-ai.ts](backend/src/modules/recommendations/ask-ai.ts), [check-fix.ts](backend/src/modules/recommendations/check-fix.ts), [recommendations.test.ts](backend/tests/recommendations.test.ts) |
-| Admin rights asked from the database on every request | [authenticate.ts](backend/src/middleware/authenticate.ts), [user-admin.service.ts](backend/src/modules/admin/user-admin.service.ts), [admin.test.ts](backend/tests/admin.test.ts) |
+| Admin rights asked from the database on every request | [authenticate.ts](backend/src/middleware/authenticate.ts), [change-user.service.ts](backend/src/modules/admin/change-user.service.ts), [admin.test.ts](backend/tests/admin.test.ts) |
+| Admin panel: trends, filters in the address, one dialog for all actions | [frontend/src/features/admin](frontend/src/features/admin) |
 | Accessible form components | [frontend/src/components/ui/form.tsx](frontend/src/components/ui/form.tsx) |
 | Why each choice was made | [DECISIONS.md](DECISIONS.md) |
 
@@ -169,7 +170,7 @@ Set `SEED_PASSWORD` in `backend/.env`, then run `yarn seed`. It creates or reset
 | `demo@flowpilot.test` | User |
 | `admin@flowpilot.test` | Admin |
 
-Sign in at http://localhost:3000/login. The admin finds the admin area in the navigation of the dashboard. The script refuses to run in production.
+Sign in at http://localhost:3000/login. The admin sees the admin pages in the sidebar, below the normal ones. The script refuses to run in production.
 
 Payments are simulated: any account can buy a plan on the billing page, and no money moves. The checkout can also simulate a declined payment.
 

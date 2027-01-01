@@ -11,15 +11,17 @@ type ConfirmDialogProps = {
   isBusy: boolean;
   title: string;
   confirmLabel: string;
+  /** For a question about something harmless. */
+  isHarmless?: boolean;
   children: ReactNode;
 };
 
-/** Asks before something that cannot be undone. Stays open until the caller closes it. */
+/** Asks before something with consequences. Stays open until the caller closes it. */
 const ConfirmDialog = (props: ConfirmDialogProps) => {
   // A caller may clear its texts when it closes the dialog, which is still fading out then.
   const [shown, setShown] = useState(props);
   if (props.isOpen && shown !== props) setShown(props);
-  const { onClose, onConfirm, isBusy, title, confirmLabel, children } = shown;
+  const { onClose, onConfirm, isBusy, title, confirmLabel, isHarmless } = shown;
 
   // Radix gives the focus back only to a trigger of its own.
   const opener = useRef<Element>(null);
@@ -47,7 +49,7 @@ const ConfirmDialog = (props: ConfirmDialogProps) => {
             {title}
           </AlertDialog.Title>
           <AlertDialog.Description className="mt-2 text-(--text-secondary-strong)">
-            {children}
+            {shown.children}
           </AlertDialog.Description>
           {/* On phones the action is above the safe choice, which still has the first focus. */}
           <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
@@ -56,7 +58,11 @@ const ConfirmDialog = (props: ConfirmDialogProps) => {
                 Cancel
               </Button>
             </AlertDialog.Cancel>
-            <Button variant="danger" isLoading={isBusy} onClick={onConfirm}>
+            <Button
+              variant={isHarmless ? "primary" : "danger"}
+              isLoading={isBusy}
+              onClick={onConfirm}
+            >
               {confirmLabel}
             </Button>
           </div>

@@ -4,7 +4,13 @@ import ProfileForm from "@/features/settings/ProfileForm";
 import { CurrentUserProvider } from "@/features/auth/CurrentUserProvider";
 import { apiClient } from "@/lib/apiClient";
 import QueryProvider from "@/providers/QueryProvider";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import {
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { AxiosError, type AxiosResponse } from "axios";
 import type { ReactNode } from "react";
@@ -95,6 +101,30 @@ it("marks only the current page in the navigation", async () => {
   expect(within(nav).getByRole("link", { current: "page" })).toHaveTextContent(
     "Settings",
   );
+});
+
+it("shows the admin sections to admins only, in the same navigation", async () => {
+  renderDashboard("Content");
+  const nav = await screen.findByRole("navigation", { name: "Main" });
+  expect(within(nav).getAllByRole("link")).toHaveLength(4);
+
+  cleanup();
+  get.mockResolvedValue({ data: { data: { ...user, role: "admin" } } });
+  renderDashboard("Content");
+  const adminNav = await screen.findByRole("navigation", { name: "Main" });
+  const links = within(adminNav).getAllByRole("link");
+  expect(links.map((link) => link.textContent)).toEqual([
+    "Overview",
+    "Websites",
+    "Billing",
+    "Settings",
+    "Admin overview",
+    "Users",
+    "All websites",
+    "All audits",
+    "All payments",
+    "Activity log",
+  ]);
 });
 
 it.each([

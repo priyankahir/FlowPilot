@@ -30,11 +30,12 @@ export const findWebsite = (
   websiteId: WebsiteId,
 ): Promise<WebsiteDocument | null> => WebsiteModel.findById(websiteId);
 
+/** Never earlier than planned already, so a slower worker cannot undo the plan of a faster one. */
 export async function planNextAudit(
   websiteId: WebsiteId,
   nextAuditAt: Date,
 ): Promise<void> {
-  await WebsiteModel.updateOne({ _id: websiteId }, { nextAuditAt });
+  await WebsiteModel.updateOne({ _id: websiteId }, { $max: { nextAuditAt } });
 }
 
 export async function saveLatestScore(

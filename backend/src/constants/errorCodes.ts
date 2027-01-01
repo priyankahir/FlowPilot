@@ -7,6 +7,8 @@ export const ErrorCode = {
   FORBIDDEN: "FORBIDDEN",
   /** Admins cannot lock themselves out. */
   OWN_ACCOUNT: "OWN_ACCOUNT",
+  /** An admin tried to start something for a deactivated user. */
+  ACCOUNT_DEACTIVATED: "ACCOUNT_DEACTIVATED",
   INVALID_CREDENTIALS: "INVALID_CREDENTIALS",
   EMAIL_TAKEN: "EMAIL_TAKEN",
   INVALID_RESET_TOKEN: "INVALID_RESET_TOKEN",
