@@ -11,6 +11,7 @@ const badgeVariants = cva(
           "bg-(--bg-muted) text-(--text-secondary-strong) [--dot:var(--text-muted)]",
         primary:
           "bg-(--color-primary-subtle) text-(--text-link) [--dot:var(--color-primary)]",
+        info: "bg-(--info-bg) text-(--info-text) [--dot:var(--info-icon)]",
         success:
           "bg-(--success-bg) text-(--success-text) [--dot:var(--success-icon)]",
         warning:

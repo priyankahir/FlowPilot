@@ -1,57 +1,84 @@
+"use client";
+
 import CardMessage from "@/components/common/CardMessage";
+import LoadError from "@/components/common/LoadError";
 import TextLink from "@/components/common/TextLink";
 import { Card, CardHeader } from "@/components/ui/card";
-import { getAdminUserPath } from "@/constants/routePaths";
-import { formatDateTime } from "@/lib/format";
+import { TableSkeleton } from "@/components/ui/skeleton";
+import { getAdminUserPath, RoutePaths } from "@/constants/routePaths";
+import { formatAgo } from "@/lib/format";
 import { CircleCheck } from "lucide-react";
-import type { AuditFailure } from "./admin.service";
+import { useAllAudits, type AdminAudit } from "./admin.service";
+import StartAuditButton from "./StartAuditButton";
 
-const LatestFailures = ({ failures }: { failures: AuditFailure[] }) => (
-  <Card className="overflow-hidden p-0">
-    <CardHeader
-      title="Latest failed audits"
-      className="p-(--card-padding) pb-4"
+const Failure = ({ audit }: { audit: AdminAudit }) => (
+  <li className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-(--card-padding) py-3">
+    <div className="min-w-0 flex-1 basis-60">
+      <p className="font-medium">{audit.website.name}</p>
+      <p className="text-(--text-secondary-strong)">{audit.failureReason}</p>
+      <p className="mt-0.5 text-xs text-(--text-secondary)">
+        <TextLink href={getAdminUserPath(audit.user.id)}>
+          {audit.user.name}
+        </TextLink>
+        {" · "}
+        {formatAgo(audit.finishedAt ?? audit.createdAt)}
+      </p>
+    </div>
+    <StartAuditButton
+      websiteId={audit.websiteId}
+      websiteName={audit.website.name}
     />
-    {failures.length === 0 ? (
-      <div className="px-(--card-padding) pb-(--card-padding)">
-        <CardMessage
-          icon={CircleCheck}
-          tone="success"
-          title="No failed audits"
-          titleAs="h3"
-        >
-          Every audit of the last two weeks reached its website.
-        </CardMessage>
-      </div>
-    ) : (
-      <ul className="divide-y divide-(--border-muted) border-t border-(--border-muted)">
-        {failures.map(({ id, website, user, reason, failedAt }) => (
-          <li
-            key={id}
-            className="grid gap-x-6 gap-y-1 px-(--card-padding) py-3 @2xl/main:grid-cols-[minmax(0,1fr)_auto]"
-          >
-            <div className="min-w-0">
-              <p className="truncate font-medium">{website.name}</p>
-              <p className="truncate text-xs text-(--text-secondary)">
-                {website.url}
-              </p>
-            </div>
-            <p className="text-xs text-(--text-secondary) @2xl/main:text-right">
-              <TextLink href={getAdminUserPath(user.id)}>{user.name}</TextLink>
-              <span className="@max-2xl/main:before:content-['_·_'] @2xl/main:mt-0.5 @2xl/main:block">
-                {formatDateTime(failedAt)}
-              </span>
-            </p>
-            {reason && (
-              <p className="text-(--text-secondary-strong) @2xl/main:col-span-2">
-                {reason}
-              </p>
-            )}
-          </li>
-        ))}
-      </ul>
-    )}
-  </Card>
+  </li>
 );
+
+const LatestFailures = () => {
+  const { data, error, isFetching, refetch } = useAllAudits({
+    status: "failed",
+    pageSize: 4,
+  });
+
+  return (
+    <Card className="overflow-hidden p-0">
+      <CardHeader
+        title="Needs attention"
+        description="Audits that failed after every attempt."
+        action={
+          <TextLink href={`${RoutePaths.ADMIN_AUDITS}?status=failed`}>
+            View all
+          </TextLink>
+        }
+        className="p-(--card-padding) pb-4"
+      />
+      {data && data.total > 0 ? (
+        <ul className="divide-y divide-(--border-muted) border-t border-(--border-muted)">
+          {data.results.map((audit) => (
+            <Failure key={audit.id} audit={audit} />
+          ))}
+        </ul>
+      ) : !data && !error ? (
+        <TableSkeleton label="Loading failed audits" rows={4} />
+      ) : (
+        <div className="px-(--card-padding) pb-(--card-padding)">
+          {error ? (
+            <LoadError
+              error={error}
+              onRetry={refetch}
+              isRetrying={isFetching}
+            />
+          ) : (
+            <CardMessage
+              icon={CircleCheck}
+              tone="success"
+              title="Nothing to do"
+              titleAs="h3"
+            >
+              No audit has failed.
+            </CardMessage>
+          )}
+        </div>
+      )}
+    </Card>
+  );
+};
 
 export default LatestFailures;

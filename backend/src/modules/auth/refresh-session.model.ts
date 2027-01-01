@@ -10,6 +10,7 @@ export type RefreshSession = {
   revokedAt?: Date;
   expiresAt: Date;
   userAgent?: string;
+  createdAt: Date;
 };
 
 const refreshSessionSchema = new Schema<RefreshSession>(

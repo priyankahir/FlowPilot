@@ -30,7 +30,7 @@ export type PublicWebsite = Pick<
   lastAuditedAt: Date | null;
 };
 
-const toPublicWebsite = (website: WebsiteDocument): PublicWebsite => ({
+export const toPublicWebsite = (website: WebsiteDocument): PublicWebsite => ({
   id: website.id,
   name: website.name,
   url: website.url,

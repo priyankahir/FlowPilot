@@ -70,6 +70,7 @@ auditRunSchema.index(
 auditRunSchema.index({ websiteId: 1, createdAt: -1 });
 auditRunSchema.index({ createdAt: -1 });
 auditRunSchema.index({ status: 1, dueAt: 1 });
+auditRunSchema.index({ status: 1, createdAt: -1 });
 
 export const AuditRunModel = mongoose.model<AuditRun>(
   "AuditRun",

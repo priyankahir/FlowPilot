@@ -2,7 +2,7 @@ import mongoose, { type HydratedDocument, Schema, type Types } from "mongoose";
 import { PAID_PLAN_IDS, type PaidPlanId } from "../subscriptions/plans.js";
 
 /** Created orders can still be paid. Starting another one cancels them. */
-const PAYMENT_STATUSES = ["created", "paid", "cancelled"] as const;
+export const PAYMENT_STATUSES = ["created", "paid", "cancelled"] as const;
 export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
 
 export type Payment = {
@@ -35,6 +35,7 @@ const paymentSchema = new Schema<Payment>(
 );
 
 paymentSchema.index({ userId: 1, createdAt: -1 });
+paymentSchema.index({ createdAt: -1 });
 paymentSchema.index({ status: 1, paidAt: -1 });
 // One open order per user, so an old cheaper order cannot be paid later.
 paymentSchema.index(

@@ -80,6 +80,6 @@ State has one home each: server data in TanStack Query, form state in React Hook
 | --- | --- |
 | Public | `/`, `/pricing`, `/login`, `/register`, `/forgot-password`, `/reset-password` |
 | Dashboard | `/dashboard`, `/dashboard/websites`, `/dashboard/websites/new`, `/dashboard/websites/[websiteId]`, `/dashboard/websites/[websiteId]/audits/[auditId]`, `/dashboard/billing`, `/dashboard/billing/checkout`, `/dashboard/settings` |
-| Admin | `/admin`, `/admin/users`, `/admin/users/[userId]` |
+| Admin | `/admin`, `/admin/users`, `/admin/users/[userId]`, `/admin/websites`, `/admin/audits`, `/admin/payments`, `/admin/activity` |
 
 `proxy.ts`, the Next.js 16 name for middleware, redirects signed-out visitors. The API remains the authority on access.

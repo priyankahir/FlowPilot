@@ -1,117 +1,77 @@
 "use client";
 
-import ConfirmDialog from "@/components/common/ConfirmDialog";
-import { showToast } from "@/components/feedback/showToast";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { useSignedInUser } from "@/features/auth/CurrentUserProvider";
-import { getApiErrorMessage } from "@/lib/apiError";
-import { useState } from "react";
-import { useChangeAccess, type AdminUserDetails } from "./admin.service";
+import { formatDate } from "@/lib/format";
+import type { AdminUserDetails } from "./admin.service";
+import { getUserActions, type UserAction } from "./userActions";
+import { useStartUserAction } from "./UserActionsProvider";
+import { getPlanName } from "./UserBadges";
 
-type Action = {
-  label: string;
-  question: string;
-  explanation: string;
-  done: string;
-  change: Parameters<ReturnType<typeof useChangeAccess>["mutate"]>[0];
-};
-
-const getStatusAction = ({ name, isActive }: AdminUserDetails): Action =>
-  isActive
-    ? {
-        label: "Deactivate account",
-        question: `Deactivate ${name}?`,
-        explanation:
-          "They are signed out everywhere and cannot sign in. Their scheduled audits stop. Nothing is deleted, and you can activate the account again.",
-        done: "Account deactivated",
-        change: { isActive: false },
-      }
-    : {
-        label: "Activate account",
-        question: `Activate ${name}?`,
-        explanation:
-          "They can sign in again, and their scheduled audits continue.",
-        done: "Account activated",
-        change: { isActive: true },
-      };
-
-const getRoleAction = ({ name, role }: AdminUserDetails): Action =>
-  role === "admin"
-    ? {
-        label: "Remove admin role",
-        question: `Remove the admin role of ${name}?`,
-        explanation: "They lose access to the admin area at once.",
-        done: "Admin role removed",
-        change: { role: "user" },
-      }
-    : {
-        label: "Make admin",
-        question: `Make ${name} an admin?`,
-        explanation:
-          "They can see all users with their websites and payments, and change the access of everybody else.",
-        done: "Admin role given",
-        change: { role: "admin" },
-      };
+/** What is the case now, next to the button that changes it. */
+const getFacts = ({
+  planId,
+  currentPeriodEnd,
+  role,
+  isActive,
+}: AdminUserDetails): Record<UserAction["id"], [string, string]> => ({
+  plan: [
+    `${getPlanName(planId)} plan`,
+    currentPeriodEnd
+      ? `Until ${formatDate(currentPeriodEnd)}`
+      : "Without an end date",
+  ],
+  role: [
+    role === "admin" ? "Admin" : "Normal user",
+    role === "admin" ? "Can use the admin area" : "No access to the admin area",
+  ],
+  "sign-out": ["Devices", "If one was lost or stolen"],
+  status: [
+    isActive ? "Account is active" : "Account is deactivated",
+    isActive ? "Can sign in, and audits run" : "No sign-in and no audits",
+  ],
+});
 
 const UserAccessCard = ({ user }: { user: AdminUserDetails }) => {
-  const { id: ownId } = useSignedInUser();
-  const changeAccess = useChangeAccess(user.id);
-  // The action stays while the dialog closes, which would be empty otherwise.
-  const [action, setAction] = useState<Action | null>(null);
-  const [isAsking, setIsAsking] = useState(false);
+  const start = useStartUserAction();
+  const isSelf = useSignedInUser().id === user.id;
+  const facts = getFacts(user);
 
-  if (user.id === ownId) {
-    return (
-      <Card>
-        <CardHeader
-          title="Access"
-          description="This is your own account. Only another admin can change its access."
-        />
-      </Card>
-    );
-  }
-
-  const confirm = () => {
-    if (!action) return;
-    changeAccess.mutate(action.change, {
-      onSuccess: () => showToast("success", action.done),
-      onError: (error) => showToast("error", getApiErrorMessage(error)),
-      onSettled: () => setIsAsking(false),
-    });
-  };
-
-  const ask = (next: Action) => {
-    setAction(next);
-    setIsAsking(true);
-  };
-
-  const statusAction = getStatusAction(user);
-  const roleAction = getRoleAction(user);
   return (
     <Card className="space-y-4">
-      <CardHeader title="Access" description="Changes apply at once." />
-      <div className="flex flex-wrap gap-2">
-        <Button
-          variant={user.isActive ? "dangerOutline" : "outline"}
-          onClick={() => ask(statusAction)}
-        >
-          {statusAction.label}
-        </Button>
-        <Button variant="outline" onClick={() => ask(roleAction)}>
-          {roleAction.label}
-        </Button>
-      </div>
-      <ConfirmDialog
-        isOpen={isAsking}
-        onClose={() => setIsAsking(false)}
-        onConfirm={confirm}
-        isBusy={changeAccess.isPending}
-        title={action?.question ?? ""}
-        confirmLabel={action?.label ?? ""}
-      >
-        {action?.explanation}
-      </ConfirmDialog>
+      <CardHeader
+        title="Plan and access"
+        description={
+          isSelf
+            ? "This is your own account. Only another admin can change its access."
+            : "Every change is written to the activity log."
+        }
+      />
+      <ul className="divide-y divide-(--border-muted)">
+        {getUserActions(user, isSelf).map((action) => {
+          const [title, text] = facts[action.id];
+          return (
+            <li
+              key={action.id}
+              className="flex items-center justify-between gap-3 py-3.5 first:pt-0 last:pb-0"
+            >
+              <div className="min-w-0">
+                <p className="font-medium">{title}</p>
+                <p className="text-xs text-(--text-secondary)">{text}</p>
+              </div>
+              <Button
+                variant={action.isDanger ? "dangerOutline" : "outline"}
+                size="sm"
+                aria-label={action.label}
+                onClick={() => start(user, action)}
+              >
+                {action.shortLabel}
+              </Button>
+            </li>
+          );
+        })}
+      </ul>
     </Card>
   );
 };

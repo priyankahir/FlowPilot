@@ -27,8 +27,10 @@ Every control on this page exists in the code today. What is missing is listed a
 | A payment counts once, however often it is reported; another user's order is answered with 404 | `backend/src/modules/payments/payment.service.ts` |
 | Ownership: website queries always include the user, so another user's website is answered with 404 | `backend/src/modules/websites/website.service.ts` |
 | Admin requests ask the database for the role every time, so a removed role ends at once. The token does not contain a role | `backend/src/middleware/authenticate.ts` |
-| Nobody can change the access of their own account, so the last admin cannot lock everybody out. Every change is logged with the admin who made it | `backend/src/modules/admin/user-admin.service.ts` |
-| Deactivating an account ends all of its sessions and its scheduled audits | `backend/src/modules/admin/user-admin.service.ts`, `backend/src/modules/audits/dispatch.service.ts` |
+| Nobody can change the access of their own account, so the last admin cannot lock everybody out | `backend/src/modules/admin/change-user.service.ts` |
+| What admins change is written to an activity log. For changes of users this happens in the same transaction, so there is no change without an entry | `backend/src/modules/admin/admin-action.service.ts` |
+| Admins see on which devices a user is signed in, and can end those sessions. Session ids are not part of the answer | `backend/src/modules/admin/user-admin.service.ts` |
+| Deactivating an account ends all of its sessions and its scheduled audits | `backend/src/modules/admin/change-user.service.ts`, `backend/src/modules/audits/dispatch.service.ts` |
 | Plan limits are checked by the API in a transaction, so parallel requests cannot exceed them | `backend/src/modules/websites/website-limits.service.ts` |
 | Website addresses must be domain names on the default ports, without credentials. IP addresses are refused in every notation | `backend/src/modules/websites/website-url.ts` |
 | `.env` files ignored; only templates are tracked | `.gitignore` |

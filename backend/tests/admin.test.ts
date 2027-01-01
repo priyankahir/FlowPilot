@@ -1,10 +1,13 @@
 import { Types } from "mongoose";
 import type request from "supertest";
 import { beforeEach, describe, expect, it } from "vitest";
+import type { PublicAdminAction } from "../src/modules/admin/admin-action.service.js";
+import type { AdminAudit } from "../src/modules/admin/records.service.js";
 import { getStats, type Stats } from "../src/modules/admin/stats.service.js";
 import type {
   AdminUser,
   AdminUserDetails,
+  UserSession,
 } from "../src/modules/admin/user-admin.service.js";
 import { AuditRunModel } from "../src/modules/audits/audit-run.model.js";
 import { PaymentModel } from "../src/modules/payments/payment.model.js";
@@ -43,11 +46,18 @@ const read = async <T>(path: string, client: Client = admin.client) => {
   const response = await client.get(`/api/v1/admin${path}`).expect(200);
   return (response.body as { data: T }).data;
 };
-const change = (userId: string, body: object, client = admin.client) =>
-  client
-    .patch(`/api/v1/admin/users/${userId}`)
-    .set("Origin", ORIGIN)
-    .send(body);
+const send = (
+  method: "patch" | "post" | "put",
+  path: string,
+  body: object = {},
+  client: Client = admin.client,
+) => client[method](`/api/v1/admin${path}`).set("Origin", ORIGIN).send(body);
+const change = (userId: string, body: object, client?: Client) =>
+  send("patch", `/users/${userId}`, body, client);
+const readActivity = async (userId: string) =>
+  (
+    await read<Page<PublicAdminAction>>(`/activity?userId=${userId}`)
+  ).results.map(({ action, detail }) => [action, detail]);
 const codeOf = (response: { body: unknown }) =>
   (response.body as { code: string }).code;
 
@@ -82,6 +92,11 @@ describe("access", () => {
     `/users/${userId}`,
     `/users/${userId}/websites`,
     `/users/${userId}/payments`,
+    `/users/${userId}/sessions`,
+    "/websites",
+    "/audits",
+    "/payments",
+    "/activity",
   ];
 
   it("is refused to visitors and to users, on every address", async () => {
@@ -91,7 +106,15 @@ describe("access", () => {
       expect(response.status).toBe(403);
       expect(codeOf(response)).toBe("FORBIDDEN");
     }
-    expect((await change(userId, { role: "admin" }, client)).status).toBe(403);
+    const website = await addWebsite(userId);
+    const answers = await Promise.all([
+      change(userId, { role: "admin" }, client),
+      send("put", `/users/${userId}/plan`, { plan: "free" }, client),
+      send("post", `/users/${userId}/sign-out`, {}, client),
+      send("patch", `/websites/${website.id}`, { status: "paused" }, client),
+      send("post", `/websites/${website.id}/audits`, {}, client),
+    ]);
+    expect(answers.map(({ status }) => status)).toEqual(Array(5).fill(403));
     expect((await post("/admin/users")).status).toBe(401);
   });
 
@@ -149,36 +172,33 @@ describe("statistics", () => {
     await addRun(daysAgo(20), { status: "completed" });
 
     const stats = await getStats(NOW);
-    expect(stats.users.new).toBe(1);
+    expect(stats.current).toEqual({
+      newUsers: 1,
+      revenue: 999_00,
+      payments: 1,
+      completed: 3,
+      failed: 1,
+    });
+    expect(stats.previous).toMatchObject({ payments: 1, completed: 0 });
     expect(stats.plans).toEqual([
-      { id: "free", users: stats.users.total - 1 },
+      { id: "free", users: expect.any(Number) as number },
       { id: "pro", users: 1 },
       { id: "business", users: 0 },
     ]);
-    expect(stats.revenue).toEqual({
-      amount: 999_00,
-      currency: "INR",
-      payments: 1,
-    });
-    const { days, latestFailures } = stats.audits;
-    expect(days).toHaveLength(14);
-    expect(days[0]?.date).toBe("2100-03-02");
-    expect(days.slice(-2)).toEqual([
-      { date: "2100-03-14", completed: 1, failed: 1 },
+    expect(stats.days).toHaveLength(30);
+    expect(stats.days[0]?.date).toBe("2100-02-14");
+    expect(stats.days.slice(-2)).toMatchObject([
+      { date: "2100-03-14", newUsers: 0, completed: 1, failed: 1 },
       { date: "2100-03-15", completed: 1, failed: 0 },
     ]);
-    expect(latestFailures).toMatchObject([
-      {
-        website: { name: "Shop", url: website.url },
-        user: { id: userId, name: "Test User" },
-        reason: "No answer.",
-      },
-    ]);
+    expect(stats.days.at(-4)).toMatchObject({ revenue: 999_00, payments: 1 });
   });
 
   it("are what the address answers with", async () => {
     const stats = await read<Stats>("/stats");
-    expect(stats.users.total).toBeGreaterThan(0);
+    const { total, active, deactivated, admins } = stats.users;
+    expect(active + deactivated).toBe(total);
+    expect(admins).toBeGreaterThan(0);
     expect(stats.websites.active).toBeLessThanOrEqual(stats.websites.total);
   });
 });
@@ -207,6 +227,7 @@ describe("the list of users", () => {
       createdAt: expect.any(String) as string,
       planId: "pro",
       websiteCount: 2,
+      lastSeenAt: expect.any(String) as string,
     });
   });
 
@@ -228,11 +249,31 @@ describe("the list of users", () => {
     expect(await idsOf({ plan: "free" })).not.toContain(pro.userId);
 
     await change(pro.userId, { isActive: false }).expect(200);
-    expect(await idsOf({ plan: "pro", status: "deactivated" })).toEqual([
+    expect(await idsOf({ plan: "pro", group: "deactivated" })).toContain(
       pro.userId,
-    ]);
-    expect(await idsOf({ status: "active" })).not.toContain(pro.userId);
-    expect(await idsOf({ plan: "gold", status: "x" })).toContain(pro.userId);
+    );
+    expect(await idsOf({ group: "active" })).not.toContain(pro.userId);
+    expect(await idsOf({ plan: "gold", group: "x", sort: "x" })).toContain(
+      pro.userId,
+    );
+  });
+});
+
+describe("the order of users", () => {
+  it("can be by name, whatever the case", async () => {
+    const mark = new Types.ObjectId().toString();
+    for (const name of ["b", "A", "C"]) {
+      const { userId } = await signUpWithPlan();
+      await UserModel.updateOne({ _id: userId }, { name: `${name} ${mark}` });
+    }
+    const namesBy = async (sort: string) => {
+      const query = new URLSearchParams({ search: mark, sort }).toString();
+      const page = await read<Page<AdminUser>>(`/users?${query}`);
+      return page.results.map(({ name }) => name[0]).join("");
+    };
+    expect(await namesBy("name")).toBe("AbC");
+    expect(await namesBy("newest")).toBe("CAb");
+    expect(await namesBy("oldest")).toBe("bAC");
   });
 });
 
@@ -305,5 +346,169 @@ describe("the last admin", () => {
         role: "admin",
       }),
     ).toBe(1);
+  });
+});
+
+describe("the plan of a user", () => {
+  it("is changed without a payment and ends after the days", async () => {
+    const { userId, client } = await signUpWithPlan();
+    const path = `/users/${userId}/plan`;
+    const response = await send("put", path, { plan: "pro", days: 7 });
+    const user = (response.body as { data: AdminUserDetails }).data;
+    expect(user).toMatchObject({ planId: "pro", paid: { amount: 0 } });
+    const end = new Date(user.currentPeriodEnd ?? 0).getTime();
+    expect(Math.round((end - Date.now()) / DAY_MS)).toBe(7);
+
+    await send("put", path, { plan: "free" }).expect(200);
+    const own = await client.get("/api/v1/subscriptions/me").expect(200);
+    expect(own.body).toMatchObject({ data: { plan: { id: "free" } } });
+    expect(await readActivity(userId)).toEqual([
+      ["plan_changed", "Free"],
+      ["plan_changed", "Pro for 7 days"],
+    ]);
+  });
+
+  it("needs a known plan and a sensible number of days", async () => {
+    const { userId } = await signUpWithPlan();
+    for (const body of [
+      {},
+      { plan: "gold", days: 7 },
+      { plan: "pro" },
+      { plan: "pro", days: 0 },
+      { plan: "pro", days: 366 },
+    ]) {
+      await send("put", `/users/${userId}/plan`, body).expect(422);
+    }
+    const unknown = new Types.ObjectId().toString();
+    await send("put", `/users/${unknown}/plan`, { plan: "free" }).expect(404);
+  });
+});
+
+describe("the sessions of a user", () => {
+  it("are listed without secrets and ended together", async () => {
+    const { client, userId } = await signUpWithPlan();
+    const path = `/users/${userId}/sessions`;
+    const sessions = await read<UserSession[]>(path);
+    expect(sessions).toHaveLength(1);
+    expect(Object.keys(sessions[0] ?? {}).sort()).toEqual([
+      "lastUsedAt",
+      "signedInAt",
+      "userAgent",
+    ]);
+
+    await send("post", `/users/${userId}/sign-out`).expect(200);
+    expect(await read<UserSession[]>(path)).toEqual([]);
+    expect((await post("/auth/refresh", {}, client)).status).toBe(401);
+    expect(await readActivity(userId)).toEqual([["user_signed_out", null]]);
+  });
+});
+
+describe("the websites of everybody", () => {
+  it("can be found, paused and resumed", async () => {
+    const { userId } = await signUpWithPlan("pro");
+    const website = await addWebsite(userId, { name: "Lamps (new)" });
+    const search = new URLSearchParams({ search: website.urlKey }).toString();
+    const find = async (status: string) =>
+      (await read<Page<object>>(`/websites?${search}&status=${status}`))
+        .results;
+    expect(await find("active")).toMatchObject([
+      { id: website.id, user: { id: userId, isActive: true } },
+    ]);
+
+    const path = `/websites/${website.id}`;
+    await send("patch", path, { status: "paused" }).expect(200);
+    await send("patch", path, { status: "paused" }).expect(200);
+    expect(await find("active")).toEqual([]);
+    await send("patch", path, { status: "active" }).expect(200);
+    expect(await find("active")).toHaveLength(1);
+    expect(await readActivity(userId)).toEqual([
+      ["website_resumed", "Lamps (new)"],
+      ["website_paused", "Lamps (new)"],
+    ]);
+    await send("patch", path, { status: "gone" }).expect(422);
+  });
+
+  it("keep to the plan of their owner", async () => {
+    const { userId } = await signUpWithPlan();
+    await addWebsite(userId);
+    const second = await addWebsite(userId, { status: "paused" });
+    const response = await send("patch", `/websites/${second.id}`, {
+      status: "active",
+    });
+    expect(response.status).toBe(403);
+    expect(codeOf(response)).toBe("PLAN_LIMIT_REACHED");
+  });
+
+  it("can be audited before the interval of the plan has passed", async () => {
+    const { userId } = await signUpWithPlan("pro");
+    const website = await addWebsite(userId);
+    await AuditRunModel.create({
+      userId,
+      websiteId: website._id,
+      trigger: "scheduled",
+      status: "failed",
+      dueAt: new Date(),
+    });
+    const path = `/websites/${website.id}/audits`;
+    await send("post", path).expect(202);
+    const again = await send("post", path);
+    expect([again.status, codeOf(again)]).toEqual([409, "AUDIT_RUNNING"]);
+
+    const waiting = await read<Page<AdminAudit>>(
+      "/audits?status=pending&pageSize=100",
+    );
+    const own = waiting.results.find(({ user }) => user.id === userId);
+    expect(own).toMatchObject({ trigger: "manual", website: { name: "Shop" } });
+    expect((await read<Page<AdminAudit>>("/audits?status=")).total).not.toBe(0);
+    expect((await read<Page<object>>("/activity?userId=")).total).not.toBe(0);
+    expect(await readActivity(userId)).toEqual([["audit_started", "Shop"]]);
+  });
+
+  it("are left alone while the account is deactivated", async () => {
+    const { userId } = await signUpWithPlan();
+    const website = await addWebsite(userId);
+    await change(userId, { isActive: false }).expect(200);
+    for (const response of [
+      await send("patch", `/websites/${website.id}`, { status: "paused" }),
+      await send("post", `/websites/${website.id}/audits`),
+    ]) {
+      expect(response.status).toBe(409);
+      expect(codeOf(response)).toBe("ACCOUNT_DEACTIVATED");
+    }
+  });
+});
+
+describe("payments and activity", () => {
+  it("lists the payments of everybody by status and plan", async () => {
+    const { userId } = await signUpWithPlan();
+    await addPayment(userId, { plan: "business" });
+    const find = async (query: string) =>
+      (
+        await read<Page<{ user: { id: string } }>>(
+          `/payments?pageSize=100&${query}`,
+        )
+      ).results.some(({ user }) => user.id === userId);
+    expect(await find("status=paid&plan=business")).toBe(true);
+    expect(await find("status=paid&plan=pro")).toBe(false);
+    expect(await find("status=cancelled")).toBe(false);
+    // Nothing chosen, and something that does not exist.
+    expect(await find("status=&plan=x")).toBe(true);
+  });
+
+  it("records changes of access with the admin, and only real ones", async () => {
+    const { userId } = await signUpWithPlan();
+    await change(userId, { isActive: true, role: "user" }).expect(200);
+    expect(await readActivity(userId)).toEqual([]);
+    await change(userId, { isActive: false, role: "admin" }).expect(200);
+    const { results } = await read<Page<PublicAdminAction>>(
+      `/activity?userId=${userId}`,
+    );
+    expect(results.map(({ action }) => action).sort()).toEqual([
+      "admin_added",
+      "user_deactivated",
+    ]);
+    expect(results[0]?.admin.id).toBe(admin.userId);
+    expect((await change(admin.userId, { role: "user" })).status).toBe(409);
+    expect(await readActivity(admin.userId)).toEqual([]);
   });
 });

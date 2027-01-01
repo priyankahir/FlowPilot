@@ -1,78 +1,90 @@
 "use client";
 
 import CardMessage from "@/components/common/CardMessage";
-import LoadError from "@/components/common/LoadError";
+import PagedList from "@/components/common/PagedList";
 import PageHeading from "@/components/common/PageHeading";
-import Pagination from "@/components/common/Pagination";
 import { Card } from "@/components/ui/card";
-import { TableSkeleton } from "@/components/ui/skeleton";
+import { Select, type SelectOption } from "@/components/ui/select";
 import { SearchX } from "lucide-react";
 import { useUsers } from "./admin.service";
-import { useUserFilters } from "./useUserFilters";
-import UserFilterBar from "./UserFilterBar";
+import SearchField from "./SearchField";
+import { useListFilters, type ListFilters } from "./useListFilters";
+import UserActionsProvider from "./UserActionsProvider";
+import UserGroups from "./UserGroups";
 import UserTable from "./UserTable";
 
-const UserList = () => {
-  const { filters, setFilters } = useUserFilters();
-  const { data, error, isFetching, isPlaceholderData, refetch } =
-    useUsers(filters);
+const FILTERS = {
+  group: ["active", "deactivated", "admins"],
+  plan: ["free", "pro", "business"],
+  sort: ["oldest", "name"],
+} as const;
+type Filters = ListFilters<typeof FILTERS>;
 
-  const renderUsers = () => {
-    if (data && data.total > 0) {
-      return (
-        <div
-          aria-busy={isPlaceholderData}
-          className="transition-opacity aria-busy:opacity-60"
-        >
-          <UserTable users={data.results} />
-          <Pagination
-            label="Pages of users"
-            page={data.page}
-            totalPages={data.totalPages}
-            isBusy={isPlaceholderData}
-            onChange={(page) => setFilters({ page })}
-          />
-        </div>
-      );
-    }
-    if (!data && !error)
-      return <TableSkeleton label="Loading users" rows={8} />;
-    return (
-      <div className="border-t border-(--border-muted) p-(--card-padding)">
-        {data ? (
-          <CardMessage icon={SearchX} title="No users found">
-            Try another name, plan or status.
-          </CardMessage>
-        ) : (
-          error && (
-            <LoadError
-              error={error}
-              onRetry={refetch}
-              isRetrying={isFetching}
-            />
-          )
-        )}
-      </div>
-    );
-  };
+const PLAN_OPTIONS: SelectOption<Filters["plan"]>[] = [
+  { value: "", label: "Any plan" },
+  { value: "free", label: "Free" },
+  { value: "pro", label: "Pro" },
+  { value: "business", label: "Business" },
+];
+const SORT_OPTIONS: SelectOption<Filters["sort"]>[] = [
+  { value: "", label: "Newest first" },
+  { value: "oldest", label: "Oldest first" },
+  { value: "name", label: "By name" },
+];
+
+const UserList = () => {
+  const { filters, setFilters } = useListFilters(FILTERS);
 
   return (
-    <>
+    <UserActionsProvider>
       <PageHeading
         title="Users"
-        description={
-          <span aria-live="polite">
-            {data
-              ? `${data.total} ${data.total === 1 ? "account" : "accounts"}, the newest first.`
-              : "Everybody with an account, the newest first."}
-          </span>
-        }
+        description="Find an account, change its plan or its access, and see what it uses."
+      />
+      <UserGroups
+        selected={filters.group}
+        onSelect={(group) => setFilters({ group })}
       />
       <Card className="overflow-hidden p-0">
-        <UserFilterBar filters={filters} onChange={setFilters} />
-        {renderUsers()}
+        <div className="grid grid-cols-2 gap-3 p-(--card-padding) @2xl/main:grid-cols-[minmax(0,1fr)_10rem_10rem]">
+          <div className="col-span-2 @2xl/main:col-span-1">
+            <SearchField
+              label="Search users"
+              placeholder="Search by name or email"
+              value={filters.search}
+              onChange={(search) => setFilters({ search })}
+            />
+          </div>
+          <Select
+            aria-label="Plan"
+            searchPlaceholder="Search plans"
+            options={PLAN_OPTIONS}
+            value={filters.plan}
+            onChange={(plan) => setFilters({ plan })}
+          />
+          <Select
+            aria-label="Order"
+            searchPlaceholder="Search orders"
+            options={SORT_OPTIONS}
+            value={filters.sort}
+            onChange={(sort) => setFilters({ sort })}
+          />
+        </div>
+        <PagedList
+          itemName="user"
+          query={useUsers(filters)}
+          onPageChange={(page) => setFilters({ page })}
+          skeletonRows={8}
+          empty={
+            <CardMessage icon={SearchX} title="No users found">
+              Try another name, plan or group.
+            </CardMessage>
+          }
+        >
+          {(users) => <UserTable users={users} />}
+        </PagedList>
       </Card>
-    </>
+    </UserActionsProvider>
   );
 };
 

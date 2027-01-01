@@ -48,6 +48,7 @@ const websiteSchema = new Schema<Website>(
 
 websiteSchema.index({ userId: 1, urlKey: 1 }, { unique: true });
 websiteSchema.index({ userId: 1, createdAt: -1 });
+websiteSchema.index({ createdAt: -1 });
 websiteSchema.index({ status: 1, nextAuditAt: 1 });
 
 export const WebsiteModel = mongoose.model<Website>("Website", websiteSchema);

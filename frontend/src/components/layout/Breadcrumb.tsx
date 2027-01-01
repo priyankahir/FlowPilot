@@ -3,7 +3,7 @@
 import { RoutePaths } from "@/constants/routePaths";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { getSections, isInSection } from "./navigation";
+import { ADMIN_SECTIONS, DASHBOARD_SECTIONS, isInSection } from "./navigation";
 
 /** Below Websites, every address that is not a form belongs to one website or its audits. */
 const getPageName = (pathname: string): string => {
@@ -16,7 +16,7 @@ const getPageName = (pathname: string): string => {
 
 const Breadcrumb = () => {
   const pathname = usePathname();
-  const section = getSections(pathname).find(({ href }) =>
+  const section = [...DASHBOARD_SECTIONS, ...ADMIN_SECTIONS].find(({ href }) =>
     isInSection(pathname, href),
   );
   if (!section) return null;
