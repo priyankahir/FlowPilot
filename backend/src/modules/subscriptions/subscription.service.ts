@@ -1,8 +1,14 @@
 import type { ClientSession, Types } from "mongoose";
 import { ErrorCode } from "../../constants/errorCodes.js";
+import { simulatePlanChange } from "../../integrations/payments/simulated-gateway.js";
 import { AppError } from "../../utils/AppError.js";
 import { type Entitlements, getEntitlements } from "./entitlement.service.js";
-import { getPlansAbove, type PaidPlanId, PERIOD_DAYS } from "./plans.js";
+import {
+  getPlansAbove,
+  type PaidPlanId,
+  PERIOD_DAYS,
+  type PlanId,
+} from "./plans.js";
 import { SubscriptionModel } from "./subscription.model.js";
 import type { DowngradeInput } from "./subscription.validation.js";
 
@@ -64,28 +70,44 @@ export async function setPlan(
 }
 
 /**
- * Takes effect immediately. The condition on the current plan is part of the
- * update, so a repeated or late request can never raise a plan.
+ * Moves to a lower plan, or returns false if there is nothing to do. The request of
+ * the user and the webhook both end here. All conditions are part of the update:
+ * a repeated message changes nothing, a plan is never raised, and a message that
+ * comes late does not end a period that was paid for after it.
  */
+export async function applyDowngrade(
+  userId: string,
+  plan: PlanId,
+  occurredAt: Date,
+  session?: ClientSession,
+): Promise<boolean> {
+  const now = new Date();
+  const { matchedCount } = await SubscriptionModel.updateOne(
+    {
+      userId,
+      plan: { $in: getPlansAbove(plan) },
+      currentPeriodStart: { $lte: occurredAt },
+      currentPeriodEnd: { $gt: now },
+    },
+    plan === "free" ? { currentPeriodEnd: now } : { plan },
+    { session },
+  );
+  return matchedCount > 0;
+}
+
+/** Takes effect immediately. */
 export async function downgrade(
   userId: string,
   { plan }: DowngradeInput,
 ): Promise<Entitlements> {
   const now = new Date();
-  const result = await SubscriptionModel.updateOne(
-    {
-      userId,
-      plan: { $in: getPlansAbove(plan) },
-      currentPeriodEnd: { $gt: now },
-    },
-    plan === "free" ? { currentPeriodEnd: now } : { plan },
-  );
-  if (result.matchedCount === 0) {
+  if (!(await applyDowngrade(userId, plan, now))) {
     throw new AppError(
       409,
       ErrorCode.PLAN_CHANGE_NOT_ALLOWED,
       "Choose a plan below your current one",
     );
   }
+  simulatePlanChange(userId, plan, now);
   return getEntitlements(userId);
 }

@@ -1,8 +1,12 @@
 import request from "supertest";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { getEntitlements } from "../src/modules/subscriptions/entitlement.service.js";
 import type { PaidPlanId } from "../src/modules/subscriptions/plans.js";
 import { app, post, signUpWithPlan, useDatabase } from "./helpers/api.js";
+
+vi.mock("../src/integrations/payments/webhook-sender.js", () => ({
+  sendWebhook: vi.fn(() => Promise.resolve()),
+}));
 
 useDatabase();
 

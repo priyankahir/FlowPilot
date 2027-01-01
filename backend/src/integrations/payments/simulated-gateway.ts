@@ -1,6 +1,7 @@
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { env } from "../../config/env.js";
+import { PLAN_IDS, type PlanId } from "../../modules/subscriptions/plans.js";
 import type {
   PaymentConfirmation,
   PaymentGateway,
@@ -33,14 +34,23 @@ function isSignatureValid(
 const confirmationContent = (orderId: string, paymentId: string) =>
   `${orderId}|${paymentId}`;
 
-const webhookSchema: z.ZodType<WebhookEvent> = z.object({
-  id: z.string().min(1),
-  type: z.enum(["payment.succeeded", "payment.failed"]),
-  orderId: z.string().min(1),
-  paymentId: z.string().min(1),
-  amount: z.number().int(),
-  currency: z.string(),
-});
+const webhookSchema: z.ZodType<WebhookEvent> = z.discriminatedUnion("type", [
+  z.object({
+    id: z.string().min(1),
+    type: z.enum(["payment.succeeded", "payment.failed"]),
+    orderId: z.string().min(1),
+    paymentId: z.string().min(1),
+    amount: z.number().int(),
+    currency: z.string(),
+  }),
+  z.object({
+    id: z.string().min(1),
+    type: z.enum(["subscription.changed", "subscription.cancelled"]),
+    customerId: z.string().regex(/^[\da-f]{24}$/),
+    plan: z.enum(PLAN_IDS),
+    occurredAt: z.coerce.date(),
+  }),
+]);
 
 export const simulatedGateway: PaymentGateway = {
   name: "simulated",
@@ -73,6 +83,22 @@ export function createWebhook(event: WebhookEvent) {
     body,
     headers: { [SIGNATURE_HEADER]: sign(body, env.PAYMENT_WEBHOOK_SECRET) },
   };
+}
+
+/** The provider reports a change of the subscription too, whoever asked for it. */
+export function simulatePlanChange(
+  customerId: string,
+  plan: PlanId,
+  occurredAt: Date,
+): void {
+  const { body, headers } = createWebhook({
+    id: `evt_${randomUUID()}`,
+    type: plan === "free" ? "subscription.cancelled" : "subscription.changed",
+    customerId,
+    plan,
+    occurredAt,
+  });
+  void sendWebhook(body, headers);
 }
 
 /**

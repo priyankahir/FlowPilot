@@ -4,6 +4,7 @@ import { ErrorCode } from "../../constants/errorCodes.js";
 import { isDuplicateKeyError } from "../../database/isDuplicateKeyError.js";
 import type {
   PaymentConfirmation,
+  PaymentEvent,
   WebhookEvent,
 } from "../../integrations/payments/payment-gateway.js";
 import {
@@ -17,7 +18,10 @@ import {
   getEntitlements,
 } from "../subscriptions/entitlement.service.js";
 import { CURRENCY, getPlansAbove, PLANS } from "../subscriptions/plans.js";
-import { activatePlan } from "../subscriptions/subscription.service.js";
+import {
+  activatePlan,
+  applyDowngrade,
+} from "../subscriptions/subscription.service.js";
 import {
   type Payment,
   type PaymentDocument,
@@ -172,44 +176,67 @@ export async function confirmPayment(
   return getEntitlements(userId);
 }
 
+async function assertMatchesOrder(event: PaymentEvent): Promise<void> {
+  const { orderId, paymentId, amount, currency } = event;
+  const payment = await PaymentModel.findOne({ gatewayOrderId: orderId });
+  if (payment?.amount === amount && payment.currency === currency) return;
+  logger.error({ orderId, paymentId }, "Webhook does not match an order");
+  throw new AppError(
+    400,
+    ErrorCode.MALFORMED_REQUEST,
+    "The event does not match an order",
+  );
+}
+
+async function applyEvent(
+  event: WebhookEvent,
+  session: ClientSession,
+): Promise<void> {
+  switch (event.type) {
+    case "payment.succeeded": {
+      if ((await settleOrder(event, session)) !== "closed") return;
+      const { orderId, paymentId } = event;
+      logger.error({ orderId, paymentId }, "Paid order was closed, refund it");
+      return;
+    }
+    case "payment.failed":
+      // The plan stays as it is, and the order stays open for another try.
+      return;
+    case "subscription.changed":
+    case "subscription.cancelled":
+      await applyDowngrade(
+        event.customerId,
+        event.plan,
+        event.occurredAt,
+        session,
+      );
+  }
+}
+
 /**
  * Saving the event and its effect together means that a failure leaves nothing
  * behind and the provider's next delivery is handled from the start.
  */
 export async function handleWebhookEvent(event: WebhookEvent): Promise<void> {
-  const { orderId, paymentId, amount, currency } = event;
-  if (event.type === "payment.succeeded") {
-    const payment = await PaymentModel.findOne({ gatewayOrderId: orderId });
-    if (payment?.amount !== amount || payment.currency !== currency) {
-      logger.error({ orderId, paymentId }, "Webhook does not match an order");
-      throw new AppError(
-        400,
-        ErrorCode.MALFORMED_REQUEST,
-        "The event does not match an order",
-      );
-    }
-  }
+  if (event.type === "payment.succeeded") await assertMatchesOrder(event);
 
   try {
-    const outcome = await mongoose.connection.transaction(async (session) => {
+    await mongoose.connection.transaction(async (session) => {
       await WebhookEventModel.create(
         [
           {
             provider: gateway.name,
             eventId: event.id,
             type: event.type,
-            gatewayOrderId: orderId,
+            ...("orderId" in event
+              ? { gatewayOrderId: event.orderId }
+              : { userId: event.customerId }),
           },
         ],
         { session },
       );
-      return event.type === "payment.succeeded"
-        ? settleOrder(event, session)
-        : undefined;
+      await applyEvent(event, session);
     });
-    if (outcome === "closed") {
-      logger.error({ orderId, paymentId }, "Paid order was closed, refund it");
-    }
   } catch (error) {
     const wasHandled =
       isDuplicateKeyError(error) &&
