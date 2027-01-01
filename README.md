@@ -14,7 +14,7 @@ FlowPilot is a subscription SaaS that audits public websites on a schedule and t
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/report-dark.png">
-  <img src="docs/images/report-light.png" alt="Audit report with the overall score, four category scores and the problems in order of urgency">
+  <img src="docs/images/report-light.png" alt="Audit report with the overall score, four category scores and AI recommendations that compare the current search result with the suggested one">
 </picture>
 
 ## Status
@@ -27,7 +27,7 @@ The project is built in phases, and this README describes only what works today.
 | 2. Authentication | Accounts, rotating refresh sessions, roles, dashboard layout | Done |
 | 3. Billing | Free, Pro and Business plans, simulated checkout, webhooks | Done |
 | 4. Audits | Websites, SSRF-safe crawler, transparent scoring, scheduled jobs, reports | Done |
-| 5. AI recommendations | Validated suggestions from the audit report | Planned |
+| 5. AI recommendations | An action plan with finished texts for each page, checked by our own code, and the points it is worth | Done |
 | 6. Dashboard and admin | Admin area | Planned |
 
 Details are in the [roadmap](docs/IMPLEMENTATION_ROADMAP.md).
@@ -41,7 +41,7 @@ flowchart LR
   API --> DB[(MongoDB)]
   Worker[Audit worker] --> DB
   Worker --> Sites[Public websites]
-  Worker --> AI["AI provider (planned)"]
+  Worker --> AI["Gemini API"]
 ```
 
 The browser only talks to one origin, so cookies stay first-party and CORS is not needed. Audits run in a separate worker process, so a slow website cannot slow down the API.
@@ -65,6 +65,7 @@ The browser only talks to one origin, so cookies stay first-party and CORS is no
 | Plan limits that hold when requests race and when a plan expires | [backend/src/modules/websites/website-limits.service.ts](backend/src/modules/websites/website-limits.service.ts), [websites.test.ts](backend/tests/websites.test.ts) |
 | Simulated payment gateway with signed messages | [backend/src/integrations/payments/simulated-gateway.ts](backend/src/integrations/payments/simulated-gateway.ts) |
 | Audit report: scores, problems grouped over the pages, live progress | [frontend/src/features/audits](frontend/src/features/audits) |
+| AI answers that are checked, sent back once with their mistakes, and only then saved | [ask-ai.ts](backend/src/modules/recommendations/ask-ai.ts), [check-fix.ts](backend/src/modules/recommendations/check-fix.ts), [recommendations.test.ts](backend/tests/recommendations.test.ts) |
 | Accessible form components | [frontend/src/components/ui/form.tsx](frontend/src/components/ui/form.tsx) |
 | Why each choice was made | [DECISIONS.md](DECISIONS.md) |
 
@@ -105,6 +106,8 @@ Set `JWT_ACCESS_SECRET`, `PAYMENT_KEY_SECRET` and `PAYMENT_WEBHOOK_SECRET` in `b
 ```bash
 node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
 ```
+
+For the AI recommendations, create a free key at [Google AI Studio](https://aistudio.google.com/apikey) and set `GEMINI_API_KEY`. Without it, everything else works.
 
 The other example values work for local development. Both applications validate their environment on startup and name any variable that is missing or invalid.
 

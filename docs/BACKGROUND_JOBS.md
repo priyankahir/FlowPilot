@@ -1,14 +1,15 @@
 # Background jobs
 
-**Status: audits are built, AI follows in Phase 5.** Agenda 6 with its MongoDB backend, running in a separate worker process (`backend/src/worker.ts`).
+Agenda 6 with its MongoDB backend, running in a separate worker process (`backend/src/worker.ts`).
 
 ## Jobs
 
 | Job | Trigger | Work |
 | --- | --- | --- |
 | `dispatch-due-audits` | Every minute | Recovers lost runs. Finds websites whose `nextAuditAt` has passed, applies the plan limits of their owners, creates the runs, queues `run-audit` |
-| `run-audit` | Dispatcher or a manual request | Crawls, scores, saves the report. From Phase 5 it queues `generate-recommendations` when the plan allows |
-| `generate-recommendations` (planned) | Completed audit | Calls the AI provider and saves validated output |
+| `run-audit` | Dispatcher or a manual request | Crawls, scores, saves the report. Queues `generate-recommendations` when the plan allows |
+| `generate-recommendations` | Completed audit or a request of the owner | Asks the AI and saves the validated answer. Two at a time |
+| `recover-recommendations` | Every five minutes | Brings back recommendations whose worker stopped or that never reached the queue |
 
 Expired subscriptions need no job: a plan is compared with the current time on every check, and its limits are applied when websites are read or dispatched.
 
@@ -25,7 +26,7 @@ stateDiagram-v2
   processing --> failed: permanent failure or no attempts left
 ```
 
-From Phase 5, `aiStatus` on the run is tracked separately (`not_applicable`, `pending`, `processing`, `completed`, `failed`), so an AI outage never marks a successful audit as failed.
+Recommendations have a state of their own (`pending`, `processing`, `completed`, `failed`), so an AI outage never marks a successful audit as failed.
 
 ## Guarantees
 
