@@ -1,75 +1,48 @@
 import { cn } from "@/lib/utils";
-import { Check, Info, TriangleAlert, X, type LucideIcon } from "lucide-react";
+import { CircleAlert, CircleCheck, X } from "lucide-react";
 import { toast } from "sonner";
 
-type ToastVariant = "success" | "error" | "warning" | "info";
-
-const VARIANTS: Record<
-  ToastVariant,
-  { icon: LucideIcon; container: string; badge: string; text: string }
-> = {
+const VARIANTS = {
   success: {
-    icon: Check,
-    container: "border-(--success-border) bg-(--success-bg)",
-    badge: "bg-(--success-icon-bg) text-(--success-icon) toast-icon-success",
-    text: "text-(--success-text)",
+    icon: CircleCheck,
+    iconColor: "text-(--success-icon)",
+    role: "status",
+    duration: 4000,
   },
   error: {
-    icon: X,
-    container: "border-(--rejected-border) bg-(--rejected-bg)",
-    badge: "bg-(--rejected-icon-bg) text-(--rejected-icon) toast-icon-error",
-    text: "text-(--rejected-text)",
-  },
-  warning: {
-    icon: TriangleAlert,
-    container: "border-(--amber-border) bg-(--amber-bg)",
-    badge: "bg-(--amber-icon-bg) text-(--amber-icon) toast-icon-warning",
-    text: "text-(--amber-chip-text)",
-  },
-  info: {
-    icon: Info,
-    container: "border-(--info-border) bg-(--info-bg)",
-    badge: "bg-(--info-icon-bg) text-(--info-icon) toast-icon-info",
-    text: "text-(--info-text)",
+    icon: CircleAlert,
+    iconColor: "text-(--danger-icon)",
+    role: "alert",
+    // There is more to read.
+    duration: 6000,
   },
 };
 
-export function showToast(variant: ToastVariant, message: string) {
-  const { icon: Icon, container, badge, text } = VARIANTS[variant];
+export function showToast(variant: keyof typeof VARIANTS, message: string) {
+  const { icon: Icon, iconColor, role, duration } = VARIANTS[variant];
 
   return toast.custom(
     (id) => (
-      <div
-        role={variant === "error" ? "alert" : "status"}
-        className={cn(
-          "animate-toast-card-in flex w-[min(24rem,calc(100vw-2rem))] items-center gap-3 rounded-xl border px-3.5 py-3 shadow-lg",
-          container,
-        )}
-      >
-        <span
-          className={cn(
-            "inline-flex size-8 shrink-0 items-center justify-center rounded-full",
-            badge,
-          )}
-        >
-          <Icon className="size-4" strokeWidth={2.75} aria-hidden />
-        </span>
-        <p className={cn("min-w-0 flex-1 text-sm font-medium", text)}>
+      <div role={role} className="flex items-center gap-2.5 py-2 pr-2 pl-3.5">
+        <Icon className={cn("size-4 shrink-0", iconColor)} aria-hidden />
+        <p className="min-w-0 flex-1 py-1 font-medium wrap-anywhere">
           {message}
         </p>
         <button
           type="button"
           aria-label="Dismiss notification"
           onClick={() => toast.dismiss(id)}
-          className={cn(
-            "cursor-pointer rounded-md p-1 hover:bg-black/5 dark:hover:bg-white/10",
-            text,
-          )}
+          className="flex size-(--control-height-sm) shrink-0 cursor-pointer items-center justify-center rounded-md text-(--text-secondary) transition-colors hover:bg-(--bg-float-hover) hover:text-(--text-primary)"
         >
           <X className="size-4" aria-hidden />
         </button>
       </div>
     ),
-    { duration: variant === "error" ? 6000 : 4000 },
+    {
+      duration,
+      // On phones Sonner gives it the whole width, in which it is centred.
+      className:
+        "glass-panel mx-auto w-full max-w-[min(22rem,calc(100vw-2rem))] rounded-xl",
+    },
   );
 }

@@ -5,6 +5,8 @@ const { API_ORIGIN } = parseServerEnv(process.env);
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // The sidebar has its own button in the corner that Next.js uses by default.
+  devIndicators: { position: "bottom-right" },
   // The main folder has its own lockfile, which Next.js would take for the project root.
   turbopack: { root: import.meta.dirname },
   async rewrites() {

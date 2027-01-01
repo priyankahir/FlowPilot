@@ -11,8 +11,10 @@ const BillingPage = () => (
       title="Billing"
       description="Your plan, its limits and your payments."
     />
-    <BillingPlans />
-    <PaymentHistory />
+    <div className="space-y-6">
+      <BillingPlans />
+      <PaymentHistory />
+    </div>
   </>
 );
 

@@ -1,47 +1,45 @@
 "use client";
 
+import PageColumns from "@/components/common/PageColumns";
 import PageHeading from "@/components/common/PageHeading";
 import TextLink from "@/components/common/TextLink";
-import { Card } from "@/components/ui/card";
 import { RoutePaths } from "@/constants/routePaths";
 import { useSignedInUser } from "@/features/auth/CurrentUserProvider";
 import SystemStatusCard from "@/features/system-status/SystemStatusCard";
+import { useWebsites } from "@/features/websites/websites.service";
+import AccountCard from "./AccountCard";
+import GettingStarted from "./GettingStarted";
+import PlanSummary from "./PlanSummary";
+import RecentWebsites from "./RecentWebsites";
 
 const Overview = () => {
   const user = useSignedInUser();
+  const { data: websites } = useWebsites(1);
+  const isNewAccount = websites?.total === 0;
 
   return (
     <>
       <PageHeading
         title={`Welcome, ${user.name}`}
         description={
-          <>
-            Your account is ready. Audits are not available yet, but you can{" "}
-            <TextLink href={RoutePaths.WEBSITES}>add your websites</TextLink>.
-          </>
+          isNewAccount ? (
+            <>
+              Your account is ready. Audits are not available yet, but you can{" "}
+              <TextLink href={RoutePaths.WEBSITES}>add your websites</TextLink>.
+            </>
+          ) : (
+            "Audits are not available yet. Your websites and their schedule are saved for them."
+          )
         }
       />
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card>
-          <div className="flex h-8 items-center justify-between gap-4">
-            <h2 className="font-semibold">Your account</h2>
-            <TextLink href={RoutePaths.SETTINGS} className="text-sm">
-              Edit
-            </TextLink>
-          </div>
-          <dl className="mt-2 divide-y divide-(--border-muted) text-sm">
-            <div className="flex justify-between gap-4 py-3.5">
-              <dt className="text-(--text-secondary)">Email</dt>
-              <dd className="min-w-0 font-medium break-all">{user.email}</dd>
-            </div>
-            <div className="flex justify-between gap-4 py-3.5">
-              <dt className="text-(--text-secondary)">Role</dt>
-              <dd className="font-medium capitalize">{user.role}</dd>
-            </div>
-          </dl>
-        </Card>
-        <SystemStatusCard />
-      </div>
+      <PageColumns>
+        <PlanSummary className="@4xl/main:col-span-2" />
+        {isNewAccount ? <GettingStarted /> : <RecentWebsites />}
+        <div className="grid content-start gap-6 @2xl/main:grid-cols-2 @4xl/main:grid-cols-1">
+          <AccountCard />
+          <SystemStatusCard />
+        </div>
+      </PageColumns>
     </>
   );
 };

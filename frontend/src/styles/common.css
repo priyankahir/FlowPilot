@@ -1,18 +1,109 @@
-body {
-  background-color: var(--bg-app);
-  color: var(--text-primary);
+@layer base {
+  /* What gets the focus is never scrolled under the header or against the lower edge. */
+  html {
+    scroll-padding-block: calc(var(--header-height) + 1rem) 2.5rem;
+  }
+
+  body {
+    background-color: var(--bg-app);
+    color: var(--text-primary);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+
+  /* The one focus ring of the app. Fields replace it with their own border and halo. */
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: var(--color-primary-solid);
+    color: var(--color-primary-contrast);
+  }
 }
 
-.app-background {
-  background-color: var(--bg-app);
-  background-image: radial-gradient(
-    ellipse 6px 3px at center,
-    rgba(var(--bg-pattern), 0.1) 0%,
-    rgba(var(--bg-pattern), 0.06) 40%,
-    rgba(var(--bg-pattern), 0.03) 60%,
-    transparent 70%
-  );
-  background-size: 24px 20px;
+@layer components {
+  /*
+   * The signature of the brand: midnight navy with a trace of electric blue, in both
+   * themes. Always together with "dark", which gives everything inside it light text.
+   */
+  .midnight-panel {
+    background:
+      radial-gradient(
+        42rem 16rem at 88% -6rem,
+        rgb(77 124 254 / 0.22),
+        transparent
+      ),
+      var(--bg-surface);
+    border-color: var(--border-default);
+  }
+
+  /* The same signature for the opening of the home page, with light from above on a fine grid. */
+  .hero-panel {
+    --grid-line: rgb(148 163 184 / 0.07);
+    background:
+      radial-gradient(
+        56rem 30rem at 50% -10rem,
+        rgb(77 124 254 / 0.42),
+        transparent
+      ),
+      linear-gradient(var(--grid-line) 1px, transparent 1px) center top / 3.5rem
+        3.5rem,
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) center top /
+        3.5rem 3.5rem,
+      var(--bg-sidebar);
+  }
+
+  /* Behind the small pictures of the home page: a quiet grid of dots under a trace of blue. */
+  .picture-stage {
+    background:
+      radial-gradient(
+        22rem 11rem at 50% 0,
+        rgb(77 124 254 / 0.13),
+        transparent
+      ),
+      radial-gradient(var(--border-default) 1px, transparent 1px) center / 1rem
+        1rem,
+      var(--bg-surface-hover);
+  }
+}
+
+/*
+ * For things that float above the page: menus, dialogs, tooltips, toasts. Not in a
+ * layer, because it also replaces the look that react-multiselect-ui gives its list.
+ */
+.glass-panel {
+  border: 1px solid var(--border-float);
+  /* Dense enough that a dark panel behind it does not stain it. */
+  background: color-mix(in srgb, var(--bg-float), var(--bg-surface-hover));
+  box-shadow: var(--shadow-float);
+  color: var(--text-primary);
+  backdrop-filter: blur(24px) saturate(1.5);
+}
+
+/* Solid if the browser cannot blur, or if the reader has asked for less transparency */
+@supports not (backdrop-filter: blur(0)) {
+  .glass-panel {
+    background: var(--bg-surface);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass-panel {
+    background: var(--bg-surface);
+    backdrop-filter: none;
+  }
 }
 
 @keyframes shimmer {
@@ -33,24 +124,4 @@ body {
   );
   background-size: 400px 100%;
   animation: shimmer 1.4s ease infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  ::before,
-  ::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
-@keyframes drawer-in {
-  from {
-    transform: translateX(-100%);
-  }
-}
-
-.animate-drawer-in {
-  animation: drawer-in 0.2s ease-out;
 }

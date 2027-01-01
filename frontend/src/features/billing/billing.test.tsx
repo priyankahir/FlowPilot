@@ -45,14 +45,24 @@ afterEach(() => {
   vi.resetAllMocks();
 });
 
-const serve = (plan: Plan, currentPeriodEnd: string | null) =>
-  get.mockImplementation(async (url) => ({
-    data: {
-      data: url.endsWith("/plans")
-        ? { currency: "INR", periodDays: 30, plans: [free, pro, business] }
-        : { plan, currentPeriodEnd },
+const serve = (plan: Plan, currentPeriodEnd: string | null) => {
+  const answers: Record<string, unknown> = {
+    "/subscriptions/plans": {
+      currency: "INR",
+      periodDays: 30,
+      plans: [free, pro, business],
     },
-  }));
+    "/subscriptions/me": { plan, currentPeriodEnd },
+    "/websites": {
+      results: [],
+      page: 1,
+      pageSize: 10,
+      total: 4,
+      totalPages: 1,
+    },
+  };
+  get.mockImplementation(async (url) => ({ data: { data: answers[url] } }));
+};
 
 const renderBilling = () =>
   render(
@@ -101,6 +111,16 @@ it("offers a user on Free only upgrades", async () => {
     "Upgrade to Business",
   ]);
   expect(screen.queryByRole("button")).not.toBeInTheDocument();
+});
+
+it("shows how much of the plan is used", async () => {
+  serve(pro, "2027-02-10T10:00:00.000Z");
+  renderBilling();
+  expect(await screen.findByText("4 of 10")).toBeInTheDocument();
+  expect(screen.getByRole("meter", { name: "Websites used" })).toHaveAttribute(
+    "aria-valuetext",
+    "4 of 10",
+  );
 });
 
 it("changes to a lower plan only after confirmation", async () => {

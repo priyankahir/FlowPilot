@@ -1,0 +1,61 @@
+# Design system
+
+How the interface stays consistent. The reasons behind it are in [DECISIONS.md](../DECISIONS.md#frontend-design-built).
+
+## Where things are
+
+| Part | Place |
+| --- | --- |
+| Colours, shadows, sizes and durations of both themes | [variables.css](../frontend/src/styles/variables.css) |
+| Type scale and the `dark:` and `rail:` variants | [globals.css](../frontend/src/app/globals.css) |
+| Focus ring, midnight panel, glass and skeletons | [common.css](../frontend/src/styles/common.css) |
+| Animations | [motion.css](../frontend/src/styles/motion.css) |
+| Primitives: button, card, field, table, badge, meter | [components/ui](../frontend/src/components/ui) |
+| Patterns: page heading, two-column page, empty card, load error, dialog | [components/common](../frontend/src/components/common) |
+
+## Colour
+
+Components use the name of a token and never a value: `bg-(--bg-surface)`. Each colour has one meaning.
+
+| Colour | Light | Dark | Meaning |
+| --- | --- | --- | --- |
+| Electric blue | `#2457D6` | `#4D7CFE` | Can be clicked, or is selected |
+| Cyan | `#0E9FBA` | `#22C3DC` | Information |
+| Green, amber, red | | | Success, warning, danger. Never decoration |
+| Page background | `#F4F7FB` | `#0B1220` | |
+| Card | `#FFFFFF` | `#151F30` | |
+
+The midnight panel is the signature of the brand. It is dark in both themes. The home page opens and closes with `dark hero-panel`. Every other page has at most one `dark midnight-panel`.
+
+## Type and space
+
+Inter in the weights 400, 500 and 600. The sizes are 13, 14, 15, 18, 24, 30, 40 and 56 px. Distances are multiples of 4 px, mostly 16 between fields and 24 between cards.
+
+## Layout
+
+- The dashboard fills the space next to the sidebar, up to 1920 px. Public pages share `PublicFrame`, with a content width of 1152 px and a footer that shows the live state of the system.
+- Dashboard pages follow the width of `main` with container queries such as `@4xl/main:`, because the sidebar can be collapsed. Public pages use normal breakpoints.
+- Where there is little room, a table becomes a list with two lines per row. Nothing scrolls sideways from 375 px upwards.
+- Controls are 44 px high on touch layouts and 36 px high on desktops.
+
+## Motion
+
+Colours, menus and tooltips take 120 ms, dialogs and toasts 180 ms, the sidebar and the phone menu 260 ms. `prefers-reduced-motion` turns animations off.
+
+## Fields
+
+- Every field has a label above it and a placeholder with an example or a short instruction. `TextField` and `Select` require both, so a field without them does not compile.
+- A placeholder disappears while typing. Rules, such as the length of a password, stay visible as a hint below the field.
+
+## Accessibility
+
+- Text has a contrast of at least 4.5:1 in both themes.
+- Everything that can have focus shows the same focus ring. Fields use their border and a halo instead.
+- A state is always written out and never shown by colour alone.
+
+## Adding a page
+
+1. Start with `PageHeading`, then cards with `gap-6` between them. `PageColumns` puts facts next to a form.
+2. Cover all states: a skeleton with the height of the content, `LoadError` with a retry, and `CardMessage` when there is nothing to list.
+3. Use one primary button. Other actions are `outline` or `ghost`.
+4. Look at it in both themes at 375, 768, 1280 and 1920 px, and with the sidebar collapsed.

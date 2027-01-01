@@ -1,61 +1,59 @@
 "use client";
 
+import { Detail, DetailList } from "@/components/common/DetailList";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Card, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getApiErrorMessage } from "@/lib/apiError";
-import { cn } from "@/lib/utils";
-import { RefreshCw } from "lucide-react";
+import { CircleAlert, RefreshCw } from "lucide-react";
 import { useSystemHealth } from "./system-status.service";
 
-const StatusRow = ({ label, isUp }: { label: string; isUp: boolean }) => (
-  <li className="flex items-center justify-between py-3 text-sm">
-    <span className="text-(--text-secondary)">{label}</span>
-    <span
-      className={cn(
-        "rounded-lg px-2 py-1 font-medium",
-        isUp
-          ? "bg-(--success-bg) text-(--success-text)"
-          : "bg-(--rejected-bg) text-(--rejected-text)",
-      )}
-    >
-      {isUp ? "Operational" : "Unavailable"}
-    </span>
-  </li>
+const ServiceState = ({ isUp }: { isUp: boolean }) => (
+  <Badge variant={isUp ? "success" : "danger"} hasDot>
+    {isUp ? "Operational" : "Unavailable"}
+  </Badge>
 );
 
 const SystemStatusCard = () => {
   const { data, error, isPending, isFetching, refetch } = useSystemHealth();
 
   return (
-    <Card>
-      <div className="flex items-center justify-between gap-4">
-        <h2 className="font-semibold">System status</h2>
-        <Button
-          variant="outline"
-          size="sm"
-          leftIcon={RefreshCw}
-          isLoading={isFetching}
-          onClick={() => void refetch()}
-        >
-          Refresh
-        </Button>
-      </div>
-      <div className="mt-2" aria-live="polite" aria-busy={isPending}>
+    <Card className="space-y-4">
+      <CardHeader
+        title="System status"
+        action={
+          <Button
+            variant="outline"
+            size="sm"
+            leftIcon={RefreshCw}
+            isLoading={isFetching}
+            onClick={() => void refetch()}
+          >
+            Refresh
+          </Button>
+        }
+      />
+      <div aria-live="polite" aria-busy={isPending}>
         {isPending ? (
-          <div className="space-y-4 py-3">
-            <Skeleton className="h-6" />
-            <Skeleton className="h-6" />
-          </div>
+          <Skeleton className="h-18" />
         ) : error ? (
-          <p className="py-3 text-sm text-(--rejected-icon)">
+          <p className="flex items-start gap-2.5">
+            <CircleAlert
+              className="mt-0.5 size-4 shrink-0 text-(--danger-icon)"
+              aria-hidden
+            />
             {getApiErrorMessage(error)}
           </p>
         ) : (
-          <ul className="divide-y divide-(--border-muted)">
-            <StatusRow label="API" isUp />
-            <StatusRow label="Database" isUp={data.database === "up"} />
-          </ul>
+          <DetailList>
+            <Detail label="API">
+              <ServiceState isUp />
+            </Detail>
+            <Detail label="Database">
+              <ServiceState isUp={data.database === "up"} />
+            </Detail>
+          </DetailList>
         )}
       </div>
     </Card>

@@ -50,6 +50,7 @@ const ResetPasswordForm = ({ token }: { token: string }) => {
         label="New password"
         type="password"
         autoComplete="new-password"
+        placeholder="Enter a new password"
         hint={PASSWORD_HINT}
       />
     </AppForm>

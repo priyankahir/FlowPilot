@@ -1,3 +1,4 @@
+import { TooltipProvider } from "@/components/ui/tooltip";
 import PasswordForm from "@/features/settings/PasswordForm";
 import ProfileForm from "@/features/settings/ProfileForm";
 import { CurrentUserProvider } from "@/features/auth/CurrentUserProvider";
@@ -27,8 +28,19 @@ const user = {
   role: "user",
 };
 
+const mockAccount = (total: number, maxWebsites: number | null) => {
+  const answers: Record<string, unknown> = {
+    "/users/me": user,
+    "/subscriptions/me": { plan: { name: "Pro", maxWebsites } },
+    "/websites": { results: [], total },
+  };
+  get.mockImplementation((url) =>
+    Promise.resolve({ data: { data: answers[url] } }),
+  );
+};
+
 beforeEach(() => {
-  get.mockResolvedValue({ data: { data: user } });
+  mockAccount(7, 10);
   post.mockResolvedValue({ data: { data: null } });
 });
 
@@ -45,9 +57,11 @@ const apiFailure = (code: string, error?: Record<string, string[]>) =>
 const renderDashboard = (children: ReactNode) =>
   render(
     <QueryProvider>
-      <CurrentUserProvider fallback="Loading">
-        <DashboardShell>{children}</DashboardShell>
-      </CurrentUserProvider>
+      <TooltipProvider>
+        <CurrentUserProvider fallback="Loading">
+          <DashboardShell>{children}</DashboardShell>
+        </CurrentUserProvider>
+      </TooltipProvider>
     </QueryProvider>,
   );
 
@@ -83,6 +97,23 @@ it("marks only the current page in the navigation", async () => {
   );
 });
 
+it.each([
+  [7, 10, "Pro plan 7 of 10 websites"],
+  [1, 1, "Pro plan 1 of 1 website"],
+  [24, null, "Pro plan 24 websites"],
+])(
+  "shows %i websites with a limit of %s beside the plan",
+  async (total, limit, name) => {
+    mockAccount(total, limit);
+    renderDashboard("Content");
+
+    expect(await screen.findByRole("link", { name })).toHaveAttribute(
+      "href",
+      "/dashboard/billing",
+    );
+  },
+);
+
 it("opens the mobile menu and closes it with Escape", async () => {
   renderDashboard("Content");
   await userEvent.click(
@@ -94,6 +125,20 @@ it("opens the mobile menu and closes it with Escape", async () => {
   ).toBeInTheDocument();
 
   await userEvent.keyboard("{Escape}");
+
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+});
+
+it("closes the mobile menu when a page is chosen", async () => {
+  renderDashboard("Content");
+  await userEvent.click(
+    await screen.findByRole("button", { name: "Open menu" }),
+  );
+  const menu = screen.getByRole("dialog", { name: "Menu" });
+  const link = within(menu).getByRole("link", { name: "Settings" });
+  // jsdom cannot open another page.
+  link.addEventListener("click", (event) => event.preventDefault());
+  await userEvent.click(link);
 
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 });

@@ -3,12 +3,12 @@
 import LoadError from "@/components/common/LoadError";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
+import { CardSkeleton } from "@/components/ui/skeleton";
 import { formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { Check, Minus } from "lucide-react";
 import type { ReactNode } from "react";
 import { usePlans, type Plan, type PlanId } from "./billing.service";
+import PlanFeatureItem from "./PlanFeatureItem";
 import { getPlanFeatures } from "./planFeatures";
 
 type PlanGridProps = {
@@ -16,6 +16,8 @@ type PlanGridProps = {
   /** Receives the plans in order, so that an action can compare them. */
   renderAction: (plan: Plan, plans: Plan[]) => ReactNode;
 };
+
+const GRID_CLASS = "grid gap-6 @2xl:grid-cols-3 @max-4xl:gap-x-4";
 
 const PlanGrid = ({ currentPlanId, renderAction }: PlanGridProps) => {
   const { data, error, isFetching, refetch } = usePlans();
@@ -30,78 +32,67 @@ const PlanGrid = ({ currentPlanId, renderAction }: PlanGridProps) => {
 
   if (!data) {
     return (
-      <div
-        className="grid gap-6 lg:grid-cols-3"
-        role="status"
-        aria-label="Loading plans"
-      >
-        <Skeleton className="h-88" />
-        <Skeleton className="h-88" />
-        <Skeleton className="h-88" />
+      <div role="status" aria-label="Loading plans" className="@container">
+        <div className={GRID_CLASS}>
+          <CardSkeleton className="h-90" />
+          <CardSkeleton className="h-90" />
+          <CardSkeleton className="h-90" />
+        </div>
       </div>
     );
   }
 
   return (
-    <ul className="grid gap-6 lg:grid-cols-3">
-      {data.plans.map((plan) => {
-        const isCurrent = plan.id === currentPlanId;
-        return (
-          <li key={plan.id}>
-            <Card
-              className={cn(
-                "flex h-full flex-col gap-5",
-                isCurrent && "border-(--color-primary)",
-              )}
+    <div className="@container">
+      <ul className={GRID_CLASS}>
+        {data.plans.map((plan) => {
+          const isCurrent = plan.id === currentPlanId;
+          const action = renderAction(plan, data.plans);
+          return (
+            // The seven lines of a plan are rows of the outer grid, so each of
+            // them is as high as the same line of the other plans.
+            <li
+              key={plan.id}
+              className="grid @2xl:row-span-7 @2xl:grid-rows-subgrid"
             >
-              <div>
-                <div className="flex min-h-7 items-center justify-between gap-2">
-                  <h2 className="font-semibold">{plan.name}</h2>
-                  {isCurrent && <Badge variant="primary">Current plan</Badge>}
+              <Card
+                className={cn(
+                  "grid content-start gap-y-0 @2xl:row-span-7 @2xl:grid-rows-subgrid",
+                  isCurrent && "border-(--color-primary)",
+                )}
+              >
+                <div className="pb-4">
+                  <div className="flex min-h-6 flex-wrap items-center justify-between gap-2">
+                    <h2 className="text-md font-semibold">{plan.name}</h2>
+                    {isCurrent && <Badge variant="primary">Current plan</Badge>}
+                  </div>
+                  <p className="mt-2 flex flex-wrap items-baseline gap-x-2">
+                    <span className="text-3xl font-semibold tabular-nums">
+                      {formatPrice(plan.price, data.currency)}
+                    </span>
+                    <span className="text-(--text-secondary)">
+                      {plan.price === 0
+                        ? "no time limit"
+                        : `for ${data.periodDays} days`}
+                    </span>
+                  </p>
                 </div>
-                <p className="mt-2 flex flex-wrap items-baseline gap-x-2">
-                  <span className="text-3xl font-semibold tracking-tight">
-                    {formatPrice(plan.price, data.currency)}
-                  </span>
-                  <span className="text-sm text-(--text-secondary)">
-                    {plan.price === 0
-                      ? "no time limit"
-                      : `for ${data.periodDays} days`}
-                  </span>
-                </p>
-              </div>
-              <ul className="flex-1 space-y-2.5 text-sm">
-                {getPlanFeatures(plan).map(({ label, isIncluded }) => {
-                  const Icon = isIncluded ? Check : Minus;
-                  return (
-                    <li
-                      key={label}
-                      className={cn(
-                        "flex items-center gap-2.5",
-                        !isIncluded && "text-(--text-muted)",
-                      )}
-                    >
-                      <Icon
-                        className={cn(
-                          "size-4 shrink-0",
-                          isIncluded && "text-(--success-icon)",
-                        )}
-                        aria-hidden
-                      />
-                      <span>
-                        {!isIncluded && <span className="sr-only">No </span>}
-                        {label}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-              {renderAction(plan, data.plans)}
-            </Card>
-          </li>
-        );
-      })}
-    </ul>
+                <ul className="grid @2xl:row-span-5 @2xl:grid-rows-subgrid">
+                  {getPlanFeatures(plan).map((feature) => (
+                    <PlanFeatureItem
+                      key={feature.label}
+                      {...feature}
+                      className="border-t border-(--border-muted) py-2"
+                    />
+                  ))}
+                </ul>
+                {action && <div className="mt-3">{action}</div>}
+              </Card>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 };
 

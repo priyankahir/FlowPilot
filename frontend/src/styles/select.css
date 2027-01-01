@@ -1,40 +1,133 @@
 /*
- * react-multiselect-ui is styled with Tailwind's zinc colours. They are pointed
- * at our own colours here, so that the list follows both themes.
+ * react-multiselect-ui has its own look, made of Tailwind's zinc colours. Here its field
+ * becomes one of our text fields and its list one of our menus. The rules are not in a
+ * layer, so they win over the classes of the package in both themes.
  */
-.select-trigger,
-.select-content {
-  --color-white: var(--bg-surface);
-  --color-zinc-100: var(--bg-surface-hover);
-  --color-zinc-200: var(--border-default);
-  --color-zinc-300: var(--color-primary-border);
-  --color-zinc-400: var(--text-muted);
-  --color-zinc-500: var(--text-secondary);
-  --color-zinc-700: var(--text-primary);
-  --color-zinc-900: var(--text-primary);
-  --color-zinc-950: var(--color-primary);
-}
 
-.dark .select-trigger,
-.dark .select-content {
-  --color-zinc-100: var(--text-primary);
-  --color-zinc-300: var(--text-primary);
-  --color-zinc-500: var(--text-muted);
-  --color-zinc-700: var(--color-primary-border);
-  --color-zinc-800: var(--border-default);
-  --color-zinc-950: var(--bg-surface);
-}
-
+/* FIELD, as in components/ui/input.tsx */
 .select-trigger {
-  min-height: calc(var(--spacing) * 11);
+  height: var(--control-height);
+  flex-wrap: nowrap;
+  padding: 0 0.75rem;
+  border-color: var(--border-input);
   border-radius: var(--radius-lg);
+  background-color: var(--bg-input);
+  box-shadow: none;
+  color: var(--text-primary);
+  font-size: var(--text-base);
   cursor: pointer;
+  transition: var(--duration-fast) var(--ease-standard);
+  transition-property: border-color, box-shadow;
+}
+
+@media (width >= 64rem) {
+  .select-trigger {
+    font-size: var(--text-sm);
+  }
+}
+
+.select-trigger:hover {
+  border-color: var(--text-muted);
+}
+
+.select-trigger:is(:focus-visible, [data-state="open"]) {
+  border-color: var(--color-primary);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--focus-halo);
 }
 
 .select-trigger[aria-invalid="true"] {
-  border-color: var(--rejected-icon);
+  border-color: var(--danger-icon);
 }
 
+.select-trigger[aria-invalid="true"]:is(:focus-visible, [data-state="open"]) {
+  box-shadow: 0 0 0 3px var(--danger-halo);
+}
+
+.select-trigger:disabled {
+  border-color: var(--border-default);
+  background-color: var(--bg-muted);
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+.select-trigger > span {
+  color: inherit;
+}
+
+.select-trigger svg {
+  width: 1rem;
+  height: 1rem;
+  color: var(--text-secondary);
+}
+
+/* LIST, as in components/layout/UserMenu.tsx */
 .select-content {
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
+}
+
+.select-content svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.select-content div:has(> [cmdk-input]) {
+  padding-inline: 1rem;
+  border-color: var(--border-float);
+}
+
+.select-content div:has(> [cmdk-input]) svg {
+  color: var(--text-secondary);
+}
+
+.select-content [cmdk-input] {
+  height: var(--control-height);
+  color: inherit;
+  /* 16px on small screens stops iOS from zooming in. */
+  font-size: var(--text-base);
+}
+
+@media (width >= 64rem) {
+  .select-content [cmdk-input] {
+    font-size: var(--text-sm);
+  }
+}
+
+.select-content [cmdk-input]::placeholder,
+.select-content [cmdk-empty] {
+  color: var(--text-secondary-strong);
+}
+
+.select-content [cmdk-list] {
+  max-height: min(
+    18rem,
+    var(--radix-popover-content-available-height) - var(--control-height)
+  );
+  padding: 0.375rem;
+}
+
+.select-content [cmdk-item] {
+  height: var(--control-height);
+  margin: 0;
+  padding: 0 0.625rem;
+  border-radius: var(--radius-md);
+  color: inherit;
+}
+
+.select-content [cmdk-item] > span {
+  color: inherit;
+}
+
+.select-content [cmdk-item][data-selected="true"] {
+  background-color: var(--bg-float-hover);
+}
+
+/* Only the chosen option has a check in it. */
+.select-content [cmdk-item]:has(svg) {
+  background-color: var(--color-primary-subtle);
+  color: var(--text-link);
+}
+
+.select-content [cmdk-item][data-selected="true"]:has(svg) {
+  box-shadow: inset 0 0 0 1px var(--color-primary-border);
 }

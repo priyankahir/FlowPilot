@@ -42,6 +42,7 @@ const RegisterForm = ({ returnTo }: { returnTo: string }) => {
         name="name"
         label="Name"
         autoComplete="name"
+        placeholder="Enter your full name"
       />
       <TextField
         control={form.control}
@@ -49,6 +50,7 @@ const RegisterForm = ({ returnTo }: { returnTo: string }) => {
         label="Email"
         type="email"
         autoComplete="email"
+        placeholder="you@example.com"
       />
       <TextField
         control={form.control}
@@ -56,6 +58,7 @@ const RegisterForm = ({ returnTo }: { returnTo: string }) => {
         label="Password"
         type="password"
         autoComplete="new-password"
+        placeholder="Create a password"
         hint={PASSWORD_HINT}
       />
     </AppForm>

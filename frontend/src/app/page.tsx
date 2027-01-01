@@ -1,26 +1,45 @@
-import PublicHeader from "@/components/layout/PublicHeader";
-import AccountActions from "@/features/auth/AccountActions";
-import SystemStatusCard from "@/features/system-status/SystemStatusCard";
+import PublicFrame from "@/components/layout/PublicFrame";
+import { parseServerEnv } from "@/config/env";
+import AccountLinks from "@/features/auth/AccountLinks";
+import { fetchPlans } from "@/features/billing/fetchPlans";
+import ClosingCall from "@/features/home/ClosingCall";
+import Hero from "@/features/home/Hero";
+import Highlights from "@/features/home/Highlights";
+import HowItWorks from "@/features/home/HowItWorks";
+import PlansOverview from "@/features/home/PlansOverview";
+import Questions from "@/features/home/Questions";
+import StructuredData from "@/features/home/StructuredData";
+import { Suspense } from "react";
 
-/** Interim page: replaced by the (marketing) landing page once there is a product to show. */
-const HomePage = () => (
-  <div className="app-background flex min-h-dvh flex-col px-4 py-6 lg:px-8">
-    <PublicHeader />
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-8 py-12">
-      <div className="space-y-3">
-        <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-          Know what to fix on your website next
-        </h1>
-        <p className="text-(--text-secondary)">
-          FlowPilot is being built to audit websites on a schedule and turn the
-          results into prioritised recommendations. You can create an account
-          today; audits are not available yet.
-        </p>
+const HomePage = async () => {
+  // Without the API the page still stands. It only leaves out the prices.
+  const catalogue = await fetchPlans().catch(() => null);
+
+  return (
+    <PublicFrame hero={<Hero />} accountLinks={<AccountLinks />}>
+      <StructuredData siteUrl={parseServerEnv(process.env).SITE_URL} />
+      {/* React starts what is in a Suspense in a task of its own, so a phone never waits for the whole page. */}
+      <div className="space-y-20 sm:space-y-28">
+        <Suspense>
+          <HowItWorks />
+        </Suspense>
+        <Suspense>
+          <Highlights />
+        </Suspense>
+        {catalogue && (
+          <Suspense>
+            <PlansOverview {...catalogue} />
+          </Suspense>
+        )}
+        <Suspense>
+          <Questions />
+        </Suspense>
+        <Suspense>
+          <ClosingCall />
+        </Suspense>
       </div>
-      <AccountActions />
-      <SystemStatusCard />
-    </main>
-  </div>
-);
+    </PublicFrame>
+  );
+};
 
 export default HomePage;

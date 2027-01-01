@@ -1,4 +1,4 @@
-import { Card } from "@/components/ui/card";
+import PublicFrame from "@/components/layout/PublicFrame";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -16,20 +16,18 @@ const FullPageMessage = ({
   description,
   action,
 }: FullPageMessageProps) => (
-  <main className="app-background flex min-h-dvh items-center justify-center p-4">
-    <Card className="flex w-full max-w-lg flex-col items-start gap-6 shadow-lg">
-      <span className="flex size-14 items-center justify-center rounded-xl bg-(--color-primary-subtle) text-(--text-link)">
-        <Icon className="size-7" aria-hidden />
+  <PublicFrame>
+    <div className="mx-auto flex max-w-md flex-col items-center pt-[12dvh] text-center">
+      <span className="flex size-10 items-center justify-center rounded-lg bg-(--bg-muted) text-(--text-secondary-strong)">
+        <Icon className="size-5" aria-hidden />
       </span>
-      <div className="space-y-2">
-        <h1 className="text-xl font-semibold sm:text-2xl">{title}</h1>
-        <p className="text-sm text-(--text-secondary) sm:text-base">
-          {description}
-        </p>
-      </div>
+      <h1 className="mt-5 text-2xl font-semibold sm:text-3xl">{title}</h1>
+      <p className="mt-2 mb-6 text-md text-(--text-secondary-strong)">
+        {description}
+      </p>
       {action}
-    </Card>
-  </main>
+    </div>
+  </PublicFrame>
 );
 
 export default FullPageMessage;
