@@ -73,15 +73,23 @@ Paginated lists take `?page=1&pageSize=10` and return `data: { results, page, pa
 | POST | `/recommendations/:auditId` | Owner on a plan with AI. Starts them after a failure or an upgrade. 202, 409 `RECOMMENDATIONS_EXIST`, 409 `NOTHING_TO_IMPROVE`, 403 `PLAN_LIMIT_REACHED`, 503 `AI_UNAVAILABLE` without a key |
 | POST | `/recommendations/:auditId/rewrite` | Owner on a plan with AI. Another version, three times at most. 202, 409 `REWRITE_NOT_ALLOWED`, 403 `PLAN_LIMIT_REACHED`, 503 `AI_UNAVAILABLE` |
 | PATCH | `/recommendations/:auditId/items/:itemId` | Owner. `{ isDone }` marks a recommendation |
-| GET | `/admin/stats` | Admin. Users, plans, revenue, websites, audits per day and the latest failed audits |
-| GET | `/admin/users` | Admin. Newest first, paginated. Filters: `search` in name and email, `plan`, `status` (`active` or `deactivated`) |
+| GET | `/admin/stats` | Admin. Users, plans, websites, the queue, 30 `days` with new users, revenue and audits, and the totals of these days (`current`) and of the 30 days before (`previous`) |
+| GET | `/admin/users` | Admin. Newest first, paginated. Filters: `search` in name and email, `plan`, `group` (`active`, `deactivated` or `admins`). `sort` is `newest`, `oldest` or `name` |
 | GET | `/admin/users/:userId` | Admin. Also `currentPeriodEnd` and `paid` |
 | PATCH | `/admin/users/:userId` | Admin. `{ isActive?, role? }`. 409 `OWN_ACCOUNT` for the own account |
+| PUT | `/admin/users/:userId/plan` | Admin. `{ plan: "free" }` or `{ plan, days }` with 1 to 365 days from today. Without a payment |
+| GET | `/admin/users/:userId/sessions` | Admin. Devices that are signed in: `{ userAgent, signedInAt, lastUsedAt }` |
+| POST | `/admin/users/:userId/sign-out` | Admin. Ends all sessions |
 | GET | `/admin/users/:userId/websites`, `/admin/users/:userId/payments` | Admin. The same lists as the user sees, paginated |
+| GET | `/admin/websites` | Admin. Filters: `search` in name and address, `status`. With the owner as `user` |
+| PATCH | `/admin/websites/:websiteId` | Admin. `{ status }`. The plan of the owner still counts: 403 `PLAN_LIMIT_REACHED`. 409 `ACCOUNT_DEACTIVATED` |
+| POST | `/admin/websites/:websiteId/audits` | Admin. Does not wait for the interval of the plan. 202, 409 `AUDIT_RUNNING`, 409 `WEBSITE_PAUSED`, 409 `ACCOUNT_DEACTIVATED` |
+| GET | `/admin/audits`, `/admin/payments` | Admin. Of all users, filtered by `status`. Payments also by `plan` |
+| GET | `/admin/activity` | Admin. What admins changed, newest first. `userId` shows one user |
 
 Register, login, refresh, change password and `/users/me` return `data: { id, name, email, role }`. Tokens travel only in cookies.
 
-A user in the admin area is `{ id, name, email, role, isActive, createdAt, planId, websiteCount }`.
+A user in the admin area is `{ id, name, email, role, isActive, createdAt, planId, websiteCount, lastSeenAt }`. `lastSeenAt` is null after a week without use, because the session is deleted then.
 
 A website is `{ id, name, url, status, isPausedByPlan, auditIntervalMinutes, nextAuditAt, latestScore, lastAuditedAt, createdAt }`.
 

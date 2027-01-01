@@ -37,6 +37,7 @@ Inter in the weights 400, 500 and 600. The sizes are 13, 14, 15, 18, 24, 30, 40 
 
 ## Layout
 
+- There is one sidebar for everybody. Admins see a group of their own below the normal sections. Its lists are named "All websites" and so on, so that they are not mistaken for the admin's own.
 - The dashboard fills the space next to the sidebar, up to 1920 px. Public pages share `PublicFrame`, with a content width of 1152 px and a footer that shows the live state of the system.
 - Dashboard pages follow the width of `main` with container queries such as `@4xl/main:`, because the sidebar can be collapsed. Public pages use normal breakpoints.
 - Where there is little room, a table becomes a list with two lines per row. Nothing scrolls sideways from 375 px upwards.

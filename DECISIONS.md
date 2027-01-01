@@ -150,7 +150,15 @@ See [AI_INTEGRATION.md](docs/AI_INTEGRATION.md).
 
 **Deactivate, not delete.** The account can come back with its websites and payments. Until then it gets no scheduled audits, because nobody can read them.
 
-**Read only.** Admins see the websites and payments of a user but cannot open reports or act in their name.
+**One layout for both roles.** An admin is also a user with websites and a plan. They see all pages in one sidebar and do not have to change between two areas. What an admin may do is decided by the API, never by the sidebar.
+
+**No access to private results.** Admins can pause a website and start an audit, which support needs. They cannot open reports, sign in as a user or delete anything.
+
+**A plan from an admin is not a payment.** It changes the subscription only, so the revenue stays what was paid. The days count from today and replace the old ones, which makes the result of the form predictable.
+
+**An activity log in the database.** Log files are deleted after some time and only developers read them. Entries keep the plan or the name of the website as it was, because both can change later.
+
+**A chart without a library.** Two charts of 30 days need about 200 lines of SVG and CSS. A library would be the largest part of the page.
 
 ## Scaling to 10,000 users (Planned)
 
