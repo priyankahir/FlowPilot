@@ -7,7 +7,6 @@ type Reply = { status: number; code?: string };
 const originalAdapter = apiClient.defaults.adapter;
 let calls: string[];
 
-/** Stands in for the network, below the interceptor under test. */
 const answerWith = (reply: (path: string, attempt: number) => Reply) => {
   apiClient.defaults.adapter = async (config: InternalAxiosRequestConfig) => {
     const path = config.url ?? "";

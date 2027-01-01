@@ -3,19 +3,13 @@ import { getApiErrorCode } from "./apiError";
 
 declare module "axios" {
   interface AxiosRequestConfig {
-    /** Set on a request that is repeated after a refresh, so it is repeated only once. */
     isRepeat?: boolean;
   }
 }
 
 const REFRESH_PATH = "/auth/refresh";
-/** Time for the cookies of another tab's refresh to arrive. */
 const CONFLICT_DELAY_MS = 500;
 
-/**
- * The only Axios instance in the app. Requests are same-origin and forwarded to
- * the API by the rewrite in next.config.ts, which keeps cookies first-party.
- */
 export const apiClient = axios.create({
   baseURL: "/api/v1",
   timeout: 30_000,
@@ -39,9 +33,17 @@ const refreshOnce = () =>
     pendingRefresh = undefined;
   }));
 
+/** A request for a stream gets a stream for an error, too. Errors are read as JSON here. */
+async function readErrorBody(error: unknown): Promise<void> {
+  const response = isAxiosError(error) ? error.response : undefined;
+  if (!(response?.data instanceof ReadableStream)) return;
+  response.data = await new Response(response.data).json().catch(() => null);
+}
+
 // Access tokens last 15 minutes. When one has expired, renew the session and
 // repeat the request, so that callers only see an error if the session is over.
 apiClient.interceptors.response.use(undefined, async (error: unknown) => {
+  await readErrorBody(error);
   const request = isAxiosError(error) ? error.config : undefined;
   if (
     !request ||

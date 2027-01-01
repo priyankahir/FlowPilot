@@ -9,11 +9,14 @@ import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { CardSkeleton, Skeleton } from "@/components/ui/skeleton";
 import { getWebsitePath, RoutePaths } from "@/constants/routePaths";
+import AskButton from "@/features/assistant/AskButton";
+import AssistantProvider from "@/features/assistant/AssistantProvider";
 import RecommendationsCard from "@/features/recommendations/RecommendationsCard";
 import { getApiErrorCode } from "@/lib/apiError";
 import { formatDateTime } from "@/lib/format";
 import { CircleAlert, LoaderCircle, SearchX } from "lucide-react";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import AuditedPages from "./AuditedPages";
 import {
   useAudit,
@@ -59,7 +62,6 @@ const NotFound = () => (
   </Card>
 );
 
-/** Waiting, running or waiting for another attempt. The page is asked again by itself. */
 const Progress = ({ audit }: { audit: Details }) => (
   <Card>
     <div role="status" className="flex flex-col items-center py-10 text-center">
@@ -98,6 +100,23 @@ const Failure = ({ audit }: { audit: Details }) => (
       {audit.failureReason} You can start another audit after a few minutes.
     </CardMessage>
   </Card>
+);
+
+type HeadingProps = { audit: Details; action?: ReactNode };
+
+const Heading = ({ audit, action }: HeadingProps) => (
+  <PageHeading
+    title="Audit report"
+    description={
+      <>
+        <TextLink href={getWebsitePath(audit.website.id)}>
+          {audit.website.name}
+        </TextLink>
+        , {formatDateTime(audit.finishedAt ?? audit.createdAt)}
+      </>
+    }
+    action={action}
+  />
 );
 
 type ReportViewProps = { auditId: string; report: Report };
@@ -139,22 +158,19 @@ const AuditDetails = ({ auditId }: { auditId: string }) => {
     );
   }
 
+  if (audit.report) {
+    return (
+      <AssistantProvider auditId={audit.id} report={audit.report}>
+        <Heading audit={audit} action={<AskButton>Ask AI</AskButton>} />
+        <ReportView auditId={audit.id} report={audit.report} />
+      </AssistantProvider>
+    );
+  }
+
   return (
     <>
-      <PageHeading
-        title="Audit report"
-        description={
-          <>
-            <TextLink href={getWebsitePath(audit.website.id)}>
-              {audit.website.name}
-            </TextLink>
-            , {formatDateTime(audit.finishedAt ?? audit.createdAt)}
-          </>
-        }
-      />
-      {audit.report ? (
-        <ReportView auditId={audit.id} report={audit.report} />
-      ) : audit.status === "failed" ? (
+      <Heading audit={audit} />
+      {audit.status === "failed" ? (
         <Failure audit={audit} />
       ) : (
         <Progress audit={audit} />

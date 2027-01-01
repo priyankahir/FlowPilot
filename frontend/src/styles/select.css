@@ -4,7 +4,6 @@
  * layer, so they win over the classes of the package in both themes.
  */
 
-/* FIELD, as in components/ui/input.tsx */
 .select-trigger {
   height: var(--control-height);
   flex-wrap: nowrap;
@@ -61,7 +60,6 @@
   color: var(--text-secondary);
 }
 
-/* LIST, as in components/layout/UserMenu.tsx */
 .select-content {
   border-radius: var(--radius-xl);
 }
@@ -83,7 +81,6 @@
 .select-content [cmdk-input] {
   height: var(--control-height);
   color: inherit;
-  /* 16px on small screens stops iOS from zooming in. */
   font-size: var(--text-base);
 }
 
@@ -122,7 +119,6 @@
   background-color: var(--bg-float-hover);
 }
 
-/* Only the chosen option has a check in it. */
 .select-content [cmdk-item]:has(svg) {
   background-color: var(--color-primary-subtle);
   color: var(--text-link);

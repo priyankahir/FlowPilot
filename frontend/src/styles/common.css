@@ -1,5 +1,4 @@
 @layer base {
-  /* What gets the focus is never scrolled under the header or against the lower edge. */
   html {
     scroll-padding-block: calc(var(--header-height) + 1rem) 2.5rem;
   }
@@ -11,7 +10,12 @@
     line-height: var(--text-sm--line-height);
   }
 
-  /* The one focus ring of the app. Fields replace it with their own border and halo. */
+  /* Scroll areas inside the page are quieter than the page itself. */
+  body * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--text-muted) transparent;
+  }
+
   :focus-visible {
     outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
@@ -34,10 +38,6 @@
 }
 
 @layer components {
-  /*
-   * The signature of the brand: midnight navy with a trace of electric blue, in both
-   * themes. Always together with "dark", which gives everything inside it light text.
-   */
   .midnight-panel {
     background:
       radial-gradient(
@@ -49,7 +49,6 @@
     border-color: var(--border-default);
   }
 
-  /* The same signature for the opening of the home page, with light from above on a fine grid. */
   .hero-panel {
     --grid-line: rgb(148 163 184 / 0.07);
     background:
@@ -65,7 +64,6 @@
       var(--bg-sidebar);
   }
 
-  /* Behind the small pictures of the home page: a quiet grid of dots under a trace of blue. */
   .picture-stage {
     background:
       radial-gradient(
@@ -85,14 +83,12 @@
  */
 .glass-panel {
   border: 1px solid var(--border-float);
-  /* Dense enough that a dark panel behind it does not stain it. */
   background: color-mix(in srgb, var(--bg-float), var(--bg-surface-hover));
   box-shadow: var(--shadow-float);
   color: var(--text-primary);
   backdrop-filter: blur(24px) saturate(1.5);
 }
 
-/* Solid if the browser cannot blur, or if the reader has asked for less transparency */
 @supports not (backdrop-filter: blur(0)) {
   .glass-panel {
     background: var(--bg-surface);

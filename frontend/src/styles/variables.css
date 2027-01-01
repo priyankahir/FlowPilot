@@ -5,21 +5,18 @@
  * Blue (primary) means "you can act on this". Cyan (accent) means "for your
  * information". Green, amber and red are only for states.
  */
-/* ".light" gives a part of a dark page the light colours. */
 :root,
 .light {
   color-scheme: light;
 
   /* BRAND */
   --color-primary: #2457d6;
-  /* Filled buttons. White text needs a deeper blue than the primary in dark. */
   --color-primary-solid: #2457d6;
   --color-primary-solid-hover: #1c48b8;
   --color-primary-contrast: #ffffff;
   --color-primary-subtle: #eaf0fe;
   --color-primary-border: #b7c8f5;
   --color-accent: #0e9fba;
-  /* Large areas in charts, where the accent of the dark theme would be too bright */
   --chart-fill: #0e9fba;
 
   /* BACKGROUNDS */
@@ -28,28 +25,22 @@
   --bg-header: rgb(255 255 255 / 0.86);
   --bg-surface: #ffffff;
   --bg-surface-hover: #f7f9fc;
-  /* Quiet fills: neutral badges, empty part of a meter, disabled fields */
   --bg-muted: #edf1f7;
   --bg-input: #ffffff;
-  /* Glass, only for things that float above the page */
   --bg-float: rgb(255 255 255 / 0.88);
-  /* The line of a menu that the pointer or the keyboard is on */
   --bg-float-hover: #edf1f7;
   --bg-overlay: rgb(11 18 32 / 0.4);
 
   /* TEXT */
   --text-primary: #172033;
   --text-secondary: #64748b;
-  /* Secondary text on the page background or on a quiet fill */
   --text-secondary-strong: #56657c;
-  /* Icons and disabled text. Too light for text that has to be read. */
   --text-muted: #8492a8;
   --text-link: #2457d6;
   --text-link-hover: #1c48b8;
 
   /* BORDERS */
   --border-default: #dfe5ef;
-  /* Lines inside a card */
   --border-muted: #e9edf5;
   --border-input: #c6d0df;
   --border-float: rgb(23 32 51 / 0.1);
@@ -73,7 +64,6 @@
 
   /* WARNING */
   --warning-bg: #fdf3dc;
-  --warning-border: #f0d9a4;
   --warning-icon: #b97305;
   --warning-text: #7d4b00;
 
@@ -99,8 +89,9 @@
   /* SIZES */
   --header-height: 3.5rem;
   --sidebar-width: 15rem;
+  --panel-width: 26rem;
+  --panel-space: 0rem;
   --card-padding: 1rem;
-  /* Large enough for a finger wherever the page has no sidebar */
   --control-height: 2.75rem;
   --control-height-sm: 2.25rem;
 
@@ -128,7 +119,13 @@
   }
 }
 
-/* Also works on a part of a page, which then has the dark colours in both themes. */
+/* The open assistant stands next to the page and does not cover it. */
+@media (width >= 80rem) {
+  body:has([data-docked-panel][data-state="open"]) {
+    --panel-space: var(--panel-width);
+  }
+}
+
 .dark {
   color-scheme: dark;
 
@@ -187,7 +184,6 @@
 
   /* WARNING */
   --warning-bg: rgb(240 177 60 / 0.13);
-  --warning-border: rgb(240 177 60 / 0.34);
   --warning-icon: #f0b13c;
   --warning-text: #f6d185;
 
