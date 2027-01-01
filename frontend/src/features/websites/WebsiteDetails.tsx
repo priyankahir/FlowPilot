@@ -8,6 +8,8 @@ import { buttonVariants } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { CardSkeleton, Skeleton } from "@/components/ui/skeleton";
 import { RoutePaths } from "@/constants/routePaths";
+import AuditHistory from "@/features/audits/AuditHistory";
+import AuditNowButton from "@/features/audits/AuditNowButton";
 import { useSubscription } from "@/features/billing/billing.service";
 import { getApiErrorCode } from "@/lib/apiError";
 import { ExternalLink, SearchX } from "lucide-react";
@@ -46,6 +48,7 @@ const Loading = () => (
     <PageColumns>
       <CardSkeleton className="h-75 @xl/main:h-48 @4xl/main:order-last @4xl/main:h-auto" />
       <div className="space-y-6">
+        <CardSkeleton className="h-64" />
         <CardSkeleton className="h-82 @xl/main:h-58" />
         <CardSkeleton lines={1} className="h-27 @xl/main:h-24" />
       </div>
@@ -80,13 +83,22 @@ const WebsiteDetails = ({ websiteId }: { websiteId: string }) => {
         <PageHeading
           title={website.data.name}
           description={<WebsiteAddress url={website.data.url} />}
+          action={
+            website.data.status === "active" && (
+              <AuditNowButton websiteId={website.data.id} />
+            )
+          }
         />
         <PageColumns>
           <WebsiteStatusCard
             website={website.data}
-            className="@4xl/main:order-last"
+            className="@4xl/main:order-last @4xl/main:self-start"
           />
-          <div className="space-y-6">
+          <div className="min-w-0 space-y-6">
+            <AuditHistory
+              websiteId={website.data.id}
+              isPaused={website.data.status === "paused"}
+            />
             <Card className="space-y-4">
               <CardHeader title="Settings" />
               <EditWebsiteForm

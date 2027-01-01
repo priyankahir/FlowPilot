@@ -1,6 +1,6 @@
 import Logo, { LogoMark } from "@/components/common/Logo";
 import { RoutePaths } from "@/constants/routePaths";
-import { CreditCard, Globe, Hammer } from "lucide-react";
+import { CreditCard, Globe, ListChecks } from "lucide-react";
 import Link from "next/link";
 
 const POINTS = [
@@ -15,9 +15,9 @@ const POINTS = [
     text: "Payments are simulated, so no money moves.",
   },
   {
-    icon: Hammer,
-    title: "Audits are being built",
-    text: "They will use the schedules that you save today.",
+    icon: ListChecks,
+    title: "Reports in order of urgency",
+    text: "Each problem comes with a way to fix it.",
   },
 ];
 

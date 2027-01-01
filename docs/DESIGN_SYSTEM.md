@@ -10,7 +10,7 @@ How the interface stays consistent. The reasons behind it are in [DECISIONS.md](
 | Type scale and the `dark:` and `rail:` variants | [globals.css](../frontend/src/app/globals.css) |
 | Focus ring, midnight panel, glass and skeletons | [common.css](../frontend/src/styles/common.css) |
 | Animations | [motion.css](../frontend/src/styles/motion.css) |
-| Primitives: button, card, field, table, badge, meter | [components/ui](../frontend/src/components/ui) |
+| Primitives: button, card, field, table, badge, meter, score | [components/ui](../frontend/src/components/ui) |
 | Patterns: page heading, two-column page, empty card, load error, dialog | [components/common](../frontend/src/components/common) |
 
 ## Colour
@@ -26,6 +26,8 @@ Components use the name of a token and never a value: `bg-(--bg-surface)`. Each 
 | Card | `#FFFFFF` | `#151F30` | |
 
 The midnight panel is the signature of the brand. It is dark in both themes. The home page opens and closes with `dark hero-panel`. Every other page has at most one `dark midnight-panel`.
+
+A score is green from 90, amber from 50 and red below. `components/ui/score.tsx` is the only place that knows these limits.
 
 ## Type and space
 

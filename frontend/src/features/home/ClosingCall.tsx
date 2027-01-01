@@ -16,7 +16,7 @@ const ClosingCall = () => (
         Add your first website today
       </h2>
       <p className="mx-auto mt-3 mb-7 max-w-md text-md text-(--text-secondary)">
-        Its address and its schedule will be ready when the audits are.
+        The first audit starts within a minute.
       </p>
       <SessionActions />
     </div>

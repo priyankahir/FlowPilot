@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     template: "%s | FlowPilot",
   },
   description:
-    "Keep all your websites in one list, each with its own audit schedule. FlowPilot is being built to turn audits into prioritised recommendations.",
+    "FlowPilot audits your websites on a schedule and reports what to fix in SEO, performance, accessibility and technical health, the most urgent first.",
   // Relative to each page, so every page names its own address.
   alternates: { canonical: "./" },
   openGraph: {

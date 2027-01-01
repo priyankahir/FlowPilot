@@ -54,4 +54,4 @@ Each issue records its check, category, severity (`critical`, `high`, `medium`, 
 
 ## What this does not measure
 
-The engine reads HTML and does not run a browser. Response time and page size are **not** Core Web Vitals, and the accessibility checks are not a WCAG audit. The interface will say so. PageSpeed Insights is an optional later addition and would be shown separately.
+The engine reads HTML and does not run a browser. Response time and page size are **not** Core Web Vitals, and the accessibility checks are not a WCAG audit. The report page says so next to the scores. PageSpeed Insights is an optional later addition and would be shown separately.

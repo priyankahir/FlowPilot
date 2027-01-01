@@ -12,6 +12,11 @@ FlowPilot is a subscription SaaS that audits public websites on a schedule and t
   <img src="docs/images/dashboard-light.png" alt="FlowPilot dashboard with the plan, its limits and the newest websites">
 </picture>
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/report-dark.png">
+  <img src="docs/images/report-light.png" alt="Audit report with the overall score, four category scores and the problems in order of urgency">
+</picture>
+
 ## Status
 
 The project is built in phases, and this README describes only what works today.
@@ -21,7 +26,7 @@ The project is built in phases, and this README describes only what works today.
 | 1. Foundation | Both applications, design system, error handling, tests | Done |
 | 2. Authentication | Accounts, rotating refresh sessions, roles, dashboard layout | Done |
 | 3. Billing | Free, Pro and Business plans, simulated checkout, webhooks | Done |
-| 4. Audits | Websites, SSRF-safe crawler, transparent scoring, scheduled jobs, reports | In progress: the audits run, their pages are next |
+| 4. Audits | Websites, SSRF-safe crawler, transparent scoring, scheduled jobs, reports | Done |
 | 5. AI recommendations | Validated suggestions from the audit report | Planned |
 | 6. Dashboard and admin | Admin area | Planned |
 
@@ -59,6 +64,7 @@ The browser only talks to one origin, so cookies stay first-party and CORS is no
 | Payments that count once, whichever report arrives first | [backend/src/modules/payments/payment.service.ts](backend/src/modules/payments/payment.service.ts), [payments.test.ts](backend/tests/payments.test.ts) |
 | Plan limits that hold when requests race and when a plan expires | [backend/src/modules/websites/website-limits.service.ts](backend/src/modules/websites/website-limits.service.ts), [websites.test.ts](backend/tests/websites.test.ts) |
 | Simulated payment gateway with signed messages | [backend/src/integrations/payments/simulated-gateway.ts](backend/src/integrations/payments/simulated-gateway.ts) |
+| Audit report: scores, problems grouped over the pages, live progress | [frontend/src/features/audits](frontend/src/features/audits) |
 | Accessible form components | [frontend/src/components/ui/form.tsx](frontend/src/components/ui/form.tsx) |
 | Why each choice was made | [DECISIONS.md](DECISIONS.md) |
 

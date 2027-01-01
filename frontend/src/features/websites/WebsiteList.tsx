@@ -92,7 +92,7 @@ const WebsiteList = () => {
     <>
       <PageHeading
         title="Websites"
-        description="Audits are not available yet. Your websites and their schedule are saved for them."
+        description="Open a website to read its audits or to change its schedule."
         action={data && data.total > 0 && !usage?.isFull && <AddWebsiteLink />}
       />
       {renderList()}

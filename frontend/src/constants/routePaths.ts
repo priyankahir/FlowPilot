@@ -17,5 +17,8 @@ export const RoutePaths = {
 export const getWebsitePath = (websiteId: string): string =>
   `${RoutePaths.WEBSITES}/${websiteId}`;
 
+export const getAuditPath = (websiteId: string, auditId: string): string =>
+  `${getWebsitePath(websiteId)}/audits/${auditId}`;
+
 export const getCheckoutPath = (planId: string): string =>
   `${RoutePaths.CHECKOUT}?plan=${encodeURIComponent(planId)}`;
