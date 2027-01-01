@@ -11,7 +11,7 @@ const StructuredData = ({ siteUrl }: { siteUrl: string }) => {
         name: "FlowPilot",
         url: siteUrl,
         description:
-          "Keeps websites in one list, each with its own audit schedule.",
+          "Audits websites on a schedule and reports what to fix, the most urgent problem first.",
         applicationCategory: "BusinessApplication",
         operatingSystem: "Any",
         offers: { "@type": "Offer", price: 0, priceCurrency: "INR" },

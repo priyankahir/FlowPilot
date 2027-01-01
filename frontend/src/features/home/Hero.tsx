@@ -17,9 +17,9 @@ const Hero = () => (
         Know what to fix on your website next
       </h1>
       <p className="mx-auto mt-5 max-w-2xl text-md text-balance text-(--text-secondary) sm:text-lg">
-        FlowPilot is being built to audit websites on a schedule and turn the
-        results into prioritised recommendations. You can add your websites
-        today.
+        FlowPilot audits your websites on a schedule. Each report scores SEO,
+        performance, accessibility and technical health, and starts with the
+        most urgent problem.
       </p>
       <div className="mt-7">
         <SessionActions />

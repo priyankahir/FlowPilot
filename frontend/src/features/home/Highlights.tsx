@@ -42,8 +42,8 @@ const Highlights = () => (
   <section aria-labelledby="highlights">
     <SectionHeading
       id="highlights"
-      title="Ready to use today"
-      text="While the audits are being built, all of this already works."
+      title="Made for everyday use"
+      text="Small things that make looking after websites easier."
     />
     <ul className="mt-8 grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-6">
       {HIGHLIGHTS.map(({ title, text, Picture, isWide }) => (
