@@ -14,9 +14,8 @@ export type AdminAudit = PublicRun & {
   website: { name: string; url: string };
   user: Person;
 };
-export type AdminPayment = PublicPayment & { user: Person };
+type AdminPayment = PublicPayment & { user: Person };
 
-/** Audits of everybody, without their reports. */
 export async function listAllAudits(
   filter: AuditFilter,
   query: PageQuery,

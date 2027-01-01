@@ -8,6 +8,7 @@ import { listActions } from "./admin-action.service.js";
 import {
   type ChangePlanInput,
   type ChangeWebsiteInput,
+  type InviteUserInput,
   parseActivityFilter,
   parseAuditFilter,
   parsePaymentFilter,
@@ -16,6 +17,7 @@ import {
   type UpdateUserInput,
 } from "./admin.validation.js";
 import * as changeUserService from "./change-user.service.js";
+import * as invitationService from "./invitation.service.js";
 import * as recordsService from "./records.service.js";
 import * as statsService from "./stats.service.js";
 import * as userAdminService from "./user-admin.service.js";
@@ -34,6 +36,22 @@ export const listUsers: RequestHandler = async (req, res) => {
     parsePageQuery(req.query),
   );
   res.json(successBody(page));
+};
+
+export const inviteUser: RequestHandler = async (req, res) => {
+  const invitation = await invitationService.inviteUser(
+    getAuth(req).userId,
+    req.body as InviteUserInput,
+  );
+  res.status(201).json(successBody(invitation, "User created"));
+};
+
+export const renewInvitation: UserHandler = async (req, res) => {
+  const invitation = await invitationService.renewInvitation(
+    getAuth(req).userId,
+    req.params.userId,
+  );
+  res.status(201).json(successBody(invitation, "Invitation created"));
 };
 
 export const getUser: UserHandler = async (req, res) => {

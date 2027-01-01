@@ -1,13 +1,10 @@
 import mongoose, { Schema, type Types } from "mongoose";
 
-/** Events that were handled. The unique index makes a repeated delivery harmless. */
-export type WebhookEventRecord = {
+type WebhookEventRecord = {
   provider: string;
   eventId: string;
   type: string;
-  /** Of payments. */
   gatewayOrderId?: string;
-  /** Of changes to a subscription. */
   userId?: Types.ObjectId;
 };
 

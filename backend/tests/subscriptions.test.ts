@@ -29,6 +29,7 @@ describe("plans", () => {
             maxWebsites: 1,
             minAuditIntervalMinutes: 1440,
             hasAiRecommendations: false,
+            aiQuestionsPerDay: 0,
             hasPriorityProcessing: false,
           },
           {
@@ -36,6 +37,7 @@ describe("plans", () => {
             maxWebsites: 10,
             minAuditIntervalMinutes: 60,
             hasAiRecommendations: true,
+            aiQuestionsPerDay: 20,
             hasPriorityProcessing: false,
           },
           {
@@ -43,6 +45,7 @@ describe("plans", () => {
             maxWebsites: null,
             minAuditIntervalMinutes: 15,
             hasAiRecommendations: true,
+            aiQuestionsPerDay: 100,
             hasPriorityProcessing: true,
           },
         ],

@@ -2,6 +2,7 @@ import { Types } from "mongoose";
 import type request from "supertest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { PublicAdminAction } from "../src/modules/admin/admin-action.service.js";
+import type { Invitation } from "../src/modules/admin/invitation.service.js";
 import type { AdminAudit } from "../src/modules/admin/records.service.js";
 import { getStats, type Stats } from "../src/modules/admin/stats.service.js";
 import type {
@@ -22,6 +23,7 @@ import {
   post,
   setPlan,
   signUpWithPlan,
+  uniqueEmail,
   useDatabase,
 } from "./helpers/api.js";
 
@@ -41,6 +43,8 @@ async function signUpAdmin() {
   await UserModel.updateOne({ _id: account.userId }, { role: "admin" });
   return account;
 }
+
+const INVITED = { name: "New Person", role: "admin" };
 
 let admin: Awaited<ReturnType<typeof signUpAdmin>>;
 beforeEach(async () => {
@@ -116,10 +120,12 @@ describe("access", () => {
       change(userId, { role: "admin" }, client),
       send("put", `/users/${userId}/plan`, { plan: "free" }, client),
       send("post", `/users/${userId}/sign-out`, {}, client),
+      send("post", "/users", INVITED, client),
+      send("post", `/users/${userId}/invitation`, {}, client),
       send("patch", `/websites/${website.id}`, { status: "paused" }, client),
       send("post", `/websites/${website.id}/audits`, {}, client),
     ]);
-    expect(answers.map(({ status }) => status)).toEqual(Array(5).fill(403));
+    expect(answers.map(({ status }) => status)).toEqual(Array(7).fill(403));
     expect((await post("/admin/users")).status).toBe(401);
   });
 
@@ -185,7 +191,7 @@ describe("statistics", () => {
       failed: 1,
     });
     expect(stats.previous).toMatchObject({ payments: 1, completed: 0 });
-    expect(stats.plans).toEqual([
+    expect(stats.plans).toMatchObject([
       { id: "free", users: expect.any(Number) as number },
       { id: "pro", users: 1 },
       { id: "business", users: 0 },
@@ -197,6 +203,26 @@ describe("statistics", () => {
       { date: "2100-03-15", completed: 1, failed: 0 },
     ]);
     expect(stats.days.at(-4)).toMatchObject({ revenue: 999_00, payments: 1 });
+  });
+
+  it("counts the purchases of every plan, but not unpaid orders", async () => {
+    const { userId } = await signUpWithPlan();
+    const before = await getStats();
+    const unpaid = 1_000_000_000_00;
+    await addPayment(userId);
+    await addPayment(userId);
+    await addPayment(userId, { status: "created", amount: unpaid });
+
+    const { plans } = await getStats();
+    const sold = (stats: Stats["plans"]) =>
+      stats.find(({ id }) => id === "pro");
+    const purchases = sold(plans)!.purchases - sold(before.plans)!.purchases;
+    const revenue = sold(plans)!.revenue - sold(before.plans)!.revenue;
+    // Other test files may sell plans at the same time.
+    expect(purchases).toBeGreaterThanOrEqual(2);
+    expect(revenue).toBeGreaterThanOrEqual(2 * 999_00);
+    expect(revenue).toBeLessThan(unpaid);
+    expect(plans[0]).toMatchObject({ id: "free", purchases: 0, revenue: 0 });
   });
 
   it("are what the address answers with", async () => {
@@ -229,6 +255,7 @@ describe("the list of users", () => {
       email: expect.any(String) as string,
       role: "user",
       isActive: true,
+      isInvited: false,
       createdAt: expect.any(String) as string,
       planId: "pro",
       websiteCount: 2,
@@ -328,6 +355,97 @@ describe("one user", () => {
     await setPlan(userId, "pro");
     await change(userId, { isActive: true, name: "Other" }).expect(200);
     expect((await UserModel.findById(userId).orFail()).name).toBe("Test User");
+  });
+});
+
+describe("somebody who is invited", () => {
+  const invite = async (role: string) => {
+    const email = uniqueEmail();
+    const response = await send("post", "/users", { ...INVITED, email, role });
+    expect(response.status).toBe(201);
+    const invitation = (response.body as { data: Invitation }).data;
+    return { ...invitation, email };
+  };
+  const choosePassword = (url: string) =>
+    post("/auth/reset-password", {
+      token: new URL(url).searchParams.get("token"),
+      password: PASSWORD,
+    });
+
+  it.each(["user", "admin"])(
+    "chooses a password and joins as %s",
+    async (role) => {
+      const { userId, url, email } = await invite(role);
+      const signIn = () => post("/auth/login", { email, password: PASSWORD });
+      expect((await signIn()).status).toBe(401);
+      expect(await read<AdminUserDetails>(`/users/${userId}`)).toMatchObject({
+        role,
+        isInvited: true,
+      });
+
+      expect((await choosePassword(url)).status).toBe(200);
+      expect((await choosePassword(url)).status).toBe(400);
+      expect((await signIn()).body).toMatchObject({ data: { role } });
+      expect(await read<AdminUserDetails>(`/users/${userId}`)).toMatchObject({
+        isInvited: false,
+      });
+      expect(await readActivity(userId)).toEqual([["user_invited", role]]);
+    },
+  );
+
+  it("gets a new link only until there is a password", async () => {
+    const { userId, url } = await invite("user");
+    const path = `/users/${userId}/invitation`;
+    const renewed = await send("post", path).expect(201);
+    expect((await choosePassword(url)).status).toBe(400);
+
+    const { url: newUrl } = (renewed.body as { data: Invitation }).data;
+    expect((await choosePassword(newUrl)).status).toBe(200);
+    const late = await send("post", path);
+    expect([late.status, codeOf(late)]).toEqual([409, "ALREADY_JOINED"]);
+  });
+
+  it("needs an address that is free, a name and a known role", async () => {
+    const { email } = await invite("user");
+    const taken = await send("post", "/users", { ...INVITED, email });
+    expect([taken.status, codeOf(taken)]).toEqual([409, "EMAIL_TAKEN"]);
+    const body = { ...INVITED, email: uniqueEmail() };
+    await send("post", "/users", { ...body, role: "owner" }).expect(422);
+    await send("post", "/users", { ...body, name: " " }).expect(422);
+  });
+});
+
+describe("an admin", () => {
+  it("has every feature, and neither buys nor gets a plan", async () => {
+    const own = await admin.client.get("/api/v1/subscriptions/me").expect(200);
+    expect(own.body).toMatchObject({
+      data: {
+        plan: { name: "Admin access", maxWebsites: null },
+        currentPeriodEnd: null,
+      },
+    });
+    for (const response of [
+      await post("/payments/orders", { plan: "business" }, admin.client),
+      await send("put", `/users/${admin.userId}/plan`, { plan: "free" }),
+    ]) {
+      expect(response.status).toBe(409);
+      expect(codeOf(response)).toBe("ADMIN_HAS_NO_PLAN");
+    }
+  });
+
+  it("is not counted with the customers, and returns to them with the plan", async () => {
+    const { userId } = await signUpWithPlan("pro");
+    const readPlan = async () =>
+      (await read<AdminUserDetails>(`/users/${userId}`)).planId;
+    const isListed = async () =>
+      (
+        await read<Page<AdminUser>>("/users?plan=pro&pageSize=100")
+      ).results.some(({ id }) => id === userId);
+
+    await change(userId, { role: "admin" }).expect(200);
+    expect([await readPlan(), await isListed()]).toEqual([null, false]);
+    await change(userId, { role: "user" }).expect(200);
+    expect([await readPlan(), await isListed()]).toEqual(["pro", true]);
   });
 });
 

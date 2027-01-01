@@ -11,7 +11,6 @@ const baseOptions: CookieOptions = {
   secure: env.NODE_ENV === "production",
 };
 const accessOptions: CookieOptions = { ...baseOptions, path: "/" };
-// Sent only where it is needed, so other endpoints never receive it.
 const refreshOptions: CookieOptions = { ...baseOptions, path: "/api/v1/auth" };
 
 export type AuthTokens = { accessToken: string; refreshToken: string };

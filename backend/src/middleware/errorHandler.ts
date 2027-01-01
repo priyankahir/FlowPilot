@@ -8,7 +8,6 @@ export const notFoundHandler: RequestHandler = (_req, _res, next) => {
   next(new AppError(404, ErrorCode.NOT_FOUND, "Resource not found"));
 };
 
-/** Errors raised by Express and its body parsers carry a 4xx status. */
 const getClientErrorStatus = (error: unknown): number | undefined => {
   if (!(error instanceof Error) || !("status" in error)) return undefined;
   const { status } = error;

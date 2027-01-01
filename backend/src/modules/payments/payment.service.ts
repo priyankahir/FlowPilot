@@ -22,6 +22,7 @@ import {
   activatePlan,
   applyDowngrade,
 } from "../subscriptions/subscription.service.js";
+import { isAdmin } from "../users/user.service.js";
 import {
   type Payment,
   type PaymentDocument,
@@ -58,11 +59,17 @@ const orderClosed = () =>
     "This order can no longer be paid. Please start again.",
   );
 
-/** Returns the open order when there already is one for this plan and price. */
 export async function createOrder(
   userId: string,
   { plan }: CreateOrderInput,
 ): Promise<PublicPayment> {
+  if (await isAdmin(userId)) {
+    throw new AppError(
+      409,
+      ErrorCode.ADMIN_HAS_NO_PLAN,
+      "Admins have every feature and do not need a plan",
+    );
+  }
   const { plan: currentPlan } = await getEntitlements(userId);
   if (getPlansAbove(plan).some((id) => id === currentPlan.id)) {
     throw new AppError(
@@ -98,7 +105,6 @@ export async function createOrder(
   }
 }
 
-/** The customer's step on the provider's page, which the simulation replaces. */
 export async function payAtSimulatedCheckout(
   userId: string,
   { orderId, outcome }: SimulatedCheckoutInput,
@@ -148,7 +154,6 @@ async function settleOrder(
   return settled ? "already-settled" : "closed";
 }
 
-/** The browser's confirmation after checkout. */
 export async function confirmPayment(
   userId: string,
   confirmation: PaymentConfirmation,
@@ -200,7 +205,6 @@ async function applyEvent(
       return;
     }
     case "payment.failed":
-      // The plan stays as it is, and the order stays open for another try.
       return;
     case "subscription.changed":
     case "subscription.cancelled":

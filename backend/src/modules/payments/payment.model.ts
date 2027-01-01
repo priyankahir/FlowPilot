@@ -1,9 +1,8 @@
 import mongoose, { type HydratedDocument, Schema, type Types } from "mongoose";
 import { PAID_PLAN_IDS, type PaidPlanId } from "../subscriptions/plans.js";
 
-/** Created orders can still be paid. Starting another one cancels them. */
 export const PAYMENT_STATUSES = ["created", "paid", "cancelled"] as const;
-export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
+type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
 
 export type Payment = {
   userId: Types.ObjectId;

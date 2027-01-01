@@ -1,4 +1,4 @@
-import type { AccumulatorOperator, Model } from "mongoose";
+import type { AccumulatorOperator, Model, Types } from "mongoose";
 import { AuditRunModel } from "../audits/audit-run.model.js";
 import { PaymentModel } from "../payments/payment.model.js";
 import { CURRENCY, PLAN_IDS, type PlanId } from "../subscriptions/plans.js";
@@ -19,6 +19,8 @@ type Totals = {
 };
 type Day = { date: string } & Totals;
 
+type PlanSales = { purchases: number; revenue: number };
+
 export type Stats = {
   currency: string;
   users: {
@@ -27,14 +29,11 @@ export type Stats = {
     deactivated: number;
     admins: number;
   };
-  /** From the lowest plan to the highest. */
-  plans: { id: PlanId; users: number }[];
+  plans: ({ id: PlanId; users: number } & PlanSales)[];
   websites: { total: number; active: number };
   queue: { waiting: number; running: number };
-  /** The last 30 days in UTC, today last. */
   days: Day[];
   current: Totals;
-  /** The 30 days before, to compare with. */
   previous: Totals;
 };
 
@@ -62,7 +61,6 @@ const sumDays = (days: Day[]): Totals =>
 
 type Measures = Record<string, AccumulatorOperator>;
 
-/** One entry for each day on which something happened. */
 async function groupByDay<T>(
   model: Model<T>,
   dateField: string,
@@ -86,7 +84,6 @@ const countStatus = (status: string) => ({
   $sum: { $cond: [{ $eq: ["$status", status] }, 1, 0] },
 });
 
-/** Days on which nothing happened are part of the answer, so a gap can be seen. */
 async function readDays(now: Date): Promise<Day[]> {
   const today = Date.parse(toDate(now.getTime()));
   const firstDay = today - (2 * PERIOD_DAYS - 1) * DAY_MS;
@@ -115,35 +112,53 @@ async function readDays(now: Date): Promise<Day[]> {
   });
 }
 
-async function countPaidPlans(now: Date): Promise<Map<PlanId, number>> {
+async function countPaidPlans(
+  now: Date,
+  adminIds: Types.ObjectId[],
+): Promise<Map<PlanId, number>> {
   const groups = await SubscriptionModel.aggregate<{
     _id: PlanId;
     users: number;
   }>([
-    { $match: { currentPeriodEnd: { $gt: now } } },
+    { $match: { currentPeriodEnd: { $gt: now }, userId: { $nin: adminIds } } },
     { $group: { _id: "$plan", users: { $sum: 1 } } },
   ]);
   return new Map(groups.map(({ _id, users }) => [_id, users]));
 }
 
-/** The state of the whole service on one page. */
+async function sumSales(): Promise<Map<PlanId, PlanSales>> {
+  const groups = await PaymentModel.aggregate<{ _id: PlanId } & PlanSales>([
+    { $match: { status: "paid", currency: CURRENCY } },
+    {
+      $group: {
+        _id: "$plan",
+        purchases: { $sum: 1 },
+        revenue: { $sum: "$amount" },
+      },
+    },
+  ]);
+  return new Map(groups.map(({ _id, ...sales }) => [_id, sales]));
+}
+
 export async function getStats(now = new Date()): Promise<Stats> {
+  const admins = await UserModel.find({ role: "admin" }).select("_id");
+  const adminIds = admins.map(({ _id }) => _id);
   const [
     days,
     plans,
+    sales,
     total,
     deactivated,
-    admins,
     websiteTotal,
     activeWebsites,
     waiting,
     running,
   ] = await Promise.all([
     readDays(now),
-    countPaidPlans(now),
+    countPaidPlans(now, adminIds),
+    sumSales(),
     UserModel.countDocuments(),
     UserModel.countDocuments({ isActive: false }),
-    UserModel.countDocuments({ role: "admin" }),
     WebsiteModel.estimatedDocumentCount(),
     WebsiteModel.countDocuments({ status: "active" }),
     AuditRunModel.countDocuments({ status: "pending" }),
@@ -152,12 +167,23 @@ export async function getStats(now = new Date()): Promise<Stats> {
 
   // Nothing is stored for Free: everybody without a paid plan is on it.
   const paidUsers = [...plans.values()].reduce((sum, n) => sum + n, 0);
-  plans.set("free", total - paidUsers);
+  plans.set("free", total - admins.length - paidUsers);
 
   return {
     currency: CURRENCY,
-    users: { total, active: total - deactivated, deactivated, admins },
-    plans: PLAN_IDS.map((id) => ({ id, users: plans.get(id) ?? 0 })),
+    users: {
+      total,
+      active: total - deactivated,
+      deactivated,
+      admins: admins.length,
+    },
+    plans: PLAN_IDS.map((id) => ({
+      id,
+      users: plans.get(id) ?? 0,
+      purchases: 0,
+      revenue: 0,
+      ...sales.get(id),
+    })),
     websites: { total: websiteTotal, active: activeWebsites },
     queue: { waiting, running },
     days: days.slice(PERIOD_DAYS),

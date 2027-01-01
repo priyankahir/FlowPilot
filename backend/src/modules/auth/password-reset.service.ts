@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+import mongoose, { type ClientSession, type Types } from "mongoose";
 import { env } from "../../config/env.js";
 import { ErrorCode } from "../../constants/errorCodes.js";
 import { sendPasswordResetEmail } from "../../integrations/email/email.service.js";
@@ -12,25 +12,33 @@ import { revokeAllUserSessions } from "./refresh-session.service.js";
 
 const RESET_TOKEN_TTL_MS = 30 * 60 * 1000;
 
+export async function createPasswordLink(
+  userId: Types.ObjectId,
+  expiresAt: Date,
+  session?: ClientSession,
+): Promise<URL> {
+  const token = createRandomToken();
+  await PasswordResetTokenModel.deleteMany({ userId }, { session });
+  await PasswordResetTokenModel.create(
+    [{ userId, tokenHash: hashToken(token), expiresAt }],
+    { session },
+  );
+
+  const url = new URL("/reset-password", env.FRONTEND_ORIGIN);
+  url.searchParams.set("token", token);
+  return url;
+}
+
 /** Does nothing for unknown addresses. The caller must not reveal which case it was. */
 export async function requestPasswordReset(email: string): Promise<void> {
   const user = await UserModel.findOne({ email, isActive: true });
   if (!user) return;
 
-  const token = createRandomToken();
-  await PasswordResetTokenModel.deleteMany({ userId: user._id });
-  await PasswordResetTokenModel.create({
-    userId: user._id,
-    tokenHash: hashToken(token),
-    expiresAt: new Date(Date.now() + RESET_TOKEN_TTL_MS),
-  });
-
-  const resetUrl = new URL("/reset-password", env.FRONTEND_ORIGIN);
-  resetUrl.searchParams.set("token", token);
-  await sendPasswordResetEmail(user.email, resetUrl.href);
+  const expiresAt = new Date(Date.now() + RESET_TOKEN_TTL_MS);
+  const link = await createPasswordLink(user._id, expiresAt);
+  await sendPasswordResetEmail(user.email, link.href);
 }
 
-/** Uses up the token, changes the password and signs out every device, or does none of it. */
 export async function resetPassword({
   token,
   password,

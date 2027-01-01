@@ -20,7 +20,7 @@ import { recordAction } from "./admin-action.service.js";
 import type { ChangeWebsiteInput, WebsiteFilter } from "./admin.validation.js";
 import { findPeople, type Person } from "./find-people.js";
 
-export type AdminWebsite = PublicWebsite & { user: Person };
+type AdminWebsite = PublicWebsite & { user: Person };
 
 export async function listAllWebsites(
   { search, status }: WebsiteFilter,
@@ -47,7 +47,6 @@ export async function listAllWebsites(
   return toPage(results, total, query);
 }
 
-/** Nothing runs for a deactivated account, so nothing can be started for it either. */
 async function findUsableWebsite(websiteId: string): Promise<WebsiteDocument> {
   const website = await findWebsite(websiteId);
   if (!website) {
@@ -63,7 +62,6 @@ async function findUsableWebsite(websiteId: string): Promise<WebsiteDocument> {
   return website;
 }
 
-/** The limits of the owner's plan still count when a website is resumed. */
 export async function changeWebsite(
   adminId: string,
   websiteId: string,
@@ -83,7 +81,6 @@ export async function changeWebsite(
   return website;
 }
 
-/** Does not wait for the interval of the plan, so a failure can be looked into at once. */
 export async function auditWebsite(
   adminId: string,
   websiteId: string,

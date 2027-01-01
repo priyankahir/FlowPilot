@@ -25,7 +25,6 @@ export const createGlobalRateLimiter = (limit = env.RATE_LIMIT_PER_MINUTE) =>
     limit,
   });
 
-/** Slows down guessing and mass sign-up from one address. */
 export const createAuthRateLimiter = (
   limit = env.AUTH_RATE_LIMIT_PER_15_MINUTES,
 ) =>
@@ -34,7 +33,6 @@ export const createAuthRateLimiter = (
     limit,
   });
 
-/** Protects one account from guesses spread over many addresses. Needs a validated body. */
 export const createLoginFailureLimiter = (limit = 10) =>
   createLimiter("Too many failed sign-ins. Please try again in 15 minutes.", {
     windowMs: FIFTEEN_MINUTES_MS,

@@ -1,7 +1,6 @@
 import mongoose, { Schema, type Types } from "mongoose";
 
-/** One document per sign-in. Its token hash is replaced on every refresh. */
-export type RefreshSession = {
+type RefreshSession = {
   _id: string;
   userId: Types.ObjectId;
   tokenHash: string;

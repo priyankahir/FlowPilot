@@ -15,10 +15,6 @@ import type { DowngradeInput } from "./subscription.validation.js";
 const DAY_MS = 24 * 60 * 60 * 1000;
 const PERIOD_MS = PERIOD_DAYS * DAY_MS;
 
-/**
- * Starts a paid period. Buying the current plan again adds to the days that are
- * left. Another plan starts today, without the remaining days of the old one.
- */
 export async function activatePlan(
   userId: Types.ObjectId,
   plan: PaidPlanId,
@@ -43,7 +39,6 @@ export async function activatePlan(
   );
 }
 
-/** Any plan, without a payment and from today on. Only for admins. */
 export async function setPlan(
   userId: Types.ObjectId,
   choice: { plan: "free" } | { plan: PaidPlanId; days: number },
@@ -70,10 +65,8 @@ export async function setPlan(
 }
 
 /**
- * Moves to a lower plan, or returns false if there is nothing to do. The request of
- * the user and the webhook both end here. All conditions are part of the update:
- * a repeated message changes nothing, a plan is never raised, and a message that
- * comes late does not end a period that was paid for after it.
+ * Used by the request of the user and by the webhook. The conditions make it safe to
+ * repeat: a plan is never raised, and a late message does not end a newer period.
  */
 export async function applyDowngrade(
   userId: string,
@@ -95,7 +88,6 @@ export async function applyDowngrade(
   return matchedCount > 0;
 }
 
-/** Takes effect immediately. */
 export async function downgrade(
   userId: string,
   { plan }: DowngradeInput,
