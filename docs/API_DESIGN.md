@@ -71,6 +71,10 @@ Paginated lists take `?page=1&pageSize=10` and return `data: { results, page, pa
 | GET | `/websites/:websiteId/audits` | Owner. Audits, newest first, paginated |
 | POST | `/websites/:websiteId/audits` | Owner. 202 with the new audit. 409 `AUDIT_RUNNING`, 409 `WEBSITE_PAUSED`, 429 `AUDIT_TOO_SOON` before the shortest interval of the plan has passed |
 | GET | `/audits/:auditId` | Owner. The audit with `website` and `report`, which is null until it is completed |
+| GET | `/recommendations/:auditId` | Owner. What was written stays readable after the plan has ended |
+| POST | `/recommendations/:auditId` | Owner on a plan with AI. Starts them after a failure or an upgrade. 202, 409 `RECOMMENDATIONS_EXIST`, 409 `NOTHING_TO_IMPROVE`, 403 `PLAN_LIMIT_REACHED`, 503 `AI_UNAVAILABLE` without a key |
+| POST | `/recommendations/:auditId/rewrite` | Owner on a plan with AI. Another version, three times at most. 202, 409 `REWRITE_NOT_ALLOWED`, 403 `PLAN_LIMIT_REACHED`, 503 `AI_UNAVAILABLE` |
+| PATCH | `/recommendations/:auditId/items/:itemId` | Owner. `{ isDone }` marks a recommendation |
 
 Register, login, refresh, change password and `/users/me` return `data: { id, name, email, role }`. Tokens travel only in cookies.
 
@@ -78,11 +82,11 @@ A website is `{ id, name, url, status, isPausedByPlan, auditIntervalMinutes, nex
 
 An audit is `{ id, websiteId, trigger, status, attempts, overallScore, failureReason, createdAt, finishedAt, retryAt }`, with `pending`, `processing`, `completed` or `failed` as status. A report is `{ overallScore, categoryScores, checks, issues, pages, scoringVersion }`.
 
+Recommendations are `{ availability, status, failureReason, retryAt, rewritesLeft, summary, scoreGain, items }`. `availability` is `available`, `not_in_plan` or `not_configured`. `status` is null if none were requested. `items` keeps the current version while another one is written. `scoreGain` is the number of points for everything together, and each item has its own. The fields of an item are in [AI_INTEGRATION.md](AI_INTEGRATION.md#recommendation).
+
 ### Planned
 
 | Method | Path | Access |
 | --- | --- | --- |
-| GET | `/recommendations/:auditId` | Owner on a plan with AI |
-| POST | `/recommendations/:auditId/retry` | Owner on a plan with AI |
 | GET | `/admin/stats`, `/admin/users`, `/admin/users/:userId` | Admin |
 | PATCH | `/admin/users/:userId` | Admin |

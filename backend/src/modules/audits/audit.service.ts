@@ -1,3 +1,4 @@
+import type { Types } from "mongoose";
 import { logger } from "../../config/logger.js";
 import { ErrorCode } from "../../constants/errorCodes.js";
 import { AppError } from "../../utils/AppError.js";
@@ -36,6 +37,10 @@ export type PublicReport = Pick<
   | "pages"
   | "scoringVersion"
 >;
+
+/** Reports from before the AI recommendations have no summaries. */
+export type DetailedReport = PublicReport &
+  Partial<Pick<AuditReport, "pageSummaries">>;
 
 export type AuditDetails = PublicRun & {
   website: { id: string; name: string; url: string };
@@ -115,19 +120,41 @@ export async function listAudits(
   return toPage(runs.map(toPublicRun), total, query);
 }
 
+export async function getOwnRun(
+  userId: string,
+  auditId: string,
+): Promise<AuditRunDocument> {
+  const run = await AuditRunModel.findOne({ _id: auditId, userId });
+  if (!run) throw new AppError(404, ErrorCode.NOT_FOUND, "Audit not found");
+  return run;
+}
+
+const PUBLIC_FIELDS =
+  "-_id overallScore categoryScores checks issues pages scoringVersion";
+
+/** Null until the run is completed. */
+const findReport = (auditRunId: Types.ObjectId) =>
+  AuditReportModel.findOne({ auditRunId })
+    .select(PUBLIC_FIELDS)
+    .lean<PublicReport>();
+
+/** With what the pages are about. Not for the browser. */
+export const findDetailedReport = (
+  auditRunId: Types.ObjectId,
+): Promise<DetailedReport | null> =>
+  AuditReportModel.findOne({ auditRunId })
+    .select(`${PUBLIC_FIELDS} pageSummaries`)
+    .lean<DetailedReport>()
+    .exec();
+
 export async function getAudit(
   userId: string,
   auditId: string,
 ): Promise<AuditDetails> {
-  const run = await AuditRunModel.findOne({ _id: auditId, userId });
-  if (!run) throw new AppError(404, ErrorCode.NOT_FOUND, "Audit not found");
+  const run = await getOwnRun(userId, auditId);
   const [website, report] = await Promise.all([
     getOwnWebsite(userId, run.websiteId),
-    AuditReportModel.findOne({ auditRunId: run._id })
-      .select(
-        "-_id overallScore categoryScores checks issues pages scoringVersion",
-      )
-      .lean<PublicReport>(),
+    findReport(run._id),
   ]);
   return {
     ...toPublicRun(run),

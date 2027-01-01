@@ -39,7 +39,9 @@ const toPage = (resource: Resource): CrawledPage => ({
   responseTimeMs: resource.responseTimeMs,
   sizeBytes: resource.sizeBytes,
   ...(isOk(resource) &&
-    isHtml(resource) && { content: parsePage(resource.body) }),
+    isHtml(resource) && {
+      content: parsePage(resource.body, resource.contentType),
+    }),
 });
 
 /** An audit needs the home page, so every problem with it ends the audit. */

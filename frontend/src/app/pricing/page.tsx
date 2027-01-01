@@ -38,8 +38,7 @@ const PricingPage = async () => {
           Plans for one website or many
         </h1>
         <p className="mx-auto max-w-xl text-md text-(--text-secondary-strong)">
-          Payments are simulated: you can try every plan and no money moves. AI
-          recommendations are still being built.
+          Payments are simulated: you can try every plan and no money moves.
         </p>
       </div>
       <HydrationBoundary state={dehydrate(queryClient)}>

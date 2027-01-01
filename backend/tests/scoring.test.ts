@@ -4,7 +4,10 @@ import type {
   CrawledSite,
 } from "../src/modules/audits/engine/crawl.js";
 import type { PageContent } from "../src/modules/audits/engine/parse-page.js";
-import { scoreSite } from "../src/modules/audits/engine/score-site.js";
+import {
+  getScoreGain,
+  scoreSite,
+} from "../src/modules/audits/engine/score-site.js";
 
 const content: PageContent = {
   title: "Handmade shoes from Jaipur",
@@ -15,6 +18,7 @@ const content: PageContent = {
   imagesWithoutAlt: 0,
   hasStructuredData: true,
   hrefs: [],
+  summary: { headings: [], text: "", imagesWithoutAlt: [] },
 };
 const page = (
   changes: Partial<PageContent> = {},
@@ -104,4 +108,14 @@ it.each([
   const result = score({ pages: [page(changes)] });
   expect(result.checks.find(({ id }) => id === check)?.score).toBe(expected);
   expect(result.issues.map((issue) => issue.check)).toEqual([check]);
+});
+
+it("says how many points the solved problems would give", () => {
+  const { checks, overallScore } = score({
+    hasSitemap: false,
+    isHttps: false,
+  });
+  expect(getScoreGain(checks, [])).toBe(0);
+  expect(getScoreGain(checks, ["https"])).toBe(10);
+  expect(getScoreGain(checks, ["https", "sitemap"])).toBe(100 - overallScore);
 });

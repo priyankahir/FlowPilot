@@ -28,6 +28,12 @@ const envSchema = z.object({
   JWT_ACCESS_SECRET: secret,
   PAYMENT_KEY_SECRET: secret,
   PAYMENT_WEBHOOK_SECRET: secret,
+  /** Empty or missing switches the AI recommendations off. */
+  GEMINI_API_KEY: z.string().trim().optional(),
+  GEMINI_MODEL: z
+    .string()
+    .regex(/^[\w.-]+$/, "must be the name of a model")
+    .default("gemini-3.5-flash-lite"),
 });
 
 export type Env = z.infer<typeof envSchema>;

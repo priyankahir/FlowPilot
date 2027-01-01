@@ -11,7 +11,7 @@ erDiagram
   User ||--o{ Website : owns
   Website ||--o{ AuditRun : has
   AuditRun ||--o| AuditReport : produces
-  AuditReport ||--o| AIRecommendation : receives
+  AuditReport ||--o| RecommendationSet : receives
 ```
 
 ## Collections
@@ -24,10 +24,10 @@ erDiagram
 | `subscriptions` | userId, plan (pro or business), currentPeriodStart, currentPeriodEnd | unique `userId` |
 | `payments` | userId, plan, amount (minor units), currency, status (created, paid or cancelled), gatewayOrderId, gatewayPaymentId, paidAt | unique `gatewayOrderId`; unique partial `gatewayPaymentId`; unique partial `userId` where status is created; `userId, createdAt desc` |
 | `websites` | userId, name, url, urlKey, status (active or paused), pausedByPlan, auditIntervalMinutes, nextAuditAt, latestScore, lastAuditedAt | unique `userId, urlKey`; `userId, createdAt desc`; `status, nextAuditAt` |
-| `auditRuns` | websiteId, userId, trigger (scheduled or manual), status, scheduledFor, dueAt, attempts, startedAt, finishedAt, failureReason, overallScore. With AI: aiStatus | unique partial `websiteId` where status is pending or processing; unique partial `websiteId, scheduledFor`; `websiteId, createdAt desc`; `status, dueAt` |
-| `auditReports` | auditRunId, websiteId, userId, overallScore, categoryScores, checks, issues, pages, scoringVersion | unique `auditRunId`; `websiteId, createdAt desc` |
+| `auditRuns` | websiteId, userId, trigger (scheduled or manual), status, scheduledFor, dueAt, attempts, startedAt, finishedAt, failureReason, overallScore | unique partial `websiteId` where status is pending or processing; unique partial `websiteId, scheduledFor`; `websiteId, createdAt desc`; `status, dueAt` |
+| `auditReports` | auditRunId, websiteId, userId, overallScore, categoryScores, checks, issues, pages, pageSummaries, scoringVersion | unique `auditRunId`; `websiteId, createdAt desc` |
 | `agendaJobs` | Owned by Agenda, see [BACKGROUND_JOBS.md](BACKGROUND_JOBS.md) | Created by Agenda |
-| `aiRecommendations` | auditReportId, websiteId, userId, items, provider, model, inputTokens, outputTokens | unique `auditReportId` |
+| `aiRecommendations` | auditRunId, websiteId, userId, status, dueAt, attempts, startedAt, failureReason, summary, items, rewrites, problemsHash, provider, modelName, inputTokens, outputTokens | unique `auditRunId`; `status, dueAt`; `websiteId, problemsHash` |
 | `webhookEvents` | provider, eventId, type, gatewayOrderId | unique `provider, eventId` |
 
 ## Rules
