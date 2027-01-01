@@ -19,7 +19,7 @@
 | Request timeout | 10 seconds |
 | Redirects | 5, each destination checked again |
 | Response size | 2 MB after decompression. The rest is not read |
-| Whole audit | 2 minutes |
+| Whole audit | 2 minutes, in a process of its own with 256 MB of memory. A page that keeps the processor busy for longer ends the audit, see [SECURITY.md](../SECURITY.md#pages-that-attack-the-parser) |
 
 Text is read in the encoding that the server or the page names, and as UTF-8 otherwise. URLs are normalised before comparison, so fragments, trailing slashes and tracking parameters do not produce duplicates. Links are taken only from the homepage, which makes endless crawling impossible. The crawler identifies itself as `FlowPilotBot` and obeys `robots.txt`; a disallowed homepage is reported as a clear failure. Without a `robots.txt` everything is allowed; if the server fails to answer for it, the audit is tried later (RFC 9309). An inaccessible internal page becomes an issue and does not stop the audit.
 

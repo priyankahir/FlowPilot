@@ -10,7 +10,7 @@ declare module "vitest" {
   }
 }
 
-const readConfiguredUri = () => {
+export const readConfiguredUri = () => {
   if (process.env.TEST_MONGODB_URI) return process.env.TEST_MONGODB_URI;
   return existsSync(".env")
     ? parseEnv(readFileSync(".env", "utf8")).TEST_MONGODB_URI

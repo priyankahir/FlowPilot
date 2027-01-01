@@ -1,7 +1,23 @@
 import type { NextConfig } from "next";
 import { parseServerEnv } from "./src/config/env";
 
-const { API_ORIGIN } = parseServerEnv(process.env);
+const { API_ORIGIN, SITE_URL } = parseServerEnv(process.env);
+
+/** The Content Security Policy is different for every answer, so src/proxy.ts sets it. */
+const SECURITY_HEADERS = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+  {
+    key: "Permissions-Policy",
+    value: "camera=(), geolocation=(), microphone=(), payment=()",
+  },
+  // Browsers remember it for a year, so only where the public address has HTTPS.
+  ...(SITE_URL.startsWith("https:")
+    ? [{ key: "Strict-Transport-Security", value: "max-age=31536000" }]
+    : []),
+];
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -18,16 +34,7 @@ const nextConfig: NextConfig = {
     ];
   },
   async headers() {
-    return [
-      {
-        source: "/:path*",
-        headers: [
-          { key: "X-Content-Type-Options", value: "nosniff" },
-          { key: "X-Frame-Options", value: "DENY" },
-          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-        ],
-      },
-    ];
+    return [{ source: "/:path*", headers: SECURITY_HEADERS }];
   },
 };
 

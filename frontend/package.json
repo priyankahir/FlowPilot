@@ -12,6 +12,7 @@
     "format-check": "prettier . --check",
     "test": "vitest run",
     "test:watch": "vitest",
+    "e2e": "playwright test",
     "verify": "yarn type-check && yarn lint && yarn format-check && yarn test"
   },
   "engines": {
@@ -37,6 +38,7 @@
     "yup": "^1.7.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",

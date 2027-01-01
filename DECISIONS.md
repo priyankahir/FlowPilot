@@ -86,7 +86,7 @@ Details: [AUTHENTICATION_FLOW.md](docs/AUTHENTICATION_FLOW.md).
 
 **Webhook synchronisation.** The browser callback and the webhook can arrive in either order, or only one may arrive. Both call the same idempotent activation function, which moves a payment from `created` to `paid` with one conditional update. The payment, the plan and the webhook event are saved in one transaction. If anything fails, nothing is saved and the next delivery starts again. Webhook event ids are stored under a unique index.
 
-## Plans and downgrades (Built / Planned)
+## Plans and downgrades (Built)
 
 **One source for limits (Built).** Limits are defined once in `plans.ts`, and one entitlement service answers every plan question: website limit, minimum interval, AI access and job priority. The pricing page describes the limits it receives from the API, so it cannot promise anything else.
 
@@ -159,6 +159,16 @@ See [AI_INTEGRATION.md](docs/AI_INTEGRATION.md).
 **An activity log in the database.** Log files are deleted after some time and only developers read them. Entries keep the plan or the name of the website as it was, because both can change later.
 
 **A chart without a library.** Two charts of 30 days need about 200 lines of SVG and CSS. A library would be the largest part of the page.
+
+## Hardening (Built)
+
+**A nonce instead of `unsafe-inline`.** FlowPilot shows text from websites of strangers and from an AI, so a strict policy is worth its price: pages are rendered on request and cannot be cached by a CDN. They hold no data and render in milliseconds, and the links of the sidebar load them ahead.
+
+**A process for every audit.** A newer parser would not have helped, because deep nesting alone is slow. A limit from outside covers the parser, `robots.txt` and whatever is found next. A thread was tried first, but one that ran out of memory ended the whole worker. Starting a process costs about a second, which nobody waits for.
+
+**Few browser tests.** Rules and edge cases are tested in the API and the components, where a test takes milliseconds. The browser covers what only it can show: the whole way from the form to the worker and back, the cookies and the policy. They use the browser that is installed, and a database of their own.
+
+**API and worker in one service, where hosting is free.** They stay two processes, so nothing in the code knows about it.
 
 ## Scaling to 10,000 users (Planned)
 

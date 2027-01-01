@@ -7,7 +7,7 @@ import { loadRobots, type Robots } from "./robots.js";
 const MAX_INTERNAL_PAGES = 5;
 export const MAX_PAGE_BYTES = 2_000_000;
 const MAX_SITEMAP_BYTES = 500_000;
-const TIME_LIMIT_MS = 120_000;
+export const CRAWL_TIME_LIMIT_MS = 120_000;
 
 export type CrawledPage = {
   url: string;
@@ -97,7 +97,7 @@ async function hasSitemap(
  * Links on those pages are not followed, so a crawl always ends.
  */
 export async function crawlSite(address: string): Promise<CrawledSite> {
-  const signal = AbortSignal.timeout(TIME_LIMIT_MS);
+  const signal = AbortSignal.timeout(CRAWL_TIME_LIMIT_MS);
   const start = new URL(address);
 
   let robots = await loadRobots(start.origin, signal);

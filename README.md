@@ -17,6 +17,11 @@ FlowPilot is a subscription SaaS that audits public websites on a schedule and t
   <img src="docs/images/report-light.png" alt="Audit report with the overall score, four category scores and AI recommendations that compare the current search result with the suggested one">
 </picture>
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/admin-dark.png">
+  <img src="docs/images/admin-light.png" alt="Admin overview with revenue, new users and audits of the last 30 days, users by plan and the state of the service">
+</picture>
+
 ## Status
 
 The project is built in phases, and this README describes only what works today.
@@ -29,6 +34,7 @@ The project is built in phases, and this README describes only what works today.
 | 4. Audits | Websites, SSRF-safe crawler, transparent scoring, scheduled jobs, reports | Done |
 | 5. AI recommendations | An action plan with finished texts for each page, checked by our own code, and the points it is worth | Done |
 | 6. Admin area | Trends and charts, control over users, plans, websites and audits, activity log | Done |
+| 7. Hardening | Content Security Policy, isolated audits, browser tests, CI, deployment guide | Done |
 
 Details are in the [roadmap](docs/IMPLEMENTATION_ROADMAP.md).
 
@@ -68,6 +74,9 @@ The browser only talks to one origin, so cookies stay first-party and CORS is no
 | AI answers that are checked, sent back once with their mistakes, and only then saved | [ask-ai.ts](backend/src/modules/recommendations/ask-ai.ts), [check-fix.ts](backend/src/modules/recommendations/check-fix.ts), [recommendations.test.ts](backend/tests/recommendations.test.ts) |
 | Admin rights asked from the database on every request | [authenticate.ts](backend/src/middleware/authenticate.ts), [change-user.service.ts](backend/src/modules/admin/change-user.service.ts), [admin.test.ts](backend/tests/admin.test.ts) |
 | Admin panel: trends, filters in the address, one dialog for all actions | [frontend/src/features/admin](frontend/src/features/admin) |
+| Strict Content Security Policy with a nonce for every answer | [proxy.ts](frontend/src/proxy.ts), [contentSecurityPolicy.ts](frontend/src/lib/contentSecurityPolicy.ts) |
+| Hostile pages that cannot stop the worker | [crawl-isolated.ts](backend/src/modules/audits/engine/crawl-isolated.ts), [crawl-isolated.test.ts](backend/tests/crawl-isolated.test.ts) |
+| Browser tests from sign-up to the finished audit | [frontend/e2e](frontend/e2e) |
 | Accessible form components | [frontend/src/components/ui/form.tsx](frontend/src/components/ui/form.tsx) |
 | Why each choice was made | [DECISIONS.md](DECISIONS.md) |
 
@@ -78,9 +87,9 @@ The browser only talks to one origin, so cookies stay first-party and CORS is no
 | Frontend | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, TanStack Query, React Hook Form, Yup |
 | Backend  | Node.js, Express 5, TypeScript (ESM), Mongoose 9, Zod, Pino                                  |
 | Database | MongoDB                                                                                      |
-| Testing  | Vitest, Testing Library, Supertest, mongodb-memory-server-core                                  |
+| Testing  | Vitest, Testing Library, Supertest, Playwright, mongodb-memory-server-core                      |
 
-Audits use Agenda for jobs, Axios for requests and Cheerio for reading HTML. Zustand is part of the chosen stack and is installed when a feature needs it.
+Audits use Agenda for jobs, Axios for requests and Cheerio for reading HTML.
 
 ## Prerequisites
 
@@ -145,7 +154,9 @@ Before building for production, set `SITE_URL` in `frontend/.env.local` to the p
 | `yarn start` | Run all production builds |
 | `yarn seed` | Create the demo accounts |
 | `yarn db:local` | Run the bundled database |
+| `yarn start:backend` | Run only the API and the worker, for a host that has the website elsewhere |
 | `yarn verify` | Run every check in both applications |
+| `yarn e2e` | Run the browser tests |
 
 Each part can also be run on its own: `yarn dev` in `backend/` or `frontend/`, and `yarn dev:worker` in `backend/`.
 
@@ -160,6 +171,14 @@ Each part can also be run on its own: `yarn dev` in `backend/` or `frontend/`, a
 | `yarn lint`         | ESLint, warnings fail        |
 | `yarn format-check` | Prettier (`yarn format` fixes) |
 | `yarn test`         | Vitest                       |
+
+### Browser tests
+
+`yarn e2e` builds the website, starts everything on ports 3100 and 4100 with a database of its own, and drives the installed Chrome. `E2E_BROWSER=msedge` takes Edge instead. One test audits `example.com`, so it needs the internet.
+
+`yarn dev` can keep running. The production build is replaced by one for the tests, so run `yarn build` again before `yarn start`.
+
+The same checks are described in [ci.yml](.github/workflows/ci.yml) for GitHub Actions.
 
 ## Demo account
 
@@ -189,4 +208,5 @@ No email is sent. After using "Forgot password?", copy the reset link from the b
 - [Background jobs](docs/BACKGROUND_JOBS.md)
 - [Website audit engine](docs/WEBSITE_AUDIT_ENGINE.md)
 - [AI integration](docs/AI_INTEGRATION.md)
+- [Deployment](docs/DEPLOYMENT.md)
 - [Implementation roadmap](docs/IMPLEMENTATION_ROADMAP.md)

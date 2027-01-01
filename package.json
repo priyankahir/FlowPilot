@@ -10,7 +10,9 @@
     "start": "concurrently --names api,worker,web --prefix-colors blue,cyan,magenta \"yarn --cwd backend start\" \"yarn --cwd backend start:worker\" \"yarn --cwd frontend start\"",
     "seed": "yarn --cwd backend seed",
     "db:local": "yarn --cwd backend db:local",
-    "verify": "yarn --cwd backend verify && yarn --cwd frontend verify"
+    "start:backend": "concurrently --kill-others --names api,worker --prefix-colors blue,cyan \"yarn --cwd backend start\" \"yarn --cwd backend start:worker\"",
+    "verify": "yarn --cwd backend verify && yarn --cwd frontend verify",
+    "e2e": "yarn --cwd frontend e2e"
   },
   "engines": {
     "node": ">=22.13.0"
