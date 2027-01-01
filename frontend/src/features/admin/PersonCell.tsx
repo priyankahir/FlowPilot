@@ -3,7 +3,6 @@ import TextLink from "@/components/common/TextLink";
 import { getAdminUserPath } from "@/constants/routePaths";
 import type { Person } from "./admin.service";
 
-/** Whose website, audit or payment it is, in a table. */
 const PersonCell = ({ user }: { user: Person }) => (
   <span className="flex min-w-0 items-center gap-2.5">
     <Avatar name={user.name} />

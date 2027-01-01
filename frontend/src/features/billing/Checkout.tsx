@@ -11,7 +11,6 @@ import { usePlans, useSubscription } from "./billing.service";
 import OrderSummary from "./OrderSummary";
 import PaymentCard from "./PaymentCard";
 
-/** `planId` comes from the address bar, so it may be anything. */
 const Checkout = ({ planId }: { planId: unknown }) => {
   const plans = usePlans();
   const subscription = useSubscription();

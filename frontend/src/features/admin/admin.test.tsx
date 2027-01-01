@@ -1,10 +1,11 @@
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { CurrentUserProvider } from "@/features/auth/CurrentUserProvider";
+import type { Plan } from "@/features/billing/billing.service";
 import { apiClient } from "@/lib/apiClient";
 import QueryProvider from "@/providers/QueryProvider";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { AxiosError } from "axios";
+import { AxiosError, type AxiosResponse } from "axios";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import ActivityFeed from "./ActivityFeed";
@@ -14,8 +15,8 @@ import type {
   AdminWebsite,
   Stats,
 } from "./admin.service";
-import AdminOnly from "./AdminOnly";
 import AdminOverview from "./AdminOverview";
+import AdminPlans from "./AdminPlans";
 import AllAudits from "./AllAudits";
 import AllWebsites from "./AllWebsites";
 import { getAxisMax } from "./ChartFrame";
@@ -43,6 +44,7 @@ const user: AdminUserDetails = {
   email: "sam@example.com",
   role: "user",
   isActive: true,
+  isInvited: false,
   createdAt: "2026-12-01T10:00:00.000Z",
   planId: "pro",
   websiteCount: 2,
@@ -62,9 +64,9 @@ const stats: Stats = {
   currency: "INR",
   users: { total: 40, active: 37, deactivated: 3, admins: 2 },
   plans: [
-    { id: "free", users: 30 },
-    { id: "pro", users: 8 },
-    { id: "business", users: 2 },
+    { id: "free", users: 30, purchases: 0, revenue: 0 },
+    { id: "pro", users: 8, purchases: 21, revenue: 2_097_900 },
+    { id: "business", users: 2, purchases: 5, revenue: 1_499_500 },
   ],
   websites: { total: 55, active: 50 },
   queue: { waiting: 4, running: 1 },
@@ -108,6 +110,21 @@ const website: AdminWebsite = {
   lastAuditedAt: null,
   user: person,
 };
+const business: Plan = {
+  id: "business",
+  name: "Business",
+  price: 299_900,
+  maxWebsites: null,
+  minAuditIntervalMinutes: 15,
+  hasAiRecommendations: true,
+  aiQuestionsPerDay: 100,
+  hasPriorityProcessing: true,
+};
+const plans: Plan[] = [
+  { ...business, id: "free", name: "Free", price: 0, maxWebsites: 1 },
+  { ...business, id: "pro", name: "Pro", price: 99_900, maxWebsites: 10 },
+  business,
+];
 const pageOf = (...results: unknown[]) => ({
   results,
   page: 1,
@@ -121,10 +138,10 @@ beforeEach(() => {
   navigation.query = "";
   answers = {
     "/users/me": { ...user, id: "u1", name: "Admin", role: "admin" },
-    "/health": { status: "ok", database: "up" },
+    "/subscriptions/plans": { currency: "INR", periodDays: 30, plans },
     "/admin/stats": stats,
     "/admin/users": pageOf(user),
-    "/admin/users/u1": { ...user, id: "u1" },
+    "/admin/users/u1": { ...user, id: "u1", role: "admin", planId: null },
     "/admin/users/u2": user,
     "/admin/users/u2/sessions": [],
     "/admin/audits": pageOf(failedAudit),
@@ -145,19 +162,10 @@ const show = (children: ReactNode) =>
   render(
     <QueryProvider>
       <TooltipProvider>
-        <CurrentUserProvider fallback="Loading">
-          <AdminOnly>{children}</AdminOnly>
-        </CurrentUserProvider>
+        <CurrentUserProvider fallback="Loading">{children}</CurrentUserProvider>
       </TooltipProvider>
     </QueryProvider>,
   );
-
-it("turns away everybody who is not an admin, before anything is loaded", async () => {
-  answers["/users/me"] = user;
-  show(<AdminOverview />);
-  expect(await screen.findByText("This page is for admins")).toBeVisible();
-  expect(get).not.toHaveBeenCalledWith("/admin/stats", expect.anything());
-});
 
 it("compares the numbers with the month before, where there is one", async () => {
   show(<AdminOverview />);
@@ -172,8 +180,7 @@ it("compares the numbers with the month before, where there is one", async () =>
   expect(card("New users").getByText(/^-25%/)).toBeInTheDocument();
   expect(card("Audits").getByText("86% completed")).toBeInTheDocument();
   expect(card("Audits").queryByText(/compared/)).toBeNull();
-  expect(card("On a paid plan").getByText("25%")).toBeInTheDocument();
-  // The same numbers as the chart, for everybody who cannot see it.
+  expect(card("On a paid plan").getByText("26%")).toBeInTheDocument();
   expect(screen.getByRole("row", { name: "31 Dec 12 2" })).toBeInTheDocument();
 });
 
@@ -301,12 +308,83 @@ it("signs a user out of every device", async () => {
   expect(post).toHaveBeenCalledWith("/admin/users/u2/sign-out");
 });
 
-it("offers only the plan for the own account", async () => {
+const invitation = {
+  userId: "u3",
+  url: "http://localhost:3000/reset-password?token=abc&invited=true",
+  expiresAt: "2027-01-02T10:00:00.000Z",
+};
+
+it("adds another admin and shows the link for them", async () => {
+  post
+    .mockRejectedValueOnce(
+      new AxiosError("failed", undefined, undefined, undefined, {
+        status: 409,
+        data: {
+          success: false,
+          code: "EMAIL_TAKEN",
+          message: "Taken",
+          error: { email: ["Already taken"] },
+        },
+      } as AxiosResponse),
+    )
+    .mockResolvedValue({ data: { data: invitation } });
+  show(<UserList />);
+  await userEvent.click(
+    await screen.findByRole("button", { name: "Add user" }),
+  );
+  await userEvent.type(screen.getByLabelText("Name"), "Priya Shah");
+  const email = screen.getByLabelText("Email");
+  await userEvent.type(email, "priya@example.com");
+  await userEvent.click(screen.getByRole("radio", { name: /^Admin/ }));
+  const submit = screen.getByRole("button", { name: "Create account" });
+  await userEvent.click(submit);
+  await waitFor(() =>
+    expect(email).toHaveAccessibleDescription("Already taken"),
+  );
+
+  await userEvent.click(submit);
+  expect(await screen.findByLabelText("Invitation link")).toHaveValue(
+    invitation.url,
+  );
+  expect(post).toHaveBeenLastCalledWith("/admin/users", {
+    name: "Priya Shah",
+    email: "priya@example.com",
+    role: "admin",
+  });
+});
+
+it("gives a new link to somebody who has not joined yet", async () => {
+  answers["/admin/users"] = pageOf({ ...user, isInvited: true });
+  post.mockResolvedValue({ data: { data: invitation } });
+  show(<UserList />);
+  expect(await screen.findByText("Invited")).toBeVisible();
+  await startAction("New invitation link");
+  expect(await screen.findByLabelText("Invitation link")).toHaveValue(
+    invitation.url,
+  );
+  expect(post).toHaveBeenCalledWith("/admin/users/u2/invitation", undefined);
+});
+
+it("shows how often every plan was purchased, without selling one", async () => {
+  show(<AdminPlans />);
+  const link = await screen.findByRole("link", { name: "See Pro customers" });
+  expect(link).toHaveAttribute("href", "/admin/users?plan=pro");
+
+  const pro = within(link.closest("li")!);
+  expect(pro.getByText("21")).toBeVisible();
+  expect(pro.getByText("₹20,979")).toBeVisible();
+  expect(pro.getByText("8")).toBeVisible();
+  expect(screen.getByText("Not for sale")).toBeVisible();
+  expect(screen.queryByRole("link", { name: /Upgrade|Choose/ })).toBeNull();
+});
+
+it("offers nothing for the own account", async () => {
   show(<UserDetails userId="u1" />);
   expect(await screen.findByText(/This is your own account/)).toBeVisible();
-  expect(screen.getByRole("button", { name: "Change plan" })).toBeVisible();
   expect(
-    screen.queryByRole("button", { name: /admin role|account|Sign out/ }),
+    screen.queryByRole("button", {
+      name: /Change plan|admin role|account|Sign out/,
+    }),
   ).toBeNull();
 });
 

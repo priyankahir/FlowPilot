@@ -6,7 +6,6 @@ import type { ReactNode } from "react";
 const WIDTH = 100;
 const HEIGHT = 32;
 
-/** Only the shape of the days. The large charts have the numbers. */
 const Sparkline = ({ values }: { values: number[] }) => {
   const max = Math.max(...values, 1);
   const points = values.map((value, index) => {
@@ -36,11 +35,12 @@ const Sparkline = ({ values }: { values: number[] }) => {
   );
 };
 
-/** Compared with the 30 days before. Nothing to compare with is not a change. */
 const Change = ({ now, before }: { now: number; before: number }) => {
   if (before === 0) return null;
   const percent = Math.round(((now - before) / before) * 100);
-  const isUp = percent >= 0;
+  if (percent === 0) return null;
+
+  const isUp = percent > 0;
   const Icon = isUp ? TrendingUp : TrendingDown;
   return (
     <span
@@ -65,7 +65,6 @@ type StatCardProps = {
   label: string;
   value: string;
   change?: { now: number; before: number };
-  /** One number for each day, or a picture of your own as children. */
   trend?: number[];
   note: string;
   children?: ReactNode;

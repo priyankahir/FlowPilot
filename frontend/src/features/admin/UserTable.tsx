@@ -9,11 +9,11 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { getAdminUserPath } from "@/constants/routePaths";
-import { formatAgo, formatDate } from "@/lib/format";
+import { formatDate } from "@/lib/format";
 import Link from "next/link";
 import type { AdminUser } from "./admin.service";
 import UserActionsMenu from "./UserActionsMenu";
-import { AccountStatusBadge, PlanBadge } from "./UserBadges";
+import { AccountStatusBadge, describeLastSeen, PlanBadge } from "./UserBadges";
 
 const UserRow = ({ user }: { user: AdminUser }) => (
   <TableRow isLink>
@@ -42,7 +42,7 @@ const UserRow = ({ user }: { user: AdminUser }) => (
     </TableCell>
     <TableCell className="@max-xl:order-3 @max-xl:col-span-2 @max-xl:mt-2 @max-xl:pl-12">
       <span className="flex gap-2">
-        <AccountStatusBadge isActive={user.isActive} />
+        <AccountStatusBadge {...user} />
         <span className="@xl:hidden">
           <PlanBadge planId={user.planId} />
         </span>
@@ -53,12 +53,11 @@ const UserRow = ({ user }: { user: AdminUser }) => (
     </TableCell>
     <TableCell className="@max-4xl:hidden">{user.websiteCount}</TableCell>
     <TableCell className="text-(--text-secondary) @max-3xl:hidden">
-      {user.lastSeenAt ? formatAgo(user.lastSeenAt) : "Over a week ago"}
+      {describeLastSeen(user)}
     </TableCell>
     <TableCell className="text-(--text-secondary) @max-5xl:hidden">
       {formatDate(user.createdAt)}
     </TableCell>
-    {/* Above the link that covers the row. */}
     <TableCell className="relative z-10 text-right @max-xl:-mr-2">
       <UserActionsMenu user={user} />
     </TableCell>
@@ -71,7 +70,7 @@ const UserTable = ({ users }: { users: AdminUser[] }) => (
       <TableRow>
         <TableHead>User</TableHead>
         <TableHead className="w-36">Status</TableHead>
-        <TableHead className="w-28">Plan</TableHead>
+        <TableHead className="w-32">Plan</TableHead>
         <TableHead className="w-24 @max-4xl:hidden">Websites</TableHead>
         <TableHead className="w-40 @max-3xl:hidden">Last seen</TableHead>
         <TableHead className="w-44 @max-5xl:hidden">Joined</TableHead>

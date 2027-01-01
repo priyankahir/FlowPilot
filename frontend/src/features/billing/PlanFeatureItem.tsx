@@ -4,7 +4,6 @@ import type { PlanFeature } from "./planFeatures";
 
 type PlanFeatureItemProps = PlanFeature & { className?: string };
 
-/** One line of a plan. A missing feature is also named as missing for screen readers. */
 const PlanFeatureItem = ({
   label,
   isIncluded,

@@ -11,6 +11,9 @@ const UserActionsMenu = ({ user }: { user: Target }) => {
   const start = useStartUserAction();
   const isSelf = useSignedInUser().id === user.id;
 
+  const actions = getUserActions(user, isSelf);
+  if (actions.length === 0) return null;
+
   return (
     <Menu
       trigger={
@@ -24,7 +27,7 @@ const UserActionsMenu = ({ user }: { user: Target }) => {
         </Button>
       }
     >
-      {getUserActions(user, isSelf).map((action) => (
+      {actions.map((action) => (
         <div key={action.id}>
           {action.id === "status" && <MenuSeparator />}
           <MenuItem
