@@ -3,7 +3,6 @@ import { apiClient } from "@/lib/apiClient";
 import type { ApiResponse } from "@/types/api.types";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-/** A finished text or piece of code for one page. */
 export type Fix = {
   page: string;
   kind:
@@ -14,7 +13,6 @@ export type Fix = {
     | "structured-data"
     | "robots-txt"
     | "html";
-  /** What the audit read there. Left out if there was nothing. */
   before?: string;
   after: string;
 };
@@ -33,23 +31,17 @@ export type Recommendation = {
   affectedPage: string;
   fixes: Fix[];
   isDone: boolean;
-  /** Points that the overall score gains, by the rules of the audit. */
   scoreGain: number;
 };
 
 export type Recommendations = {
-  /** Whether new ones can be written. Earlier ones stay readable without it. */
   availability: "available" | "not_in_plan" | "not_configured";
-  /** Null if none were requested for this audit. */
   status: "pending" | "processing" | "completed" | "failed" | null;
   failureReason: string | null;
-  /** Set while a failed attempt waits for the next one. */
   retryAt: string | null;
   rewritesLeft: number;
   summary: string | null;
-  /** For everything together. */
   scoreGain: number;
-  /** Not empty while another version is being written. */
   items: Recommendation[];
 };
 
@@ -76,7 +68,6 @@ export const useRecommendations = (auditId: string) =>
       data && isInProgress(data) ? POLL_MS : false,
   });
 
-/** "rewrite" asks for another version of recommendations that are ready. */
 export const useRequestRecommendations = (
   auditId: string,
   action: "start" | "rewrite" = "start",
@@ -91,7 +82,6 @@ export const useRequestRecommendations = (
   });
 };
 
-/** The mark is shown at once. If it could not be saved, the saved state comes back. */
 export const useMarkRecommendation = (auditId: string) => {
   const queryClient = useQueryClient();
   const queryKey = getKey(auditId);

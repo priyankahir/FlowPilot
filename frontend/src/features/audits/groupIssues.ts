@@ -1,11 +1,9 @@
 import type { Issue } from "./audits.service";
 
 export type IssueGroup = Omit<Issue, "url" | "description"> & {
-  /** What was found, once for each page. */
   places: Pick<Issue, "url" | "description">[];
 };
 
-/** The same problem on several pages becomes one entry. The order stays. */
 export function groupIssues(issues: Issue[]): IssueGroup[] {
   const groups = new Map<string, IssueGroup>();
   for (const { url, description, ...problem } of issues) {

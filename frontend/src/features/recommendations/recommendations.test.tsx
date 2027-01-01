@@ -92,7 +92,6 @@ it("shows the plan as text, with its points and the texts to copy", async () => 
   expect(await screen.findByText("A shop for shoes.")).toBeVisible();
   expect(screen.getByText("90")).toBeVisible();
   expect(screen.getAllByText("+12 points")).toHaveLength(2);
-  // Found as text, so the element of the answer was not added to the page.
   expect(screen.getByText(fix.after)).toBeInTheDocument();
   expect(screen.getByText("4 characters")).toBeInTheDocument();
 

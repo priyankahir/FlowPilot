@@ -99,7 +99,6 @@ const serveAudits = (...audits: Audit[]) =>
       },
     },
   });
-/** The recommendations on the same page have tests of their own. */
 const serveAudit = (audit: Details) =>
   get.mockImplementation(async (url) => ({
     data: {

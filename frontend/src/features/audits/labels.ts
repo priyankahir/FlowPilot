@@ -34,5 +34,4 @@ const CHECK_LABELS: Record<string, string> = {
   "heading-order": "Heading order",
 };
 
-/** A check that was added to the API later is shown with its id. */
 export const getCheckLabel = (id: string): string => CHECK_LABELS[id] ?? id;

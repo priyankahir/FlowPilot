@@ -1,6 +1,5 @@
 import { cn } from "@/lib/utils";
 
-/** Of the first and the last word: "Asha Mehta" becomes "AM". */
 const getInitials = (name: string): string =>
   name
     .trim()
@@ -18,7 +17,6 @@ const SIZES = {
 
 type AvatarProps = { name: string; size?: keyof typeof SIZES };
 
-/** The name itself stands next to it, so it is not read aloud twice. */
 const Avatar = ({ name, size = "sm" }: AvatarProps) => (
   <span
     aria-hidden

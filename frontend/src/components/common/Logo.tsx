@@ -1,6 +1,5 @@
 import { cn } from "@/lib/utils";
 
-/** Two wings on one curve that form an F: the lower one follows where the upper one leads. */
 export const LogoMark = ({ className }: { className?: string }) => (
   <svg
     viewBox="0 0 26 24"
@@ -18,7 +17,6 @@ export const LogoMark = ({ className }: { className?: string }) => (
   </svg>
 );
 
-/** The name fades out by itself in the narrow sidebar, so that only the mark is left. */
 const Logo = () => (
   <span className="flex items-center gap-2.5">
     <LogoMark />

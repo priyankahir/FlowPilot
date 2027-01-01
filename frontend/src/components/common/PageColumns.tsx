@@ -1,10 +1,6 @@
 import { cn } from "@/lib/utils";
 import type { ComponentProps } from "react";
 
-/**
- * Work on the left and facts on the right, or one column where there is little room.
- * Facts that have to be read first come first here, with `@4xl/main:order-last`.
- */
 const PageColumns = ({ className, ...props }: ComponentProps<"div">) => (
   <div
     className={cn(

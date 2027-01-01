@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 
-/** Facts as label and value, one for each line. */
 export const DetailList = ({ children }: { children: ReactNode }) => (
   <dl className="divide-y divide-(--border-muted)">{children}</dl>
 );
