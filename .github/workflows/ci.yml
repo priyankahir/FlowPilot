@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, development]
+
+# A newer commit makes the checks of the older one pointless.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: ${{ matrix.app }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [backend, frontend]
+    defaults:
+      run:
+        working-directory: ${{ matrix.app }}
+    env:
+      API_ORIGIN: http://127.0.0.1:4000
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: yarn
+          cache-dependency-path: ${{ matrix.app }}/yarn.lock
+      - run: yarn install --frozen-lockfile
+      # The backend tests start a temporary MongoDB, so no secrets are needed.
+      - run: yarn verify
+      - run: yarn build
+
+  e2e:
+    name: Browser tests
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: yarn
+          cache-dependency-path: "*/yarn.lock"
+      - run: yarn --cwd backend install --frozen-lockfile
+      - run: yarn --cwd frontend install --frozen-lockfile
+      # Chrome is part of the image.
+      - run: yarn e2e
