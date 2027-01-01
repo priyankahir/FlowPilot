@@ -1,18 +1,20 @@
 import { RoutePaths } from "@/constants/routePaths";
 import { cva } from "class-variance-authority";
 import {
-  ArrowLeft,
-  ChartColumn,
   CreditCard,
+  Gauge,
   Globe,
+  History,
   LayoutDashboard,
+  PanelsTopLeft,
+  Receipt,
+  ScanSearch,
   Settings,
-  ShieldCheck,
   Users,
   type LucideIcon,
 } from "lucide-react";
 
-type Section = { label: string; href: string; icon: LucideIcon };
+export type Section = { label: string; href: string; icon: LucideIcon };
 
 export const DASHBOARD_SECTIONS: Section[] = [
   { label: "Overview", href: RoutePaths.DASHBOARD, icon: LayoutDashboard },
@@ -21,23 +23,18 @@ export const DASHBOARD_SECTIONS: Section[] = [
   { label: "Settings", href: RoutePaths.SETTINGS, icon: Settings },
 ];
 
-const ADMIN_LINK: Section = {
-  label: "Admin",
-  href: RoutePaths.ADMIN,
-  icon: ShieldCheck,
-};
-
-const ADMIN_SECTIONS: Section[] = [
-  { label: "Admin overview", href: RoutePaths.ADMIN, icon: ChartColumn },
+export const ADMIN_SECTIONS: Section[] = [
+  { label: "Admin overview", href: RoutePaths.ADMIN, icon: Gauge },
   { label: "Users", href: RoutePaths.ADMIN_USERS, icon: Users },
-  { label: "My dashboard", href: RoutePaths.DASHBOARD, icon: ArrowLeft },
+  {
+    label: "All websites",
+    href: RoutePaths.ADMIN_WEBSITES,
+    icon: PanelsTopLeft,
+  },
+  { label: "All audits", href: RoutePaths.ADMIN_AUDITS, icon: ScanSearch },
+  { label: "All payments", href: RoutePaths.ADMIN_PAYMENTS, icon: Receipt },
+  { label: "Activity log", href: RoutePaths.ADMIN_ACTIVITY, icon: History },
 ];
-
-/** The two areas have a navigation of their own, and admins can change between them. */
-export const getSections = (pathname: string, isAdmin = false): Section[] => {
-  if (pathname.startsWith(RoutePaths.ADMIN)) return ADMIN_SECTIONS;
-  return isAdmin ? [...DASHBOARD_SECTIONS, ADMIN_LINK] : DASHBOARD_SECTIONS;
-};
 
 /** An overview is the parent of every other page, so only an exact match counts. */
 const OVERVIEWS: string[] = [RoutePaths.DASHBOARD, RoutePaths.ADMIN];

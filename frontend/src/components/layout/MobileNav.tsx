@@ -32,7 +32,7 @@ const MobileNav = ({ plan }: { plan: ReactNode }) => {
         <Dialog.Content
           aria-describedby={undefined}
           onClick={closeAfterLink}
-          className="animate-drawer-in fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col border-r border-(--border-default) bg-(--bg-sidebar) text-(--text-primary) shadow-(--shadow-float) focus:outline-none"
+          className="animate-drawer-in fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col border-r border-(--border-default) bg-(--bg-sidebar) shadow-(--shadow-float) focus:outline-none"
         >
           <Dialog.Title className="sr-only">Menu</Dialog.Title>
           <div className="flex h-(--header-height) shrink-0 items-center justify-between border-b border-(--border-default) pr-2 pl-5">
@@ -46,9 +46,7 @@ const MobileNav = ({ plan }: { plan: ReactNode }) => {
           <div className="min-h-0 flex-1 overflow-y-auto p-3">
             <SidebarNav />
           </div>
-          {plan && (
-            <div className="border-t border-(--border-default) p-3">{plan}</div>
-          )}
+          <div className="border-t border-(--border-default) p-3">{plan}</div>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

@@ -17,6 +17,32 @@ export const formatDateTime = (isoDate: string): string =>
     timeStyle: "short",
   }).format(new Date(isoDate));
 
+/** Such as "1 Jan". The days of the statistics are in UTC. */
+export const formatShortDay = (date: string): string =>
+  new Intl.DateTimeFormat("en-IN", {
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  }).format(new Date(date));
+
+const RELATIVE_STEPS = [
+  ["day", 24 * 60 * 60],
+  ["hour", 60 * 60],
+  ["minute", 60],
+] as const;
+
+/** Such as "3 hours ago". */
+export const formatAgo = (isoDate: string): string => {
+  const seconds = (Date.now() - new Date(isoDate).getTime()) / 1000;
+  const step = RELATIVE_STEPS.find(([, length]) => seconds >= length);
+  if (!step) return "Just now";
+  const [unit, length] = step;
+  return new Intl.RelativeTimeFormat("en").format(
+    -Math.floor(seconds / length),
+    unit,
+  );
+};
+
 /** A date that has passed is work that starts at the next opportunity. */
 export const formatUpcoming = (isoDate: string): string =>
   new Date(isoDate).getTime() <= Date.now()

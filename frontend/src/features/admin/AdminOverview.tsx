@@ -1,66 +1,107 @@
 "use client";
 
-import { Detail, DetailList } from "@/components/common/DetailList";
-import KeyFigure from "@/components/common/KeyFigure";
 import LoadError from "@/components/common/LoadError";
 import PageColumns from "@/components/common/PageColumns";
 import PageHeading from "@/components/common/PageHeading";
-import { Card, CardHeader } from "@/components/ui/card";
-import { CardSkeleton, Skeleton } from "@/components/ui/skeleton";
-import SystemStatusCard from "@/features/system-status/SystemStatusCard";
+import { Card } from "@/components/ui/card";
+import { CardSkeleton } from "@/components/ui/skeleton";
 import { formatPrice } from "@/lib/format";
+import { CreditCard, IndianRupee, ScanSearch, UserPlus } from "lucide-react";
 import { useStats, type Stats } from "./admin.service";
 import AuditChart from "./AuditChart";
+import GrowthCard from "./GrowthCard";
 import LatestFailures from "./LatestFailures";
+import NewestUsers from "./NewestUsers";
 import PlanShares from "./PlanShares";
+import RecentActivity from "./RecentActivity";
+import ServiceHealth from "./ServiceHealth";
+import StatCard from "./StatCard";
 
-const KeyFigures = ({ users, plans, revenue, websites, periodDays }: Stats) => {
+const STATS_GRID =
+  "mb-6 grid gap-4 @xl/main:grid-cols-2 @4xl/main:gap-6 @5xl/main:grid-cols-4";
+
+const getPercent = (part: number, total: number): number =>
+  total === 0 ? 0 : Math.round((part / total) * 100);
+
+const KeyStats = ({
+  users,
+  plans,
+  currency,
+  days,
+  current,
+  previous,
+}: Stats) => {
   const paidUsers = plans
     .filter(({ id }) => id !== "free")
     .reduce((sum, plan) => sum + plan.users, 0);
+  const paidShare = getPercent(paidUsers, users.total);
+  const audits = current.completed + current.failed;
 
   return (
-    <Card className="dark midnight-panel overflow-hidden p-0 @4xl/main:col-span-2">
-      {/* Every part has a line above and before it. The outer ones are cut off by the card. */}
-      <div className="-mt-px -ml-px grid grid-cols-2 *:border-t *:border-l *:border-(--border-default) *:p-(--card-padding) @4xl/main:grid-cols-4">
-        <KeyFigure label="Users" value={users.total}>
-          {users.new} new in {periodDays} days
-        </KeyFigure>
-        <KeyFigure label="Paid plans" value={paidUsers}>
-          Active today
-        </KeyFigure>
-        <KeyFigure
-          label={`Revenue in ${periodDays} days`}
-          value={formatPrice(revenue.amount, revenue.currency)}
+    <div className={STATS_GRID}>
+      <StatCard
+        icon={IndianRupee}
+        label="Revenue"
+        value={formatPrice(current.revenue, currency)}
+        change={{ now: current.revenue, before: previous.revenue }}
+        note={`${current.payments} simulated payments`}
+        trend={days.map(({ revenue }) => revenue)}
+      />
+      <StatCard
+        icon={UserPlus}
+        label="New users"
+        value={String(current.newUsers)}
+        change={{ now: current.newUsers, before: previous.newUsers }}
+        note={`${users.total} accounts in total`}
+        trend={days.map(({ newUsers }) => newUsers)}
+      />
+      <StatCard
+        icon={ScanSearch}
+        label="Audits"
+        value={String(audits)}
+        change={{
+          now: audits,
+          before: previous.completed + previous.failed,
+        }}
+        note={`${getPercent(current.completed, audits)}% completed`}
+        trend={days.map(({ completed, failed }) => completed + failed)}
+      />
+      <StatCard
+        icon={CreditCard}
+        label="On a paid plan"
+        value={String(paidUsers)}
+        note="Active today"
+      >
+        <div className="flex justify-between text-xs text-(--text-secondary)">
+          <span>Share of all users</span>
+          <span className="font-medium text-(--text-primary) tabular-nums">
+            {paidShare}%
+          </span>
+        </div>
+        <div
+          className="mt-2 h-1.5 overflow-hidden rounded-full bg-(--bg-muted)"
+          aria-hidden
         >
-          {revenue.payments} {revenue.payments === 1 ? "payment" : "payments"},
-          simulated
-        </KeyFigure>
-        <KeyFigure label="Websites" value={websites.total}>
-          {websites.active} active
-        </KeyFigure>
-      </div>
-    </Card>
+          <div
+            className="h-full rounded-full bg-(--chart-fill)"
+            style={{ width: `${paidShare}%` }}
+          />
+        </div>
+      </StatCard>
+    </div>
   );
 };
 
-const RightNow = ({ audits, users }: Stats) => (
-  <Card className="space-y-4">
-    <CardHeader title="Right now" />
-    <DetailList>
-      <Detail label="Audits waiting">{audits.waiting}</Detail>
-      <Detail label="Audits running">{audits.running}</Detail>
-      <Detail label="Deactivated users">{users.deactivated}</Detail>
-    </DetailList>
-  </Card>
-);
-
 const Loading = () => (
   <div role="status" aria-label="Loading statistics">
+    <div className={STATS_GRID}>
+      {Array.from({ length: 4 }, (_, index) => (
+        <CardSkeleton key={index} lines={3} className="h-42" />
+      ))}
+    </div>
     <PageColumns>
-      <Skeleton className="h-44 rounded-xl @4xl/main:col-span-2 @4xl/main:h-25" />
-      <CardSkeleton className="h-84" />
-      <CardSkeleton className="h-84" />
+      <CardSkeleton className="h-88" />
+      <CardSkeleton className="h-88" />
     </PageColumns>
   </div>
 );
@@ -68,32 +109,43 @@ const Loading = () => (
 const AdminOverview = () => {
   const { data, error, isFetching, refetch } = useStats();
 
-  return (
-    <>
-      <PageHeading
-        title="Admin overview"
-        description="How FlowPilot is used, and what needs attention."
-      />
-      {data ? (
-        <PageColumns>
-          <KeyFigures {...data} />
-          <div className="min-w-0 space-y-6">
-            <AuditChart days={data.audits.days} />
-            <LatestFailures failures={data.audits.latestFailures} />
-          </div>
-          <div className="grid content-start gap-6 @2xl/main:grid-cols-2 @2xl/main:*:last:col-span-2 @4xl/main:grid-cols-1 @4xl/main:*:last:col-span-1">
-            <PlanShares plans={data.plans} />
-            <RightNow {...data} />
-            <SystemStatusCard />
-          </div>
-        </PageColumns>
-      ) : error ? (
+  const renderStats = () => {
+    if (!data) {
+      return error ? (
         <Card>
           <LoadError error={error} onRetry={refetch} isRetrying={isFetching} />
         </Card>
       ) : (
         <Loading />
-      )}
+      );
+    }
+    return (
+      <>
+        <KeyStats {...data} />
+        <PageColumns>
+          <div className="min-w-0 space-y-6">
+            <GrowthCard days={data.days} currency={data.currency} />
+            <AuditChart days={data.days} />
+            <LatestFailures />
+          </div>
+          <div className="grid content-start gap-6 @2xl/main:grid-cols-2 @4xl/main:grid-cols-1">
+            <PlanShares plans={data.plans} />
+            <ServiceHealth {...data} />
+            <NewestUsers />
+            <RecentActivity />
+          </div>
+        </PageColumns>
+      </>
+    );
+  };
+
+  return (
+    <>
+      <PageHeading
+        title="Admin overview"
+        description="The last 30 days of FlowPilot, compared with the 30 days before."
+      />
+      {renderStats()}
     </>
   );
 };
