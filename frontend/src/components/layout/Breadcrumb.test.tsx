@@ -16,6 +16,7 @@ it("shows only the name of a main page", () => {
 it.each([
   ["/dashboard/websites/new", "Add website", "Websites"],
   ["/dashboard/websites/6b36c0c2", "Website details", "Websites"],
+  ["/dashboard/websites/6b36c0c2/audits/7c1d", "Audit report", "Websites"],
   ["/dashboard/billing/checkout", "Checkout", "Billing"],
 ])("leads from %s back to its section", (pathname, name, section) => {
   usePathname.mockReturnValue(pathname);
