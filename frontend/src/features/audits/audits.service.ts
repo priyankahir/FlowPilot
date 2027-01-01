@@ -43,6 +43,7 @@ export type AuditedPage = {
   responseTimeMs?: number;
   sizeBytes?: number;
   title?: string;
+  description?: string;
 };
 
 export type Report = {
