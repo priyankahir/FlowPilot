@@ -38,4 +38,6 @@ const userSchema = new Schema<User>(
   { timestamps: true },
 );
 
+userSchema.index({ createdAt: -1 });
+
 export const UserModel = mongoose.model<User>("User", userSchema);

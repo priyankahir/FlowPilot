@@ -5,7 +5,7 @@ import {
   verifyAccessToken,
 } from "../modules/auth/access-token.js";
 import { readAccessToken } from "../modules/auth/auth.cookies.js";
-import type { UserRole } from "../modules/users/user.model.js";
+import { UserModel } from "../modules/users/user.model.js";
 import { AppError } from "../utils/AppError.js";
 
 const unauthenticated = () =>
@@ -25,16 +25,20 @@ export function getAuth(req: Request): AuthContext {
   return req.auth;
 }
 
-/** Must come after `authenticate`. */
-export const requireRole =
-  (role: UserRole): RequestHandler =>
-  (req, _res, next) => {
-    if (getAuth(req).role !== role) {
-      throw new AppError(
-        403,
-        ErrorCode.FORBIDDEN,
-        "You do not have access to this",
-      );
-    }
-    next();
-  };
+/**
+ * Must come after `authenticate`. Asks the database, so somebody who is no longer an
+ * admin, or whose account was deactivated, loses access at once.
+ */
+export const requireAdmin: RequestHandler = async (req, _res, next) => {
+  const { userId } = getAuth(req);
+  if (
+    !(await UserModel.exists({ _id: userId, role: "admin", isActive: true }))
+  ) {
+    throw new AppError(
+      403,
+      ErrorCode.FORBIDDEN,
+      "You do not have access to this",
+    );
+  }
+  next();
+};

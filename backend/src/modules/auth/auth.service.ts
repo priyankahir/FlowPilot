@@ -27,10 +27,7 @@ const toAuthResult = (
 ): AuthResult => ({
   user: toPublicUser(user),
   tokens: {
-    accessToken: signAccessToken({
-      userId: user.id,
-      role: user.role,
-    }),
+    accessToken: signAccessToken({ userId: user.id }),
     refreshToken,
   },
 });
