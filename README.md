@@ -1,6 +1,6 @@
 # FlowPilot
 
-FlowPilot is a subscription SaaS that audits public websites on a schedule and turns the results into prioritised, AI-assisted recommendations.
+FlowPilot is a subscription SaaS that audits public websites on a schedule. An AI turns each report into a plan with finished texts, and answers questions about it.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/home-dark.png">
@@ -18,8 +18,13 @@ FlowPilot is a subscription SaaS that audits public websites on a schedule and t
 </picture>
 
 <picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/assistant-dark.png">
+  <img src="docs/images/assistant-light.png" alt="Ask AI next to the report: two questions with their answers, a finished meta tag with a copy button and suggestions for the next question">
+</picture>
+
+<picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/admin-dark.png">
-  <img src="docs/images/admin-light.png" alt="Admin overview with revenue, new users and audits of the last 30 days, users by plan and the state of the service">
+  <img src="docs/images/admin-light.png" alt="Admin overview with revenue, new users and audits of the last 30 days, customers by plan and the audits that run now">
 </picture>
 
 ## Status
@@ -32,8 +37,8 @@ The project is built in phases, and this README describes only what works today.
 | 2. Authentication | Accounts, rotating refresh sessions, roles, dashboard layout | Done |
 | 3. Billing | Free, Pro and Business plans, simulated checkout, webhooks | Done |
 | 4. Audits | Websites, SSRF-safe crawler, transparent scoring, scheduled jobs, reports | Done |
-| 5. AI recommendations | An action plan with finished texts for each page, checked by our own code, and the points it is worth | Done |
-| 6. Admin area | Trends and charts, control over users, plans, websites and audits, activity log | Done |
+| 5. AI | An action plan with finished texts for each page, checked by our own code, and the points it is worth. Ask AI: questions about a report, answered while you watch | Done |
+| 6. Admin area | Trends and charts, purchases per plan, invitations for users and admins, control over users, plans, websites and audits, activity log | Done |
 | 7. Hardening | Content Security Policy, isolated audits, browser tests, CI, deployment guide | Done |
 
 Details are in the [roadmap](docs/IMPLEMENTATION_ROADMAP.md).
@@ -45,9 +50,10 @@ flowchart LR
   Browser --> Next[Next.js]
   Next -->|"/api/v1 rewrite"| API[Express API]
   API --> DB[(MongoDB)]
+  API -->|questions| AI["Gemini API"]
   Worker[Audit worker] --> DB
   Worker --> Sites[Public websites]
-  Worker --> AI["Gemini API"]
+  Worker -->|recommendations| AI
 ```
 
 The browser only talks to one origin, so cookies stay first-party and CORS is not needed. Audits run in a separate worker process, so a slow website cannot slow down the API.
@@ -64,7 +70,7 @@ The browser only talks to one origin, so cookies stay first-party and CORS is no
 | Authentication tests against a real database | [backend/tests/auth.test.ts](backend/tests/auth.test.ts) |
 | API errors mapped to user messages and form fields | [frontend/src/lib/apiError.ts](frontend/src/lib/apiError.ts) |
 | Session renewal shared by simultaneous requests | [frontend/src/lib/apiClient.ts](frontend/src/lib/apiClient.ts) |
-| Route protection and safe return after sign-in | [frontend/src/proxy.ts](frontend/src/proxy.ts), [loginRedirect.ts](frontend/src/lib/loginRedirect.ts) |
+| Route protection, pages by role and safe return after sign-in | [frontend/src/proxy.ts](frontend/src/proxy.ts), [roleAreas.ts](frontend/src/features/auth/roleAreas.ts), [loginRedirect.ts](frontend/src/lib/loginRedirect.ts) |
 | Design tokens, both themes and the rules for using them | [frontend/src/styles/variables.css](frontend/src/styles/variables.css), [DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) |
 | Plan limits, defined once and checked in one service | [backend/src/modules/subscriptions/plans.ts](backend/src/modules/subscriptions/plans.ts), [entitlement.service.ts](backend/src/modules/subscriptions/entitlement.service.ts) |
 | Payments that count once, whichever report arrives first | [backend/src/modules/payments/payment.service.ts](backend/src/modules/payments/payment.service.ts), [payments.test.ts](backend/tests/payments.test.ts) |
@@ -72,6 +78,7 @@ The browser only talks to one origin, so cookies stay first-party and CORS is no
 | Simulated payment gateway with signed messages | [backend/src/integrations/payments/simulated-gateway.ts](backend/src/integrations/payments/simulated-gateway.ts) |
 | Audit report: scores, problems grouped over the pages, live progress | [frontend/src/features/audits](frontend/src/features/audits) |
 | AI answers that are checked, sent back once with their mistakes, and only then saved | [ask-ai.ts](backend/src/modules/recommendations/ask-ai.ts), [check-fix.ts](backend/src/modules/recommendations/check-fix.ts), [recommendations.test.ts](backend/tests/recommendations.test.ts) |
+| Ask AI: an answer that is shown while it is written, with a daily limit that holds when requests race | [assistant.service.ts](backend/src/modules/assistant/assistant.service.ts), [daily-limit.ts](backend/src/modules/assistant/daily-limit.ts), [assistant.test.ts](backend/tests/assistant.test.ts) |
 | Admin rights asked from the database on every request | [authenticate.ts](backend/src/middleware/authenticate.ts), [change-user.service.ts](backend/src/modules/admin/change-user.service.ts), [admin.test.ts](backend/tests/admin.test.ts) |
 | Admin panel: trends, filters in the address, one dialog for all actions | [frontend/src/features/admin](frontend/src/features/admin) |
 | Strict Content Security Policy with a nonce for every answer | [proxy.ts](frontend/src/proxy.ts), [contentSecurityPolicy.ts](frontend/src/lib/contentSecurityPolicy.ts) |
@@ -118,7 +125,7 @@ Set `JWT_ACCESS_SECRET`, `PAYMENT_KEY_SECRET` and `PAYMENT_WEBHOOK_SECRET` in `b
 node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
 ```
 
-For the AI recommendations, create a free key at [Google AI Studio](https://aistudio.google.com/apikey) and set `GEMINI_API_KEY`. Without it, everything else works.
+For the AI recommendations and Ask AI, create a free key at [Google AI Studio](https://aistudio.google.com/apikey) and set `GEMINI_API_KEY`. Without it, everything else works.
 
 The other example values work for local development. Both applications validate their environment on startup and name any variable that is missing or invalid.
 
@@ -142,7 +149,7 @@ yarn dev
 
 This starts the website on http://localhost:3000, the API on http://localhost:4000/api/v1 and the audit worker. Lines in the output start with `[web]`, `[api]` or `[worker]`, and Ctrl+C stops them all. If you use the bundled database, run `yarn db:local` in a second terminal first.
 
-The footer of the home page shows live API and database status.
+http://localhost:4000/api/v1/health answers with the state of the API and the database.
 
 Before building for production, set `SITE_URL` in `frontend/.env.local` to the public address. The sitemap, `robots.txt`, canonical addresses and shared links use it.
 
@@ -174,7 +181,7 @@ Each part can also be run on its own: `yarn dev` in `backend/` or `frontend/`, a
 
 ### Browser tests
 
-`yarn e2e` builds the website, starts everything on ports 3100 and 4100 with a database of its own, and drives the installed Chrome. `E2E_BROWSER=msedge` takes Edge instead. Two tests look up real addresses and one of them audits `example.com`, so they need the internet.
+`yarn e2e` builds the website, starts everything on ports 3100 and 4100 with a database of its own, and drives the installed Chrome. `E2E_BROWSER=msedge` takes Edge instead. Three tests look up real addresses and two of them audit `example.com`, so they need the internet. A stand-in takes the place of Gemini, so no key is needed.
 
 `yarn dev` can keep running. The production build is replaced by one for the tests, so run `yarn build` again before `yarn start`.
 
@@ -189,9 +196,9 @@ Set `SEED_PASSWORD` in `backend/.env`, then run `yarn seed`. It creates or reset
 | `demo@flowpilot.test` | User |
 | `admin@flowpilot.test` | Admin |
 
-Sign in at http://localhost:3000/login. The admin sees the admin pages in the sidebar, below the normal ones. The script refuses to run in production.
+Sign in at http://localhost:3000/login. The admin sees the admin pages in the sidebar, below the normal ones, and can add users and other admins under **Users**. The script refuses to run in production.
 
-Payments are simulated: any account can buy a plan on the billing page, and no money moves. The checkout can also simulate a declined payment.
+Payments are simulated: any user can buy a plan on the billing page, and no money moves. The checkout can also simulate a declined payment.
 
 No email is sent. After using "Forgot password?", copy the reset link from the backend log.
 

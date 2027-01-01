@@ -6,19 +6,20 @@ flowchart LR
   Next -->|rewrite| API[Express API]
   Gateway["Payment gateway (simulated)"] -->|signed webhook| API
   API --> DB[(MongoDB)]
+  API -->|questions| AI["Gemini API"]
   Worker[Audit worker] --> DB
   Worker --> Sites[Public websites]
-  Worker --> AI["Gemini API"]
+  Worker -->|recommendations| AI
 ```
 
-The website, the API, the worker and the database exist today. The payment gateway is simulated inside the API but reports payments through the same signed webhook. Gemini writes the recommendations and is optional.
+The website, the API, the worker and the database exist today. The payment gateway is simulated inside the API but reports payments through the same signed webhook. Gemini writes the recommendations and answers questions about a report. It is optional.
 
 ## Processes
 
 | Process | Responsibility |
 | --- | --- |
 | Next.js | Rendering, navigation guards, forwarding API calls |
-| API | Validation, authorisation, business rules, queueing work |
+| API | Validation, authorisation, business rules, queueing work, and passing on the answers of the AI while they are written |
 | Worker | Planning and running audits, and asking the AI for recommendations. Same codebase as the API with its own entry point, so a slow audit cannot slow down a request |
 
 ## Backend layers
@@ -40,11 +41,11 @@ backend/
 │   ├── config/             Environment and logger
 │   ├── constants/          Error codes
 │   ├── database/           Connection and health probe
-│   ├── integrations/       External systems: email and payments
+│   ├── integrations/       External systems: email, payments and the AI
 │   ├── middleware/         Authentication, validation, rate limiting, errors
 │   ├── jobs/               Job queue and its definitions
-│   ├── modules/            One folder per domain: auth, users, subscriptions, payments, websites, audits, health
-│   ├── utils/              AppError, response bodies, pagination, random tokens, processes with limits
+│   ├── modules/            One folder per domain: auth, users, subscriptions, payments, websites, audits, recommendations, assistant, admin, health
+│   ├── utils/              AppError, response bodies, event streams, pagination, random tokens, processes with limits
 │   ├── routes.ts           Mounts modules under /api/v1
 │   ├── app.ts              Builds the Express app, without side effects
 │   └── server.ts           Startup and graceful shutdown
@@ -65,9 +66,9 @@ frontend/src/
 │   └── feedback/   Toasts and full-page messages
 ├── features/       One folder per domain: views, hooks, API calls, schemas
 ├── config/         Environment validation
-├── constants/      Route paths
+├── constants/      Route paths, query keys
 ├── hooks/          Shared hooks
-├── lib/            API client, error mapping, sign-in redirects
+├── lib/            API client, event streams, error mapping, sign-in redirects
 ├── proxy.ts        Content Security Policy, redirects for signed-out and signed-in visitors
 ├── providers/      Query, theme and tooltip providers
 ├── styles/         Design tokens, motion and the look of two packages
@@ -82,6 +83,6 @@ State has one home each: server data in TanStack Query, form state in React Hook
 | --- | --- |
 | Public | `/`, `/pricing`, `/login`, `/register`, `/forgot-password`, `/reset-password` |
 | Dashboard | `/dashboard`, `/dashboard/websites`, `/dashboard/websites/new`, `/dashboard/websites/[websiteId]`, `/dashboard/websites/[websiteId]/audits/[auditId]`, `/dashboard/billing`, `/dashboard/billing/checkout`, `/dashboard/settings` |
-| Admin | `/admin`, `/admin/users`, `/admin/users/[userId]`, `/admin/websites`, `/admin/audits`, `/admin/payments`, `/admin/activity` |
+| Admin | `/admin`, `/admin/users`, `/admin/users/[userId]`, `/admin/plans`, `/admin/websites`, `/admin/audits`, `/admin/payments`, `/admin/activity` |
 
-`proxy.ts`, the Next.js 16 name for middleware, redirects signed-out visitors. The API remains the authority on access.
+`proxy.ts`, the Next.js 16 name for middleware, redirects signed-out visitors. `roleAreas.ts` says which pages belong to one role only, and `RoleGuard` leads everybody else to their own pages. The API remains the authority on access.

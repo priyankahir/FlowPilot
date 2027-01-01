@@ -21,7 +21,7 @@ Every control on this page exists in the code today. What is missing is listed a
 | Login and forgot-password give the same answer whether or not an account exists | `backend/src/modules/auth/` |
 | CSRF: every request other than GET must have the frontend's `Origin`. Only the payment webhook is exempt: it uses a signature, not cookies | `backend/src/middleware/verifyOrigin.ts` |
 | Stricter limits for sign-in, registration and password reset per IP, and for failed sign-ins per email | `backend/src/middleware/rateLimiter.ts` |
-| Sign-in returns only to pages under `/dashboard` and `/admin`, never to another site | `frontend/src/lib/loginRedirect.ts` |
+| Sign-in returns only to pages under `/dashboard` and `/admin`, never to another site, and only to pages of the user's role | `frontend/src/lib/loginRedirect.ts`, `frontend/src/features/auth/roleAreas.ts` |
 | Without a payment, a user can only lower the plan; the check is part of the database update | `backend/src/modules/subscriptions/subscription.service.ts` |
 | Payment confirmations and all webhooks, also those about plan changes, need a valid HMAC-SHA256 signature, compared in constant time; webhooks are checked over the raw body before parsing | `backend/src/integrations/payments/simulated-gateway.ts` |
 | Prices come from the server, and a webhook's amount and currency must match the stored order | `backend/src/modules/payments/payment.service.ts` |
@@ -33,6 +33,7 @@ Every control on this page exists in the code today. What is missing is listed a
 | Admins see on which devices a user is signed in, and can end those sessions. Session ids are not part of the answer | `backend/src/modules/admin/user-admin.service.ts` |
 | Deactivating an account ends all of its sessions and its scheduled audits | `backend/src/modules/admin/change-user.service.ts`, `backend/src/modules/audits/dispatch.service.ts` |
 | Plan limits are checked by the API in a transaction, so parallel requests cannot exceed them | `backend/src/modules/websites/website-limits.service.ts` |
+| Questions to the AI are counted before they are asked, in one conditional update, so parallel requests cannot exceed the daily limit | `backend/src/modules/assistant/daily-limit.ts` |
 | Website addresses must be domain names on the default ports, without credentials. IP addresses are refused in every notation | `backend/src/modules/websites/website-url.ts` |
 | `.env` files ignored; only templates are tracked | `.gitignore` |
 
@@ -55,11 +56,17 @@ Every visit therefore runs in a process of its own, in `crawl-isolated.ts`, with
 
 ## Authorisation
 
-Express checks the role and the ownership on every request. The redirects in Next.js and the message for users who are not admins are only for orientation: no page contains protected data when the server sends it.
+Express checks the role and the ownership on every request. The redirects of the website, for visitors and for pages of another role, are only for orientation: no page contains protected data when the server sends it. Signing out removes all loaded data from the browser's memory, so the next user never sees it.
+
+An admin who adds a user never knows their password. The user chooses it through a link that works once within 24 hours and is stored as a hash only. A new link can be made only while there is no password, so an admin cannot take over an account.
 
 ## AI
 
-Page text can contain instructions aimed at the model. It is passed as data, output must match a schema, and results are displayed as plain text.
+Page text can contain instructions aimed at the model. It is passed as data, output must match a schema, and results are displayed as text. In our trials the model ignored such an instruction. That is no guarantee, so the limits do not depend on it:
+
+- The model has no tools and no access to the database. It gets only the reports of the user who asks.
+- An answer to a question can contain paragraphs, lists, bold words and code. Links, images and HTML stay plain text, so a hostile page cannot use an answer to lead its reader somewhere.
+- What users ask is stored with the report and deleted with its website. The admin panel does not show it.
 
 ## Known limitations
 

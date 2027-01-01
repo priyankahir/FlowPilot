@@ -47,7 +47,7 @@ Create a **Web Service** from the repository.
 | `JWT_ACCESS_SECRET`, `PAYMENT_KEY_SECRET`, `PAYMENT_WEBHOOK_SECRET` | Three new random values, not those of your computer |
 | `TRUST_PROXY_HOPS` | See [below](#the-number-of-proxies) |
 | `AUDIT_CONCURRENCY` | `1` on an instance with 512 MB |
-| `GEMINI_API_KEY` | Optional |
+| `GEMINI_API_KEY` | Optional. Without it there are no recommendations and no answers to questions |
 
 The host sets `PORT`. If a variable is missing or wrong, the service stops and names it in the log.
 
@@ -79,14 +79,14 @@ Do not set it higher than needed. Then visitors could invent an address for ever
 
 ## The first admin
 
-`yarn seed` refuses to run in production. Sign up on the website, then change `role` of this account from `user` to `admin` in the `users` collection with Atlas or Compass. It applies to the next request. From then on, admins give the role to others in the admin panel.
+`yarn seed` refuses to run in production. Sign up on the website, then change `role` of this account from `user` to `admin` in the `users` collection with Atlas or Compass. It applies to the next request. From then on, admins add others under **Users** in the admin panel.
 
 ## Accounts for reviewers
 
-Sign up on the live website with two addresses, and use passwords that you use nowhere else:
+Use passwords that you use nowhere else:
 
-1. A **test user**. Take the Business plan with the button for a successful payment on the simulated checkout; no card details are needed. Add two real websites, so that reports and recommendations are there from the start.
-2. An **admin**, as described above, if reviewers should see the admin panel. Admins can change every account, so take the role away after the review.
+1. A **test user**, who signs up on the live website. Take the Business plan with the button for a successful payment on the simulated checkout; no card details are needed. Add two real websites, so that reports and recommendations are there from the start.
+2. An **admin** of their own, added under **Users**, if reviewers should see the admin panel. Admins can change every account, so deactivate this one after the review.
 
 Send the passwords with the submission. Do not write them into the repository.
 
@@ -95,5 +95,6 @@ Send the passwords with the submission. Do not write them into the repository.
 - [ ] `/api/v1/health` of the website answers with `"database":"up"`.
 - [ ] Signing up works, and the cookies are marked `Secure` and `HttpOnly`.
 - [ ] A new website gets its first report within about two minutes.
+- [ ] An answer of Ask AI appears piece by piece. If it comes all at once, a proxy in between collects it first.
 - [ ] `/robots.txt` and `/sitemap.xml` name the public address.
 - [ ] The rate limit counts two visitors apart.

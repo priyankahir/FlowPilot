@@ -11,7 +11,7 @@ The first part answers the main questions. The entries after it give the reasons
 
 ## Built and skipped
 
-**Built.** Accounts with roles, three plans with limits on the server, checkout and webhooks, website audits on a schedule, AI recommendations, run history, reports and an admin panel.
+**Built.** Accounts with roles, three plans with limits on the server, checkout and webhooks, website audits on a schedule, AI recommendations, answers of the AI to questions about a report, run history, reports and an admin panel.
 
 | Skipped | Why | What it costs |
 | --- | --- | --- |
@@ -130,6 +130,7 @@ Several patterns are adapted from an earlier Next.js project: design tokens, `cl
 | The sidebar state is an attribute on `<html>`, set by a small inline script | The server cannot know the choice. Reading it later would move the page after it has appeared |
 | `features/` folders | Domain code stays together and route files stay thin |
 | Server-only `API_ORIGIN` | The browser never needs the backend address |
+| Long lists of a report scroll in an area of their own | The report stays short, and the scores next to the list stay in view |
 | The home and pricing pages get the plans on the server | Search engines read the prices in the HTML, and the page shows them without a loading state |
 | Visitors cause no API request on the home page | The server sees that there is no session cookie, so the code that talks to the API is not needed |
 | Each page gives only its title and description; the layout derives the canonical address and the sharing data | No page can forget them |
@@ -145,6 +146,8 @@ Access and refresh tokens both live in HTTP-only cookies. The refresh token is r
 **Origin check instead of CSRF tokens.** The frontend and API share one origin, so comparing the `Origin` header is enough and needs no extra state. API tools must send the header themselves.
 
 **The access cookie outlives its token.** Next.js cannot see the refresh cookie, because it is limited to the API's auth path. If the access cookie ended with its token, every visitor returning after 15 minutes would be sent to sign in although the session could be renewed.
+
+**One table says which role opens which page.** The guard of the pages, the sidebar and the way after sign-in read the same few lines, so they cannot contradict each other. Anybody else is led to a page of their own instead of reading that a page is not for them. This is orientation only, because the API checks every request.
 
 Details: [AUTHENTICATION_FLOW.md](docs/AUTHENTICATION_FLOW.md).
 
@@ -216,15 +219,39 @@ Details: [AUTHENTICATION_FLOW.md](docs/AUTHENTICATION_FLOW.md).
 
 See [AI_INTEGRATION.md](docs/AI_INTEGRATION.md).
 
+## Ask AI (Built)
+
+**Why it exists.** A report says what is wrong. Its owner then wants to know what to do first, why, and how exactly on their own pages. The assignment did not ask for this, but it is where an AI helps more than a longer report.
+
+**Server-sent events, not a WebSocket.** Only the server has something to send, and each answer belongs to one request. So an ordinary route is enough, with the same cookies, checks and error format as all others. The browser reads it with `fetch`, because its `EventSource` can only send GET requests.
+
+**JSON, although the answer is streamed.** One request returns the answer, the checks that it is about and the next questions. A small function reads the text out of the unfinished JSON. Plain text would have needed a second request for the rest.
+
+**The whole report as context, no vector database.** A report needs about 1,900 tokens. A search for the right parts of it would be one more service and could miss the problem in question.
+
+**Counted first, given back after a failure.** All users share one free quota at Gemini, so a limit has to hold when twenty questions arrive at once. Counting after the answer could not do that.
+
+**Our own display of the answer.** About 150 lines turn paragraphs, lists, bold words and code into React elements. A Markdown library would also support links, images and HTML, which an answer about the pages of strangers must not contain.
+
+**Code decides the alphabet.** The small model sometimes answered Hindi or Gujarati in Latin letters with another alphabet, and a rule in the instructions did not stop it. One line that our code adds to such a question did, in all later trials.
+
+**One more try, because somebody is waiting.** A job can wait for minutes, a reader cannot. If Gemini is busy for a moment or its answer breaks off, the API tries once more within the same 28 seconds.
+
+Details: [AI_INTEGRATION.md](docs/AI_INTEGRATION.md#ask-ai).
+
 ## Admin area (Built)
 
 **The role is not in the token.** A token is valid for 15 minutes, and a removed admin would keep their rights for that time. Admin requests are rare, so one more database query costs nothing that matters.
 
 **Nobody changes their own access.** There is always one admin left this way, without counting admins. Changes by the same admin wait for each other, and so does a change of two admins to each other.
 
+**Admins do not pay.** They run the service, so a purchase would only put invented money into the statistics. They have every feature without a plan, and the API refuses a purchase or a plan for them. They are not counted as customers. A plan that somebody had before they became an admin keeps running and applies again when the role is removed. Instead of Billing they have a page with all plans that shows how often each one was purchased, its revenue and its customers now. The last number can differ from the first: one customer can buy several times, paid time ends, and an admin can give a plan without a payment. To try the checkout, an admin adds a normal user.
+
+**Admins add users and other admins through a link.** An admin could also type a first password, but then two people know it. Instead the account starts without one, and a link that works once within 24 hours lets its owner choose it. The admin passes the link on, because no email is sent. Somebody who has an account already is made an admin with one click.
+
 **Deactivate, not delete.** The account can come back with its websites and payments. Until then it gets no scheduled audits, because nobody can read them.
 
-**One layout for both roles.** An admin is also a user with websites and a plan. They see all pages in one sidebar and do not have to change between two areas. What an admin may do is decided by the API, never by the sidebar.
+**One layout for both roles.** An admin can also have websites. They see all pages in one sidebar and do not have to change between two areas. Only Billing is replaced by Plans. What an admin may do is decided by the API, never by the sidebar.
 
 **No access to private results.** Admins can pause a website and start an audit, which support needs. They cannot open reports, sign in as a user or delete anything.
 
@@ -261,7 +288,7 @@ Next steps, in order:
 
 **Payments.** `simulated-gateway.ts` takes the place of a payment provider. Replacing it needs an object with the same three functions (create an order, check a confirmation, read a webhook), the provider's checkout window in `Checkout.tsx`, and the removal of `/payments/simulated-checkout`. A real provider also repeats failed webhooks; the simulation sends each one once.
 
-**Email.** No email is sent. In development the password reset link is written to the log. In production an error is logged without the link, so password reset needs a real provider in `email.service.ts` before deployment.
+**Email.** No email is sent. An admin sees the link for a new user and passes it on. In development the password reset link is written to the log. In production an error is logged without the link, so password reset needs a real provider in `email.service.ts` before deployment.
 
 ## Changes from the preferred stack
 
