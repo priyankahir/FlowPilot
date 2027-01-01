@@ -8,10 +8,10 @@ flowchart LR
   API --> DB[(MongoDB)]
   Worker[Audit worker] --> DB
   Worker --> Sites[Public websites]
-  Worker --> AI["AI provider (planned)"]
+  Worker --> AI["Gemini API"]
 ```
 
-The website, the API, the worker and the database exist today. The payment gateway is simulated inside the API but reports payments through the same signed webhook. The AI provider arrives in Phase 5.
+The website, the API, the worker and the database exist today. The payment gateway is simulated inside the API but reports payments through the same signed webhook. Gemini writes the recommendations and is optional.
 
 ## Processes
 
@@ -19,7 +19,7 @@ The website, the API, the worker and the database exist today. The payment gatew
 | --- | --- |
 | Next.js | Rendering, navigation guards, forwarding API calls |
 | API | Validation, authorisation, business rules, queueing work |
-| Worker | Planning and running audits, later also AI analysis. Same codebase as the API with its own entry point, so a slow audit cannot slow down a request |
+| Worker | Planning and running audits, and asking the AI for recommendations. Same codebase as the API with its own entry point, so a slow audit cannot slow down a request |
 
 ## Backend layers
 

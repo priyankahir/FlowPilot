@@ -18,6 +18,12 @@ export const ErrorCode = {
   AUDIT_RUNNING: "AUDIT_RUNNING",
   /** The plan sets how long to wait between two audits. */
   AUDIT_TOO_SOON: "AUDIT_TOO_SOON",
+  /** Finished or on their way. */
+  RECOMMENDATIONS_EXIST: "RECOMMENDATIONS_EXIST",
+  /** Not written yet, or rewritten as often as possible. */
+  REWRITE_NOT_ALLOWED: "REWRITE_NOT_ALLOWED",
+  NOTHING_TO_IMPROVE: "NOTHING_TO_IMPROVE",
+  AI_UNAVAILABLE: "AI_UNAVAILABLE",
   PAYMENT_DECLINED: "PAYMENT_DECLINED",
   /** The order was paid or replaced by a newer one. */
   ORDER_CLOSED: "ORDER_CLOSED",

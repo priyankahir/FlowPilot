@@ -9,6 +9,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { CardSkeleton, Skeleton } from "@/components/ui/skeleton";
 import { getWebsitePath, RoutePaths } from "@/constants/routePaths";
+import RecommendationsCard from "@/features/recommendations/RecommendationsCard";
 import { getApiErrorCode } from "@/lib/apiError";
 import { formatDateTime } from "@/lib/format";
 import { CircleAlert, LoaderCircle, SearchX } from "lucide-react";
@@ -99,7 +100,9 @@ const Failure = ({ audit }: { audit: Details }) => (
   </Card>
 );
 
-const ReportView = ({ report }: { report: Report }) => {
+type ReportViewProps = { auditId: string; report: Report };
+
+const ReportView = ({ auditId, report }: ReportViewProps) => {
   const issues = groupIssues(report.issues);
   return (
     <PageColumns>
@@ -109,6 +112,9 @@ const ReportView = ({ report }: { report: Report }) => {
         className="@4xl/main:col-span-2"
       />
       <div className="min-w-0 space-y-6">
+        {issues.length > 0 && (
+          <RecommendationsCard auditId={auditId} report={report} />
+        )}
         <IssueList issues={issues} />
         <AuditedPages pages={report.pages} />
       </div>
@@ -147,7 +153,7 @@ const AuditDetails = ({ auditId }: { auditId: string }) => {
         }
       />
       {audit.report ? (
-        <ReportView report={audit.report} />
+        <ReportView auditId={audit.id} report={audit.report} />
       ) : audit.status === "failed" ? (
         <Failure audit={audit} />
       ) : (

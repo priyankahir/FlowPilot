@@ -99,8 +99,15 @@ const serveAudits = (...audits: Audit[]) =>
       },
     },
   });
+/** The recommendations on the same page have tests of their own. */
 const serveAudit = (audit: Details) =>
-  get.mockResolvedValue({ data: { data: audit } });
+  get.mockImplementation(async (url) => ({
+    data: {
+      data: url.startsWith("/audits/")
+        ? audit
+        : { availability: "not_configured", status: null, items: [] },
+    },
+  }));
 
 const apiFailure = (status: number, code: string, message: string) =>
   new AxiosError("failed", undefined, undefined, undefined, {

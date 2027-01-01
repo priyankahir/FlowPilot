@@ -48,6 +48,26 @@ const average = (items: { score: number; weight: number }[]): number => {
   );
 };
 
+/** Takes the place of each category and its weight from the checks that could be run. */
+const scoreCategories = (checks: CheckResult[]) =>
+  CATEGORIES.flatMap((category) => {
+    const own = checks.filter((check) => check.category === category);
+    if (own.length === 0) return [];
+    return [
+      { category, score: average(own), weight: CATEGORY_WEIGHTS[category] },
+    ];
+  });
+
+/** How many points the overall score would gain if these checks had no problems. */
+export function getScoreGain(checks: CheckResult[], solved: string[]): number {
+  const after = checks.map((check) =>
+    solved.includes(check.id) ? { ...check, score: 100 } : check,
+  );
+  return Math.round(
+    average(scoreCategories(after)) - average(scoreCategories(checks)),
+  );
+}
+
 /** Turns what the crawler saw into scores that can be followed line by line. */
 export function scoreSite(site: CrawledSite): SiteScore {
   const homeUrl = site.pages[0]?.url ?? "";
@@ -76,13 +96,7 @@ export function scoreSite(site: CrawledSite): SiteScore {
         findings.map(({ finding }) => ({ score: finding.score, weight: 1 })),
       ),
   }));
-  const categories = CATEGORIES.flatMap((category) => {
-    const own = checks.filter((check) => check.category === category);
-    if (own.length === 0) return [];
-    return [
-      { category, score: average(own), weight: CATEGORY_WEIGHTS[category] },
-    ];
-  });
+  const categories = scoreCategories(checks);
 
   const issues = results.flatMap(({ check, findings }) =>
     findings.flatMap(({ url, finding }) =>

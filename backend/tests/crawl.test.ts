@@ -163,6 +163,34 @@ describe("reading a page", () => {
     });
   });
 
+  it("reads the text in the encoding of the page", () => {
+    const html = "<title>Café · Menü</title>";
+    const latin1 = Buffer.from(html, "latin1");
+    const titles = [
+      parsePage(Buffer.from(html)),
+      parsePage(Buffer.from(html), "text/html; charset=utf-8"),
+      parsePage(latin1, 'text/html; charset="ISO-8859-1"'),
+      parsePage(
+        Buffer.concat([Buffer.from('<meta charset="iso-8859-1">'), latin1]),
+      ),
+    ].map(({ title }) => title);
+    expect(new Set(titles)).toEqual(new Set(["Café · Menü"]));
+  });
+
+  it("keeps what the page is about for the recommendations", () => {
+    const { summary } = parse(`<html lang="de"><body><nav>Menu</nav><main>
+      <h1>Our <b>shoes</b></h1><p>Sewn by hand<br>in Jaipur.</p>
+      <script>hidden()</script><style>p{}</style><img src="/red-shoe.jpg">
+      ${"word ".repeat(1_000)}</main></body></html>`);
+    expect(summary).toMatchObject({
+      language: "de",
+      headings: [{ level: 1, text: "Our shoes" }],
+      imagesWithoutAlt: ["/red-shoe.jpg"],
+    });
+    expect(summary.text).toMatch(/^Our shoes Sewn by hand in Jaipur. word/);
+    expect(summary.text.length).toBeLessThanOrEqual(800);
+  });
+
   it("survives broken and empty pages", () => {
     expect(parse("").title).toBe("");
     expect(

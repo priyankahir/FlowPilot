@@ -1,10 +1,14 @@
 "use client";
 
 import CardMessage from "@/components/common/CardMessage";
-import { Badge } from "@/components/ui/badge";
+import DisclosureItem, {
+  DisclosureAdvice,
+  DisclosureSection,
+  PageLink,
+} from "@/components/common/DisclosureItem";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
-import { ChevronDown, CircleCheck } from "lucide-react";
+import { CircleCheck } from "lucide-react";
 import { useState } from "react";
 import type { Category } from "./audits.service";
 import type { IssueGroup } from "./groupIssues";
@@ -15,15 +19,7 @@ const Places = ({ places }: Pick<IssueGroup, "places">) => (
     {places.map(({ url, description }) => (
       <li key={url}>
         <p>{description}</p>
-        <a
-          href={url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="rounded-sm text-xs break-all text-(--text-link) underline-offset-4 hover:underline"
-        >
-          {url}
-          <span className="sr-only"> (opens in a new tab)</span>
-        </a>
+        <PageLink url={url} />
       </li>
     ))}
   </ul>
@@ -32,43 +28,24 @@ const Places = ({ places }: Pick<IssueGroup, "places">) => (
 type IssueItemProps = { issue: IssueGroup; isOpen: boolean };
 
 const IssueItem = ({ issue, isOpen }: IssueItemProps) => {
-  const { label, variant } = SEVERITY_BADGES[issue.severity];
   const count = issue.places.length;
   return (
-    <li>
-      <details open={isOpen} className="group">
-        <summary className="flex cursor-pointer items-center gap-3 px-(--card-padding) py-3.5 transition-colors hover:bg-(--bg-surface-hover) focus-visible:-outline-offset-2 [&::-webkit-details-marker]:hidden">
-          <span className="w-18 shrink-0">
-            <Badge variant={variant}>{label}</Badge>
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block font-medium">{issue.title}</span>
-            <span className="block text-xs text-(--text-secondary)">
-              {CATEGORY_LABELS[issue.category]}
-              {count > 1 && ` · on ${count} pages`}
-            </span>
-          </span>
-          <ChevronDown
-            className="size-4 shrink-0 text-(--text-secondary) transition-transform group-open:rotate-180"
-            aria-hidden
-          />
-        </summary>
-        <div className="grid gap-4 px-(--card-padding) pb-5 @2xl/main:pl-[calc(var(--card-padding)+5.25rem)]">
-          <div className="rounded-lg border border-(--color-primary-border) bg-(--color-primary-subtle) px-3.5 py-3">
-            <h4 className="text-xs font-semibold text-(--text-link)">
-              How to fix it
-            </h4>
-            <p className="mt-1">{issue.recommendation}</p>
-          </div>
-          <div>
-            <h4 className="mb-1.5 text-xs font-semibold text-(--text-secondary)">
-              What was found
-            </h4>
-            <Places places={issue.places} />
-          </div>
-        </div>
-      </details>
-    </li>
+    <DisclosureItem
+      badge={SEVERITY_BADGES[issue.severity]}
+      title={issue.title}
+      description={
+        CATEGORY_LABELS[issue.category] +
+        (count > 1 ? ` · on ${count} pages` : "")
+      }
+      isOpen={isOpen}
+    >
+      <DisclosureAdvice title="How to fix it">
+        {issue.recommendation}
+      </DisclosureAdvice>
+      <DisclosureSection title="What was found">
+        <Places places={issue.places} />
+      </DisclosureSection>
+    </DisclosureItem>
   );
 };
 

@@ -1,5 +1,6 @@
 import mongoose, { type HydratedDocument, Schema, type Types } from "mongoose";
 import { CATEGORIES, SEVERITIES } from "./engine/checks.js";
+import type { PageSummary } from "./engine/parse-page.js";
 import type { SiteScore } from "./engine/score-site.js";
 
 export type ReportPage = {
@@ -9,6 +10,7 @@ export type ReportPage = {
   responseTimeMs?: number;
   sizeBytes?: number;
   title?: string;
+  description?: string;
 };
 
 /** What an audit found. Written once and never changed. */
@@ -17,6 +19,8 @@ export type AuditReport = SiteScore & {
   websiteId: Types.ObjectId;
   userId: Types.ObjectId;
   pages: ReportPage[];
+  /** Read by the AI and not part of the public report. */
+  pageSummaries: (PageSummary & { url: string })[];
   scoringVersion: number;
   createdAt: Date;
 };
@@ -65,8 +69,21 @@ const auditReportSchema = new Schema<AuditReport>(
           responseTimeMs: Number,
           sizeBytes: Number,
           title: String,
+          description: String,
         },
         // "id" is a field of a check above, so virtual ids are switched off there and here.
+        embedded,
+      ),
+    ],
+    pageSummaries: [
+      new Schema(
+        {
+          url: text,
+          language: String,
+          headings: [new Schema({ level: Number, text: String }, embedded)],
+          text: String,
+          imagesWithoutAlt: [String],
+        },
         embedded,
       ),
     ],

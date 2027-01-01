@@ -122,9 +122,25 @@ Details: [AUTHENTICATION_FLOW.md](docs/AUTHENTICATION_FLOW.md).
 
 **Idempotency.** Unique indexes, not application checks, guarantee one active run per website and one run per scheduled slot. See [BACKGROUND_JOBS.md](docs/BACKGROUND_JOBS.md).
 
-## AI provider (Planned)
+## AI recommendations (Built)
 
-Gemini is the first choice because it offers a free tier and schema-constrained JSON output. It sits behind a small interface so Groq or OpenRouter can replace it through configuration. See [AI_INTEGRATION.md](docs/AI_INTEGRATION.md).
+**Provider.** Gemini, because it has a free tier and keeps its answers to a JSON Schema. It sits behind a small interface, so another service needs one file. It is called with Axios, because one request does not justify an SDK.
+
+**Model.** `gemini-3.5-flash-lite`. It has no announced end date, and the larger model that we tried was overloaded or took about 15 seconds.
+
+**A small model with strict checks.** Language models cannot count characters and sometimes write broken code. So our code checks every suggested text with the limits of the audit itself, parses structured data and robots.txt, and sends the mistakes back once. In our trials one round was almost always enough. What is still wrong is left out.
+
+**Points from the audit, not from the AI.** A model would invent a number. It only names the checks that a change solves, and the scoring of the audit calculates the gain.
+
+**One correction, three other versions.** Both cost a request, so both have a limit.
+
+**Marks start again with each audit.** If the next audit still finds the problem, it was not solved, whatever was marked.
+
+**State apart from the audit.** The recommendations have their own document, attempts and errors. It is created in the transaction that saves the report, so neither can exist without the other.
+
+**Reuse.** An hourly audit of an unchanged website would pay 24 times a day for the same answer. A hash of the problems, titles and descriptions finds the earlier one.
+
+See [AI_INTEGRATION.md](docs/AI_INTEGRATION.md).
 
 ## Scaling to 10,000 users (Planned)
 

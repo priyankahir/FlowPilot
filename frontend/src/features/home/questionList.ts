@@ -8,7 +8,7 @@ export const QUESTIONS = [
   {
     question: "Are there AI recommendations?",
     answer:
-      "Not yet, they are being built. Every report already explains each problem and how to fix it.",
+      "Yes, on the Pro and Business plans. Google Gemini gets the problems of a report and the public texts of its pages. It answers with a plan: what to do first, and finished texts for your pages. FlowPilot checks each text and calculates what it does for your score.",
   },
   {
     question: "Do I need a card to start?",
