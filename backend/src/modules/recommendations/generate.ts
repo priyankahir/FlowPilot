@@ -19,7 +19,6 @@ import {
 
 const BATCH_SIZE = 200;
 const MAX_ATTEMPTS = 3;
-/** A model that misses the schema twice will probably miss it again. */
 const MAX_UNUSABLE_ANSWERS = 2;
 /** Longer than an attempt can take, so work this old has lost its worker. */
 export const STUCK_AFTER_MS = 5 * 60_000;
@@ -62,7 +61,6 @@ async function handleError(
   set: RecommendationSetDocument,
   error: unknown,
 ): Promise<void> {
-  // A wrong key or model needs attention. A busy service does not.
   const isTemporary = error instanceof AiError && error.isTemporary;
   logger[isTemporary ? "warn" : "error"](
     { err: error, setId: set.id },
@@ -79,10 +77,6 @@ type Result = Pick<RecommendationSet, "summary" | "provider" | "modelName"> &
     items: Recommendation[];
   };
 
-/**
- * What was written for an earlier audit of this website with the same problems. Nothing
- * is marked as done, because the new audit still found everything.
- */
 async function findEarlier(
   websiteId: Types.ObjectId,
   problemsHash: string,
@@ -129,7 +123,6 @@ async function write(
   };
 }
 
-/** Performs one attempt. Calling it again for the same attempt does nothing. */
 export async function generateRecommendations(
   setId: string,
   attempt: number,
@@ -147,7 +140,7 @@ export async function generateRecommendations(
   try {
     if (!aiProvider) throw new AiError("There is no API key", false);
     const report = await findDetailedReport(set.auditRunId);
-    if (!report) return; // Deleted in the meantime, together with this set.
+    if (!report) return;
 
     // A website that did not change keeps its recommendations without a new request,
     // unless the owner asked for another version.
@@ -172,7 +165,6 @@ export async function generateRecommendations(
   }
 }
 
-/** Brings back work whose worker stopped, and work that never reached the queue. */
 export async function recoverRecommendations(): Promise<void> {
   const stuckSince = new Date(Date.now() - STUCK_AFTER_MS);
 

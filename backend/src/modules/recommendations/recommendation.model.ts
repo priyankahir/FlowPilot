@@ -7,7 +7,6 @@ export const RECOMMENDATION_CATEGORIES = [
   "content",
 ] as const;
 export const PRIORITIES = ["high", "medium", "low"] as const;
-/** Minutes, hours or days of work. */
 export const EFFORTS = ["small", "medium", "large"] as const;
 export const FIX_KINDS = [
   "title",
@@ -19,11 +18,9 @@ export const FIX_KINDS = [
   "html",
 ] as const;
 
-/** A finished text or piece of code for one page. */
 export type Fix = {
   page: string;
   kind: (typeof FIX_KINDS)[number];
-  /** What the page has now, from the audit and not from the AI. */
   before?: string;
   after: string;
 };
@@ -39,47 +36,34 @@ export type Recommendation = {
   steps: string[];
   expectedBenefit: string;
   affectedPage: string;
-  /** The checks of the audit that this work solves. */
   checks: string[];
   fixes: Fix[];
 };
 
 export type RecommendationItem = Recommendation & {
   _id: Types.ObjectId;
-  /** Set by the owner. */
   isDone: boolean;
 };
 
-export const RECOMMENDATION_STATUSES = [
+const RECOMMENDATION_STATUSES = [
   "pending",
   "processing",
   "completed",
   "failed",
 ] as const;
 
-/**
- * The AI work for one report. It has a state of its own, so a problem with the AI
- * never turns a successful audit into a failed one.
- */
 export type RecommendationSet = {
   auditRunId: Types.ObjectId;
   websiteId: Types.ObjectId;
   userId: Types.ObjectId;
   status: (typeof RECOMMENDATION_STATUSES)[number];
-  /** When the next attempt may start. */
   dueAt: Date;
-  /** Also tells a worker whether the work still belongs to it. */
   attempts: number;
   startedAt?: Date;
-  /** Why the last attempt failed, in words for the owner. */
   failureReason?: string;
-  /** How often the owner asked for another version. */
   rewrites: number;
-  /** What to do first and why, in a few sentences. */
   summary?: string;
-  /** Stay until a new version has replaced them. */
   items: RecommendationItem[];
-  /** The same for two reports with the same problems. */
   problemsHash?: string;
   provider?: string;
   modelName?: string;
@@ -119,7 +103,6 @@ const itemSchema = new Schema<RecommendationItem>({
 
 const recommendationSetSchema = new Schema<RecommendationSet>(
   {
-    // One set for each report, so nothing is generated and paid for twice.
     auditRunId: {
       type: Schema.Types.ObjectId,
       ref: "AuditRun",

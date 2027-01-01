@@ -6,27 +6,22 @@ export const RUN_STATUSES = [
   "completed",
   "failed",
 ] as const;
-export type RunStatus = (typeof RUN_STATUSES)[number];
+type RunStatus = (typeof RUN_STATUSES)[number];
 export const ACTIVE_STATUSES: RunStatus[] = ["pending", "processing"];
 
-export const RUN_TRIGGERS = ["scheduled", "manual"] as const;
+const RUN_TRIGGERS = ["scheduled", "manual"] as const;
 export type RunTrigger = (typeof RUN_TRIGGERS)[number];
 
-/** One audit of a website, from the request to its result. */
 export type AuditRun = {
   userId: Types.ObjectId;
   websiteId: Types.ObjectId;
   trigger: RunTrigger;
   status: RunStatus;
-  /** The place in the schedule that this run takes. Missing for manual runs. */
   scheduledFor?: Date;
-  /** When the next attempt may start. */
   dueAt: Date;
-  /** Also tells a worker whether the run still belongs to it. */
   attempts: number;
   startedAt?: Date;
   finishedAt?: Date;
-  /** Why the last attempt failed, in words for the owner. */
   failureReason?: string;
   overallScore?: number;
   createdAt: Date;

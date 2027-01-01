@@ -14,7 +14,6 @@ export const getRecommendations: AuditHandler = async (req, res) => {
   res.json(successBody(recommendations));
 };
 
-/** 202: the AI is asked by the worker. */
 export const requestRecommendations: AuditHandler = async (req, res) => {
   const recommendations = await recommendationService.requestRecommendations(
     getAuth(req).userId,

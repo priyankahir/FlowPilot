@@ -9,9 +9,8 @@ export const CATEGORIES = [
 ] as const;
 export type Category = (typeof CATEGORIES)[number];
 
-/** From the most to the least urgent. */
 export const SEVERITIES = ["critical", "high", "medium", "low"] as const;
-export type Severity = (typeof SEVERITIES)[number];
+type Severity = (typeof SEVERITIES)[number];
 
 export type Problem = {
   severity: Severity;
@@ -20,18 +19,15 @@ export type Problem = {
   recommendation: string;
 };
 
-/** The score is from 0 to 1. Everything below 1 comes with the problem that explains it. */
 export type Finding = { score: 1 } | { score: number; problem: Problem };
 
 type CheckDetails = {
   id: string;
   category: Category;
-  /** Compared with the other checks of the category. */
   weight: number;
 };
-export type SiteCheck = CheckDetails & { run: (site: CrawledSite) => Finding };
-/** Returns nothing if the page gives no answer, for example without images. */
-export type PageCheck = CheckDetails & {
+type SiteCheck = CheckDetails & { run: (site: CrawledSite) => Finding };
+type PageCheck = CheckDetails & {
   run: (page: CrawledPage) => Finding | undefined;
 };
 
@@ -43,7 +39,6 @@ const RESPONSE_TIME_MS = { good: 800, slow: 1_800 };
 const PAGE_BYTES = { good: 150_000, large: 500_000 };
 const ENOUGH_LINKS = 3;
 
-/** Runs only on pages whose HTML could be read. */
 const onContent =
   (run: (content: PageContent) => Finding | undefined): PageCheck["run"] =>
   ({ content }) =>

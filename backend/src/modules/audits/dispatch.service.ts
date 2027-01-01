@@ -24,7 +24,6 @@ async function dispatchWebsite({
 }: WebsiteDocument) {
   const userId = owner.toString();
   if (!(await isActiveUser(userId))) {
-    // Asked again after one interval, in case the account is active by then.
     await planNextAudit(
       websiteId,
       new Date(Date.now() + auditIntervalMinutes * 60_000),
@@ -45,7 +44,6 @@ async function dispatchWebsite({
   await startRun(website, "scheduled");
 }
 
-/** Starts the audits whose time has come, the longest waiting first. */
 export async function dispatchDueAudits(limit = BATCH_SIZE): Promise<void> {
   for (const website of await findDueWebsites(limit)) {
     try {
@@ -57,7 +55,6 @@ export async function dispatchDueAudits(limit = BATCH_SIZE): Promise<void> {
   }
 }
 
-/** Brings back runs whose worker stopped, and runs that never reached the queue. */
 export async function recoverRuns(): Promise<void> {
   const stuckSince = new Date(Date.now() - STUCK_AFTER_MS);
 

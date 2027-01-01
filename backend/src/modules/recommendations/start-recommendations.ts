@@ -8,14 +8,12 @@ import {
 
 export type Availability = "available" | "not_in_plan" | "not_configured";
 
-/** Whether new recommendations can be written for a user. */
 export async function getAvailability(userId: string): Promise<Availability> {
   if (!aiProvider) return "not_configured";
   const { plan } = await getEntitlements(userId);
   return plan.hasAiRecommendations ? "available" : "not_in_plan";
 }
 
-/** Stored together with the report, and queued by the caller once both are saved. */
 export async function createRecommendations(
   {
     _id: auditRunId,

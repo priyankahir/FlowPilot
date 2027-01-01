@@ -1,3 +1,4 @@
+import type { Types } from "mongoose";
 import { ErrorCode } from "../../constants/errorCodes.js";
 import { isDuplicateKeyError } from "../../database/isDuplicateKeyError.js";
 import { AppError } from "../../utils/AppError.js";
@@ -6,32 +7,28 @@ import { getScoreGain } from "../audits/engine/score-site.js";
 import { queueRecommendations } from "./recommendation-queue.js";
 import {
   type Recommendation,
+  type RecommendationItem,
   type RecommendationSet,
   type RecommendationSetDocument,
   RecommendationSetModel,
 } from "./recommendation.model.js";
 import { type Availability, getAvailability } from "./start-recommendations.js";
 
-/** For each report, because every version costs a request. */
 const MAX_REWRITES = 3;
 
-export type PublicRecommendation = Recommendation & {
+type PublicRecommendation = Recommendation & {
   id: string;
   isDone: boolean;
-  /** Points of the overall score, by the rules of the audit and not by the AI. */
   scoreGain: number;
 };
 
 export type PublicRecommendations = {
   availability: Availability;
-  /** Null if none were requested for this audit. */
   status: RecommendationSet["status"] | null;
   failureReason: string | null;
-  /** Set while a failed attempt waits for the next one. */
   retryAt: Date | null;
   rewritesLeft: number;
   summary: string | null;
-  /** What the overall score gains if everything is done. */
   scoreGain: number;
   items: PublicRecommendation[];
 };
@@ -63,7 +60,6 @@ function toPublic(
   };
 }
 
-/** What was written once stays readable, also after the plan has ended. */
 export async function getRecommendations(
   userId: string,
   auditId: string,
@@ -75,6 +71,14 @@ export async function getRecommendations(
     findDetailedReport(run._id),
   ]);
   return toPublic(set, availability, report?.checks);
+}
+
+/** What the AI suggested for an audit. Empty until it is written. */
+export async function findRecommendationItems(
+  auditRunId: Types.ObjectId,
+): Promise<RecommendationItem[]> {
+  const set = await RecommendationSetModel.findOne({ auditRunId }).lean();
+  return set?.items ?? [];
 }
 
 async function assertAvailable(userId: string): Promise<void> {
@@ -100,7 +104,6 @@ const startAgain = () => ({
   $unset: { failureReason: 1 as const },
 });
 
-/** Starts again after a failure, or for the first time for an audit from before an upgrade. */
 export async function requestRecommendations(
   userId: string,
   auditId: string,
@@ -139,7 +142,6 @@ export async function requestRecommendations(
   }
 }
 
-/** Another version in other words. The current one stays until the new one is ready. */
 export async function rewriteRecommendations(
   userId: string,
   auditId: string,
@@ -167,7 +169,6 @@ export async function rewriteRecommendations(
   return toPublic(set, "available", report?.checks);
 }
 
-/** The owner's own list of what is finished. Works on every plan. */
 export async function markRecommendation(
   userId: string,
   auditId: string,

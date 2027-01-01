@@ -15,7 +15,6 @@ export type Page<T> = PageQuery & {
   totalPages: number;
 };
 
-/** Values that make no sense fall back to the first page of the usual size. */
 export const parsePageQuery = (query: unknown): PageQuery =>
   pageQuerySchema.parse(query);
 
