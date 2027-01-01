@@ -46,7 +46,9 @@ const MobileNav = ({ plan }: { plan: ReactNode }) => {
           <div className="min-h-0 flex-1 overflow-y-auto p-3">
             <SidebarNav />
           </div>
-          <div className="border-t border-(--border-default) p-3">{plan}</div>
+          {plan && (
+            <div className="border-t border-(--border-default) p-3">{plan}</div>
+          )}
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

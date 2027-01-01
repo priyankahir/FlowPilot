@@ -7,6 +7,10 @@ it("returns to the page the visitor asked for", () => {
   expect(getReturnPath(searchParams.get("next"))).toBe(target);
 });
 
+it("returns to the admin area", () => {
+  expect(getReturnPath("/admin/users?plan=pro")).toBe("/admin/users?plan=pro");
+});
+
 it.each([
   undefined,
   ["/dashboard", "/dashboard"],
@@ -15,6 +19,7 @@ it.each([
   "/\\evil.example",
   "javascript:alert(1)",
   "/dashboard.evil.example",
+  "/administrator",
   "/login",
 ])("never follows %j", (next) => {
   expect(getReturnPath(next)).toBe("/dashboard");

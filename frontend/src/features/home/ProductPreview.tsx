@@ -1,5 +1,8 @@
 import Logo from "@/components/common/Logo";
-import { navItemVariants, SECTIONS } from "@/components/layout/navigation";
+import {
+  navItemVariants,
+  DASHBOARD_SECTIONS,
+} from "@/components/layout/navigation";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -58,7 +61,7 @@ const PreviewSidebar = () => (
       <Logo />
     </div>
     <ul className="space-y-1 p-3">
-      {SECTIONS.map(({ label, href, icon: Icon }) => (
+      {DASHBOARD_SECTIONS.map(({ label, href, icon: Icon }) => (
         <li
           key={href}
           className={navItemVariants({
