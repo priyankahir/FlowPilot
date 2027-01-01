@@ -1,26 +1,51 @@
+import SidebarScript from "@/components/layout/SidebarScript";
+import { parseServerEnv } from "@/config/env";
 import AppProviders from "@/providers/AppProviders";
-import type { Metadata } from "next";
-import { Poppins } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Inter } from "next/font/google";
 import type { ReactNode } from "react";
 import "./globals.css";
 
-const poppins = Poppins({
+const inter = Inter({
+  // Loaded ahead. Other alphabets, and the rupee sign, are fetched when a page shows them.
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-  variable: "--font-poppins",
+  // Headings get the letterforms that were drawn for large sizes.
+  axes: ["opsz"],
+  variable: "--font-inter",
 });
 
 export const metadata: Metadata = {
-  title: { default: "FlowPilot", template: "%s | FlowPilot" },
+  metadataBase: new URL(parseServerEnv(process.env).SITE_URL),
+  title: {
+    default: "FlowPilot: website audits on a schedule",
+    template: "%s | FlowPilot",
+  },
   description:
-    "Scheduled website audits with prioritised, AI-assisted recommendations.",
+    "Keep all your websites in one list, each with its own audit schedule. FlowPilot is being built to turn audits into prioritised recommendations.",
+  // Relative to each page, so every page names its own address.
+  alternates: { canonical: "./" },
+  openGraph: {
+    type: "website",
+    siteName: "FlowPilot",
+    locale: "en",
+    url: "./",
+  },
+  twitter: { card: "summary_large_image" },
+};
+
+/** The browser's own bars take the colour of the header. */
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#101a2a" },
+  ],
 };
 
 const RootLayout = ({ children }: { children: ReactNode }) => (
-  // next-themes sets the theme class before hydration.
-  <html lang="en" className={poppins.variable} suppressHydrationWarning>
+  // The theme and the state of the sidebar are set on <html> before hydration.
+  <html lang="en" className={inter.variable} suppressHydrationWarning>
     <body className="font-sans antialiased">
+      <SidebarScript />
       <AppProviders>{children}</AppProviders>
     </body>
   </html>
