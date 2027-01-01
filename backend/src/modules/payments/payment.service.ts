@@ -34,7 +34,7 @@ export type PublicPayment = Pick<
   "plan" | "amount" | "currency" | "status" | "createdAt"
 > & { id: string; orderId: string };
 
-const toPublicPayment = (payment: PaymentDocument): PublicPayment => ({
+export const toPublicPayment = (payment: PaymentDocument): PublicPayment => ({
   id: payment.id,
   orderId: payment.gatewayOrderId,
   plan: payment.plan,

@@ -6,7 +6,8 @@ import { getPlansAbove, type PaidPlanId, PERIOD_DAYS } from "./plans.js";
 import { SubscriptionModel } from "./subscription.model.js";
 import type { DowngradeInput } from "./subscription.validation.js";
 
-const PERIOD_MS = PERIOD_DAYS * 24 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+const PERIOD_MS = PERIOD_DAYS * DAY_MS;
 
 /**
  * Starts a paid period. Buying the current plan again adds to the days that are
@@ -31,6 +32,32 @@ export async function activatePlan(
       plan,
       currentPeriodStart: running?.currentPeriodStart ?? now,
       currentPeriodEnd: new Date(paidUntil.getTime() + PERIOD_MS),
+    },
+    { session, upsert: true },
+  );
+}
+
+/** Any plan, without a payment and from today on. Only for admins. */
+export async function setPlan(
+  userId: Types.ObjectId,
+  choice: { plan: "free" } | { plan: PaidPlanId; days: number },
+  session: ClientSession,
+): Promise<void> {
+  const now = new Date();
+  if (choice.plan === "free") {
+    await SubscriptionModel.updateOne(
+      { userId, currentPeriodEnd: { $gt: now } },
+      { currentPeriodEnd: now },
+      { session },
+    );
+    return;
+  }
+  await SubscriptionModel.updateOne(
+    { userId },
+    {
+      plan: choice.plan,
+      currentPeriodStart: now,
+      currentPeriodEnd: new Date(now.getTime() + choice.days * DAY_MS),
     },
     { session, upsert: true },
   );
