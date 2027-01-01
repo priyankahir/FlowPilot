@@ -5,15 +5,12 @@ import { showToast } from "@/components/feedback/showToast";
 import { Button } from "@/components/ui/button";
 import { Menu, MenuItem, MenuLabel, MenuSeparator } from "@/components/ui/menu";
 import { RoutePaths } from "@/constants/routePaths";
-import { useLogout, type CurrentUser } from "@/features/auth/auth.service";
+import type { Session } from "@/features/auth/CurrentUserProvider";
 import { getApiErrorMessage } from "@/lib/apiError";
 import { ChevronDown, LayoutDashboard, LogOut, Settings } from "lucide-react";
 import Link from "next/link";
 
-const UserMenu = ({ user }: { user: CurrentUser }) => {
-  const logout = useLogout();
-
-  // What follows is up to whoever shows the user, as for any ended session.
+const UserMenu = ({ user, logout }: Session) => {
   const signOut = () =>
     logout.mutate(undefined, {
       onError: (error) => showToast("error", getApiErrorMessage(error)),

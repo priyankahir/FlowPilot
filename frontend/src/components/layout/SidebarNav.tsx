@@ -2,6 +2,7 @@
 
 import { Tooltip } from "@/components/ui/tooltip";
 import { useCurrentUser } from "@/features/auth/auth.service";
+import { findClosedArea } from "@/features/auth/roleAreas";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -18,7 +19,6 @@ type NavListProps = {
   isCollapsed: boolean;
 };
 
-/** The labels fade out by themselves in the narrow sidebar, where tooltips replace them. */
 const NavList = ({ title, sections, isCollapsed }: NavListProps) => {
   const pathname = usePathname();
 
@@ -31,7 +31,6 @@ const NavList = ({ title, sections, isCollapsed }: NavListProps) => {
             <Tooltip label={label} side="right" isDisabled={!isCollapsed}>
               <Link
                 href={href}
-                // Pages are rendered on request. Loaded ahead, they still open at once.
                 prefetch
                 aria-current={isActive ? "page" : undefined}
                 className={navItemVariants({ isActive })}
@@ -49,14 +48,18 @@ const NavList = ({ title, sections, isCollapsed }: NavListProps) => {
   );
 };
 
-/** One navigation for everybody. Admins find their sections below their own account. */
 const SidebarNav = ({ isCollapsed = false }: { isCollapsed?: boolean }) => {
-  const { data: user } = useCurrentUser();
+  const role = useCurrentUser().data?.role ?? "user";
 
   return (
     <nav aria-label="Main">
-      <NavList sections={DASHBOARD_SECTIONS} isCollapsed={isCollapsed} />
-      {user?.role === "admin" && (
+      <NavList
+        sections={DASHBOARD_SECTIONS.filter(
+          ({ href }) => !findClosedArea(href, role),
+        )}
+        isCollapsed={isCollapsed}
+      />
+      {role === "admin" && (
         <div className="mt-4 border-t border-(--border-default) pt-4">
           <p
             className="mb-1.5 px-2.5 text-xs font-medium whitespace-nowrap text-(--text-secondary) transition-opacity rail:opacity-0"

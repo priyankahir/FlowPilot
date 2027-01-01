@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ADMIN_SECTIONS, DASHBOARD_SECTIONS, isInSection } from "./navigation";
 
-/** Below Websites, every address that is not a form belongs to one website or its audits. */
 const getPageName = (pathname: string): string => {
   if (pathname === RoutePaths.NEW_WEBSITE) return "Add website";
   if (pathname === RoutePaths.CHECKOUT) return "Checkout";

@@ -3,7 +3,6 @@ import { RoutePaths } from "@/constants/routePaths";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 
-/** For visitors, at the end of the header on the public pages. */
 const GuestLinks = () => (
   <>
     <Link

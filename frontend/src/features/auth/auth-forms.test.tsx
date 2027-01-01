@@ -57,6 +57,23 @@ it("signs in and continues where the visitor was going", async () => {
   });
 });
 
+it.each([
+  ["user", "/admin/websites", "/dashboard"],
+  ["admin", "/admin/websites", "/admin/websites"],
+  ["admin", "/dashboard/billing/checkout?plan=pro", "/admin/plans"],
+])(
+  "leads a person with the role %s who asked for %s to %s",
+  async (role, returnTo, target) => {
+    post.mockResolvedValue({ data: { data: { id: "1", role } } });
+    renderInApp(<LoginForm returnTo={returnTo} />);
+    await userEvent.type(screen.getByLabelText("Email"), "demo@example.com");
+    await userEvent.type(screen.getByLabelText("Password"), "Password1");
+    await submit("Sign in");
+
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith(target));
+  },
+);
+
 it("shows a rejected sign-in above the form and stays on the page", async () => {
   post.mockRejectedValue(
     apiFailure("INVALID_CREDENTIALS", "Incorrect email or password"),
@@ -121,7 +138,7 @@ it("replaces the forgot-password form with the API's answer", async () => {
 it("sends the token from the link with the new password", async () => {
   renderInApp(<ResetPasswordForm token="abc" />);
   await userEvent.type(screen.getByLabelText("New password"), "Password2");
-  await submit("Change password");
+  await submit("Save password");
 
   await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/login"));
   expect(post).toHaveBeenCalledWith("/auth/reset-password", {
@@ -136,7 +153,7 @@ it("explains a used or expired reset link", async () => {
   );
   renderInApp(<ResetPasswordForm token="used" />);
   await userEvent.type(screen.getByLabelText("New password"), "Password2");
-  await submit("Change password");
+  await submit("Save password");
 
   expect(await screen.findByRole("alert")).toHaveTextContent(
     "This reset link is invalid",

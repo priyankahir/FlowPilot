@@ -1,6 +1,5 @@
 import * as yup from "yup";
 
-/** The same rules as the API, which remains the authority. */
 const email = yup
   .string()
   .trim()

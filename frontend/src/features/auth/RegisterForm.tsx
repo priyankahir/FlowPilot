@@ -12,8 +12,8 @@ import {
   type RegisterValues,
 } from "./auth.schemas";
 import { useRegister } from "./auth.service";
+import { getPathForRole } from "./roleAreas";
 
-/** `returnTo` must already be checked, because it can come from the address bar. */
 const RegisterForm = ({ returnTo }: { returnTo: string }) => {
   const router = useRouter();
   const register = useRegister();
@@ -24,7 +24,7 @@ const RegisterForm = ({ returnTo }: { returnTo: string }) => {
 
   const onSubmit = (values: RegisterValues) =>
     register.mutate(values, {
-      onSuccess: () => router.replace(returnTo),
+      onSuccess: ({ role }) => router.replace(getPathForRole(returnTo, role)),
       onError: (error) =>
         showSubmitError(error, form.setError, ["name", "email", "password"]),
     });

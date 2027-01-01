@@ -1,4 +1,3 @@
-/** Routes are added here as their pages are built, so no link can point at a missing page. */
 export const RoutePaths = {
   HOME: "/",
   PRICING: "/pricing",
@@ -14,6 +13,7 @@ export const RoutePaths = {
   CHECKOUT: "/dashboard/billing/checkout",
   ADMIN: "/admin",
   ADMIN_USERS: "/admin/users",
+  ADMIN_PLANS: "/admin/plans",
   ADMIN_WEBSITES: "/admin/websites",
   ADMIN_AUDITS: "/admin/audits",
   ADMIN_PAYMENTS: "/admin/payments",

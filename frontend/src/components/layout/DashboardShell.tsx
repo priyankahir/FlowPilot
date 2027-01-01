@@ -1,15 +1,18 @@
 "use client";
 
-import { useSignedInUser } from "@/features/auth/CurrentUserProvider";
+import { useSession } from "@/features/auth/CurrentUserProvider";
 import type { ReactNode } from "react";
 import PlanLink from "./PlanLink";
 import ShellFrame from "./ShellFrame";
 import UserMenu from "./UserMenu";
 
 const DashboardShell = ({ children }: { children: ReactNode }) => {
-  const user = useSignedInUser();
+  const { user, logout } = useSession();
   return (
-    <ShellFrame plan={<PlanLink />} account={<UserMenu user={user} />}>
+    <ShellFrame
+      plan={user.role !== "admin" && <PlanLink />}
+      account={<UserMenu user={user} logout={logout} />}
+    >
       {children}
     </ShellFrame>
   );

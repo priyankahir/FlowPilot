@@ -10,7 +10,6 @@ import type { ReactNode } from "react";
 import { navItemVariants } from "./navigation";
 import SidebarNav from "./SidebarNav";
 
-/** Everything keeps its place while the width changes. Text fades and is cut off by the edge. */
 const Sidebar = ({ plan }: { plan: ReactNode }) => {
   const { isCollapsed, toggleSidebar } = useSidebar();
   const toggleLabel = isCollapsed ? "Expand sidebar" : "Collapse sidebar";
