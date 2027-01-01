@@ -5,7 +5,6 @@ import { getCheckoutPath, RoutePaths } from "@/constants/routePaths";
 import Link from "next/link";
 import PlanGrid from "./PlanGrid";
 
-/** Visitors reach the checkout through the sign-in page, which returns them to it. */
 const PricingPlans = () => (
   <PlanGrid
     renderAction={(plan) =>

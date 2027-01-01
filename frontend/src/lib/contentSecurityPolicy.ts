@@ -1,4 +1,3 @@
-/** On the request, so that the layout can give the code to its own scripts. */
 export const NONCE_HEADER = "x-nonce";
 
 /**

@@ -110,7 +110,6 @@ const PreviewTable = () => (
   </Table>
 );
 
-/** The list in which the interval of a website is chosen. */
 const PreviewIntervals = () => (
   <div className="glass-panel absolute bottom-6 -left-5 hidden w-52 rounded-xl p-1.5 lg:block xl:-left-10">
     <p className="px-2.5 py-2 text-xs font-medium text-(--text-secondary-strong)">
@@ -134,7 +133,6 @@ const PreviewIntervals = () => (
   </div>
 );
 
-/** The websites page, made of the same parts as the real one. Nothing in it can be used. */
 const ProductPreview = () => (
   <figure>
     <div className="relative" inert>

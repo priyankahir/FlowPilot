@@ -8,15 +8,13 @@ import MobileNav from "./MobileNav";
 import Sidebar from "./Sidebar";
 
 type ShellFrameProps = {
-  /** Everything that is only known once the account has loaded. */
   plan: ReactNode;
   account: ReactNode;
   children: ReactNode;
 };
 
-/** Shared by the dashboard and its loading state, so nothing moves between them. */
 const ShellFrame = ({ plan, account, children }: ShellFrameProps) => (
-  <div className="min-h-dvh transition-[padding] duration-(--duration-slow) lg:pl-(--sidebar-width)">
+  <div className="min-h-dvh transition-[padding] duration-(--duration-slow) lg:pl-(--sidebar-width) xl:pr-(--panel-space)">
     <a
       href="#content"
       className="sr-only z-50 rounded-lg bg-(--bg-surface) font-medium shadow-(--shadow-float) focus:not-sr-only focus:fixed focus:top-2 focus:left-3 focus:px-4 focus:py-2"
@@ -39,14 +37,12 @@ const ShellFrame = ({ plan, account, children }: ShellFrameProps) => (
         <div className="hidden sm:block">
           <Breadcrumb />
         </div>
-        {/* The buttons have no visible edge, so their content ends where the page ends. */}
         <div className="-mr-2 ml-auto flex items-center gap-1 lg:-mr-2.5">
           <ThemeToggle />
           {account}
         </div>
       </div>
     </header>
-    {/* Pages follow the width that the sidebar leaves them, not the width of the window. */}
     <main
       id="content"
       tabIndex={-1}

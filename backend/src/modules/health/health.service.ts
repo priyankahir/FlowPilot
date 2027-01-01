@@ -1,6 +1,6 @@
 import { isDatabaseReachable } from "../../database/connection.js";
 
-export type HealthReport = {
+type HealthReport = {
   status: "ok" | "degraded";
   database: "up" | "down";
 };

@@ -26,7 +26,6 @@ const PlanAndEnd = ({ plan, currentPeriodEnd }: Subscription) => (
   </div>
 );
 
-/** The plan, when it ends and how much of it is used. */
 const CurrentPlan = () => {
   const { data, error, isFetching, refetch } = useSubscription();
 

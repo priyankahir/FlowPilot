@@ -9,10 +9,6 @@ export type ListFilters<TOptions extends Options> = Choices<TOptions> & {
   page: number;
 };
 
-/**
- * The filters of a list are in the address bar, so that it is the same after a look at
- * one entry. `options` holds the values that each filter can have.
- */
 export const useListFilters = <const TOptions extends Options>(
   options: TOptions,
 ) => {
@@ -32,7 +28,6 @@ export const useListFilters = <const TOptions extends Options>(
     page: Math.max(1, Math.trunc(Number(params.get("page"))) || 1),
   };
 
-  /** Another filter starts at the first page again. */
   const setFilters = (changes: Partial<ListFilters<TOptions>>) => {
     const next = { ...filters, page: 1, ...changes };
     const query = new URLSearchParams(

@@ -5,7 +5,6 @@ import PageHeading from "@/components/common/PageHeading";
 import TextLink from "@/components/common/TextLink";
 import { RoutePaths } from "@/constants/routePaths";
 import { useSignedInUser } from "@/features/auth/CurrentUserProvider";
-import SystemStatusCard from "@/features/system-status/SystemStatusCard";
 import { useWebsites } from "@/features/websites/websites.service";
 import AccountCard from "./AccountCard";
 import GettingStarted from "./GettingStarted";
@@ -36,10 +35,7 @@ const Overview = () => {
       <PageColumns>
         <PlanSummary className="@4xl/main:col-span-2" />
         {isNewAccount ? <GettingStarted /> : <RecentWebsites />}
-        <div className="grid content-start gap-6 @2xl/main:grid-cols-2 @4xl/main:grid-cols-1">
-          <AccountCard />
-          <SystemStatusCard />
-        </div>
+        <AccountCard />
       </PageColumns>
     </>
   );

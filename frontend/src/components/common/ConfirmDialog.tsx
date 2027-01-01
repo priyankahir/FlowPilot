@@ -11,12 +11,10 @@ type ConfirmDialogProps = {
   isBusy: boolean;
   title: string;
   confirmLabel: string;
-  /** For a question about something harmless. */
   isHarmless?: boolean;
   children: ReactNode;
 };
 
-/** Asks before something with consequences. Stays open until the caller closes it. */
 const ConfirmDialog = (props: ConfirmDialogProps) => {
   // A caller may clear its texts when it closes the dialog, which is still fading out then.
   const [shown, setShown] = useState(props);
@@ -51,7 +49,6 @@ const ConfirmDialog = (props: ConfirmDialogProps) => {
           <AlertDialog.Description className="mt-2 text-(--text-secondary-strong)">
             {shown.children}
           </AlertDialog.Description>
-          {/* On phones the action is above the safe choice, which still has the first focus. */}
           <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <AlertDialog.Cancel asChild>
               <Button variant="outline" disabled={isBusy}>

@@ -7,7 +7,6 @@ import { useState } from "react";
 import ActivityFeed from "./ActivityFeed";
 import { useActivity } from "./admin.service";
 
-/** Of everybody, or of one user. */
 const ActivityList = ({ userId }: { userId?: string }) => {
   const [page, setPage] = useState(1);
   return (

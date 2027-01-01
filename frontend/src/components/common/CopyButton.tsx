@@ -6,7 +6,6 @@ import { Copy } from "lucide-react";
 
 type CopyButtonProps = {
   text: string;
-  /** Names what is copied, if the button alone does not say it. */
   label?: string;
   variant?: "ghost" | "outline";
   children?: string;

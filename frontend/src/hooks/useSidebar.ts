@@ -9,7 +9,6 @@ import { useSyncExternalStore } from "react";
 const STORAGE_KEY = "flowpilot-sidebar";
 const COLLAPSED = "collapsed";
 
-/** For SidebarScript. Storage that is blocked has nothing to restore. */
 export const RESTORE_SIDEBAR_SCRIPT = `try{if(localStorage.getItem("${STORAGE_KEY}")==="${COLLAPSED}")document.documentElement.dataset.sidebar="${COLLAPSED}"}catch{}`;
 
 const getIsCollapsed = () =>

@@ -11,10 +11,8 @@ import {
 } from "./audit-run.model.js";
 
 const MINUTE_MS = 60_000;
-/** A failed audit gives its owner nothing, so the wait after it is short. */
 const WAIT_AFTER_FAILURE_MS = 5 * MINUTE_MS;
 
-/** When the plan allows the next audit of a website. In the past if it does now. */
 export async function getNextAllowedAt(
   websiteId: string,
   plan: Plan,

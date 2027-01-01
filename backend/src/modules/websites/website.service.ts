@@ -7,6 +7,7 @@ import { deleteAudits } from "../audits/delete-audits.js";
 import { getEntitlements } from "../subscriptions/entitlement.service.js";
 import type { Plan } from "../subscriptions/plans.js";
 import { applyPlanLimits, changeWebsites } from "./website-limits.service.js";
+import { assertReachable } from "./website-reachability.js";
 import {
   type Website,
   type WebsiteDocument,
@@ -23,9 +24,7 @@ export type PublicWebsite = Pick<
 > & {
   id: string;
   isPausedByPlan: boolean;
-  /** Null while the website is paused. */
   nextAuditAt: Date | null;
-  /** Null until the first audit is completed. */
   latestScore: number | null;
   lastAuditedAt: Date | null;
 };
@@ -58,7 +57,7 @@ async function assertRoomFor(
   plan: Plan,
   filter: { userId: string; status?: "active" },
   advice: string,
-  session: ClientSession,
+  session: ClientSession | null = null,
 ): Promise<void> {
   if (plan.maxWebsites === null) return;
   const count = await WebsiteModel.countDocuments(filter).session(session);
@@ -71,7 +70,6 @@ async function assertRoomFor(
   );
 }
 
-/** As they are stored. For their owner, use listWebsites. */
 export async function readWebsites(
   userId: string,
   query: PageQuery,
@@ -110,15 +108,21 @@ export async function addWebsite(
 ): Promise<PublicWebsite> {
   const { plan } = await getEntitlements(userId);
   assertIntervalAllowed(plan, auditIntervalMinutes);
+  const assertRoom = (session?: ClientSession) =>
+    assertRoomFor(
+      plan,
+      { userId },
+      "Upgrade or delete a website first.",
+      session,
+    );
+
+  await assertRoom();
+  await assertReachable(address.url);
 
   try {
     return await changeWebsites(userId, async (session) => {
-      await assertRoomFor(
-        plan,
-        { userId },
-        "Upgrade or delete a website first.",
-        session,
-      );
+      // Again, because another request can have taken the last place.
+      await assertRoom(session);
       const website = new WebsiteModel({
         userId,
         name: name || address.hostname,
@@ -178,7 +182,6 @@ export async function updateWebsite(
   });
 }
 
-/** Also deletes its audits. */
 export async function deleteWebsite(
   userId: string,
   websiteId: string,

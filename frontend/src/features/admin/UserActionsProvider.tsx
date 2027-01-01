@@ -1,18 +1,24 @@
 "use client";
 
+import AppDialog from "@/components/common/AppDialog";
 import ConfirmDialog from "@/components/common/ConfirmDialog";
 import { showToast } from "@/components/feedback/showToast";
 import { getApiErrorMessage } from "@/lib/apiError";
 import { createContext, useContext, useState, type ReactNode } from "react";
-import { useChangeAccess, useSignOutUser } from "./admin.service";
-import ChangePlanDialog from "./ChangePlanDialog";
+import {
+  useChangeAccess,
+  useRenewInvitation,
+  useSignOutUser,
+  type Invitation,
+} from "./admin.service";
+import ChangePlanForm from "./ChangePlanForm";
+import InvitationLink from "./InvitationLink";
 import type { Target, UserAction } from "./userActions";
 
 type Start = (user: Target, action: UserAction) => void;
 
 const UserActionsContext = createContext<Start | null>(null);
 
-/** Opens the question or the form of an action. Use only inside UserActionsProvider. */
 export const useStartUserAction = (): Start => {
   const start = useContext(UserActionsContext);
   if (!start) {
@@ -21,11 +27,12 @@ export const useStartUserAction = (): Start => {
   return start;
 };
 
-/** Holds one dialog for a whole page, however many users it shows. */
 const UserActionsProvider = ({ children }: { children: ReactNode }) => {
   const [current, setCurrent] = useState<Parameters<Start> | null>(null);
   const changeAccess = useChangeAccess();
   const signOut = useSignOutUser();
+  const renewInvitation = useRenewInvitation();
+  const [invitation, setInvitation] = useState<Invitation | null>(null);
   const close = () => setCurrent(null);
 
   const [user, action] = current ?? [];
@@ -45,10 +52,19 @@ const UserActionsProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
+  const start: Start = (target, nextAction) => {
+    if (nextAction.id !== "invite") {
+      setCurrent([target, nextAction]);
+      return;
+    }
+    renewInvitation.mutate(target.id, {
+      onSuccess: setInvitation,
+      onError: (error) => showToast("error", getApiErrorMessage(error)),
+    });
+  };
+
   return (
-    <UserActionsContext
-      value={(target, nextAction) => setCurrent([target, nextAction])}
-    >
+    <UserActionsContext value={start}>
       {children}
       <ConfirmDialog
         isOpen={question !== undefined}
@@ -61,10 +77,25 @@ const UserActionsProvider = ({ children }: { children: ReactNode }) => {
       >
         {question?.explanation}
       </ConfirmDialog>
-      <ChangePlanDialog
-        user={action?.id === "plan" ? user : undefined}
+      <AppDialog
+        isOpen={action?.id === "plan"}
         onClose={close}
-      />
+        title={`Change the plan of ${user?.name}`}
+      >
+        {user && <ChangePlanForm user={user} onClose={close} />}
+      </AppDialog>
+      <AppDialog
+        isOpen={invitation !== null}
+        onClose={() => setInvitation(null)}
+        title="New invitation link"
+      >
+        {invitation && (
+          <InvitationLink
+            invitation={invitation}
+            onClose={() => setInvitation(null)}
+          />
+        )}
+      </AppDialog>
     </UserActionsContext>
   );
 };

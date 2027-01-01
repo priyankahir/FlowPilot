@@ -41,15 +41,12 @@ const FixList = ({ fixes, pages }: FixListProps) => {
 type RecommendationItemProps = {
   item: Recommendation;
   pages: AuditedPage[];
-  isOpen: boolean;
-  /** Left out while the list is about to be replaced. */
   onMark?: (isDone: boolean) => void;
 };
 
 const RecommendationItem = ({
   item,
   pages,
-  isOpen,
   onMark,
 }: RecommendationItemProps) => (
   <DisclosureItem
@@ -93,7 +90,6 @@ const RecommendationItem = ({
         )}
       </>
     }
-    isOpen={isOpen}
   >
     <DisclosureAdvice title="What to do">
       <p>{item.suggestedImprovement}</p>

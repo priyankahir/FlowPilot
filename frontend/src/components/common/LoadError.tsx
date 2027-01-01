@@ -8,7 +8,6 @@ type LoadErrorProps = {
   isRetrying: boolean;
 };
 
-/** Shown in place of content that could not be loaded. */
 const LoadError = ({ error, onRetry, isRetrying }: LoadErrorProps) => (
   <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
     <div className="flex items-start gap-2.5">

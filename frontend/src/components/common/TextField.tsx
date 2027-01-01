@@ -19,12 +19,10 @@ type TextFieldProps<TValues extends FieldValues> = Omit<
   control: Control<TValues>;
   name: FieldPath<TValues>;
   label: string;
-  /** An example or a short instruction. It disappears while typing, so rules belong in the hint. */
   placeholder: string;
   hint?: string;
 };
 
-/** A labelled text input connected to React Hook Form. */
 const TextField = <TValues extends FieldValues>({
   control,
   name,

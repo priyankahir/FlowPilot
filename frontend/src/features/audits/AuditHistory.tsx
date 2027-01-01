@@ -33,7 +33,6 @@ const AuditRow = ({ audit }: { audit: Audit }) => (
     <TableCell className="text-(--text-secondary) @max-xl:row-start-2 @max-xl:text-xs">
       {audit.trigger === "manual" ? "You" : "Schedule"}
     </TableCell>
-    {/* Where there is little room, a finished audit shows only its score. */}
     <TableCell
       className={cn(
         "@max-xl:col-start-2 @max-xl:row-span-2 @max-xl:row-start-1",

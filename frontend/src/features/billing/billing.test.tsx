@@ -17,6 +17,7 @@ const free: Plan = {
   maxWebsites: 1,
   minAuditIntervalMinutes: 1440,
   hasAiRecommendations: false,
+  aiQuestionsPerDay: 0,
   hasPriorityProcessing: false,
 };
 const pro: Plan = {

@@ -4,7 +4,6 @@ import { ChevronsUpDown, Globe } from "lucide-react";
 const FIELD_CLASS =
   "flex h-9 items-center gap-2 rounded-lg border bg-(--bg-input) px-3";
 
-/** A form with an address and how often it is audited. */
 export const AddressPicture = () => (
   <div className="w-full max-w-64 space-y-2.5">
     <div
@@ -39,7 +38,6 @@ const LANES = [
   { interval: "Every 24 hours", audits: 3 },
 ];
 
-/** One line for each website. The full dots are in the past. */
 export const SchedulePicture = () => (
   <div className="w-full max-w-72 space-y-5">
     {LANES.map(({ interval, audits }) => (
@@ -71,7 +69,6 @@ const PRIORITIES = [
   { dot: "bg-(--color-accent)", width: "w-1/2" },
 ];
 
-/** A list in which the most important line is the first and the longest. */
 export const PriorityPicture = () => (
   <div className="w-full max-w-64 space-y-2">
     {PRIORITIES.map(({ dot, width }, index) => (

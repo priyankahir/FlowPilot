@@ -18,11 +18,9 @@ export type Audit = {
   status: "pending" | "processing" | "completed" | "failed";
   attempts: number;
   overallScore: number | null;
-  /** Why the last attempt failed, ready to be shown. */
   failureReason: string | null;
   createdAt: string;
   finishedAt: string | null;
-  /** Set while a failed attempt waits for the next one. */
   retryAt: string | null;
 };
 
@@ -38,7 +36,6 @@ export type Issue = {
 
 export type AuditedPage = {
   url: string;
-  /** Missing if the page did not answer. */
   status?: number;
   responseTimeMs?: number;
   sizeBytes?: number;
@@ -50,9 +47,7 @@ export type Report = {
   overallScore: number;
   categoryScores: { category: Category; score: number }[];
   checks: { id: string; category: Category; weight: number; score: number }[];
-  /** The most urgent first. */
   issues: Issue[];
-  /** The home page first. */
   pages: AuditedPage[];
 };
 
@@ -73,7 +68,6 @@ const POLL_FIRST_MS = 10_000;
 export const isRunning = ({ status }: Pick<Audit, "status">): boolean =>
   status === "pending" || status === "processing";
 
-/** The worker finishes audits on its own, so the pages ask until there is a result. */
 export const useAudits = (websiteId: string, page: number) => {
   const queryClient = useQueryClient();
   const queryKey = [...getListKey(websiteId), page];
@@ -86,7 +80,6 @@ export const useAudits = (websiteId: string, page: number) => {
         `/websites/${encodeURIComponent(websiteId)}/audits`,
         { params: { page }, signal },
       );
-      // A new result also changes the score and the next date of the website.
       if (before && getLastFinishedId(before) !== getLastFinishedId(data.data))
         void queryClient.invalidateQueries({ queryKey: WEBSITES_KEY });
       return data.data;
@@ -122,7 +115,6 @@ export const useRequestAudit = (websiteId: string) => {
           `/websites/${websiteId}/audits`,
         )
       ).data.data,
-    // Also after an error, which often means that an audit is already running.
     onSettled: () =>
       queryClient.invalidateQueries({ queryKey: getListKey(websiteId) }),
   });

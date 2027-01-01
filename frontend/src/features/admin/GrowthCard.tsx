@@ -6,7 +6,6 @@ import { formatPrice } from "@/lib/format";
 import type { Stats } from "./admin.service";
 import TrendChart from "./TrendChart";
 
-/** In minor units, so that no step of the axis has decimals. */
 const MONEY_UNIT = 100;
 
 const GrowthCard = ({ days, currency }: Pick<Stats, "days" | "currency">) => {

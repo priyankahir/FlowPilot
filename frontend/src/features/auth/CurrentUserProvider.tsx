@@ -2,18 +2,23 @@
 
 import FullPageMessage from "@/components/feedback/FullPageMessage";
 import { Button } from "@/components/ui/button";
+import { RoutePaths } from "@/constants/routePaths";
 import { getApiErrorMessage } from "@/lib/apiError";
 import { getLoginPath } from "@/lib/loginRedirect";
 import { CloudOff, RefreshCw } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, type ReactNode } from "react";
-import { useCurrentUser, type CurrentUser } from "./auth.service";
+import { useCurrentUser, useLogout, type CurrentUser } from "./auth.service";
 
-const CurrentUserContext = createContext<CurrentUser | null>(null);
+export type Session = {
+  user: CurrentUser;
+  logout: ReturnType<typeof useLogout>;
+};
+
+const SessionContext = createContext<Session | null>(null);
 
 type CurrentUserProviderProps = { fallback: ReactNode; children: ReactNode };
 
-/** Renders its children only for a signed-in user, and leaves when the session ends. */
 export const CurrentUserProvider = ({
   fallback,
   children,
@@ -21,14 +26,28 @@ export const CurrentUserProvider = ({
   const router = useRouter();
   const pathname = usePathname();
   const { data: user, error, isFetching, refetch } = useCurrentUser();
+  const logout = useLogout();
   const isSignedOut = user === null;
+  const hasLeft = logout.isPending || logout.isSuccess;
 
   useEffect(() => {
-    if (isSignedOut) router.replace(getLoginPath(pathname));
-  }, [isSignedOut, pathname, router]);
+    if (!isSignedOut) return;
+    // Somebody whose session ran out comes back to this page. After a sign-out
+    // the next person may be somebody else, so they start from the beginning.
+    router.replace(
+      hasLeft
+        ? RoutePaths.LOGIN
+        : getLoginPath(pathname + window.location.search),
+    );
+  }, [isSignedOut, hasLeft, pathname, router]);
 
   if (user) {
-    return <CurrentUserContext value={user}>{children}</CurrentUserContext>;
+    return (
+      // The key starts every page afresh when another tab signs in as somebody else.
+      <SessionContext key={user.id} value={{ user, logout }}>
+        {children}
+      </SessionContext>
+    );
   }
   if (error) {
     return (
@@ -51,11 +70,12 @@ export const CurrentUserProvider = ({
   return fallback;
 };
 
-/** The signed-in user. Use only inside CurrentUserProvider. */
-export const useSignedInUser = (): CurrentUser => {
-  const user = useContext(CurrentUserContext);
-  if (!user) {
-    throw new Error("useSignedInUser must be used in CurrentUserProvider");
+export const useSession = (): Session => {
+  const session = useContext(SessionContext);
+  if (!session) {
+    throw new Error("useSession must be used in CurrentUserProvider");
   }
-  return user;
+  return session;
 };
+
+export const useSignedInUser = (): CurrentUser => useSession().user;

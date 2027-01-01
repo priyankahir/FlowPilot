@@ -54,9 +54,19 @@ The 409 exists because two browser tabs can refresh at the same moment, which lo
 
 ## Protected pages
 
-1. `frontend/src/proxy.ts` runs before a page is rendered. Without an access cookie, `/dashboard` redirects to `/login?next=…`. With one, `/login` and `/register` redirect to `/dashboard`. It checks only that the cookie exists.
-2. `CurrentUserProvider` loads the user from the API and shows the dashboard only when that succeeds. If the session is over it goes to the sign-in page; if the API is unreachable it offers a retry instead.
-3. After signing in, `next` is followed only if it is a page under `/dashboard`, so a crafted link cannot lead to another website.
+1. `frontend/src/proxy.ts` runs before a page is rendered. Without an access cookie, `/dashboard` and `/admin` redirect to `/login?next=…`. With one, `/login` and `/register` redirect to `/dashboard`. It checks only that the cookie exists.
+2. `CurrentUserProvider` loads the user from the API and shows a page only when that succeeds. If the session has ended it goes to the sign-in page and remembers the current one; if the API is unreachable it offers a retry instead.
+3. `RoleGuard` leads a user away from pages of another role, with a short message. It never shows them.
+4. After signing in, `next` is followed only if it is a page under `/dashboard` or `/admin`, so a crafted link cannot lead to another website. If the page belongs to another role, the user gets their own page instead.
+
+One table in `frontend/src/features/auth/roleAreas.ts` says which pages belong to one role. The guard, the sidebar and the sign-in form all read it:
+
+| Pages | Role | Everybody else goes to |
+| --- | --- | --- |
+| `/admin` and everything below | Admin | `/dashboard` |
+| `/dashboard/billing` and everything below | User | `/admin/plans`, because admins need no plan |
+
+**Changing the account.** Signing out forgets the page, because the next person on this computer can be somebody else. The browser asks for the account again when its window gets the focus and after every 401 or 403. So another account, a removed role or an ended session also takes effect in tabs that were open before.
 
 These steps are for navigation. The API checks every request itself.
 
@@ -65,5 +75,6 @@ These steps are for navigation. The API checks every request itself.
 - **Logout** revokes the session and clears both cookies.
 - **Forgot password** always gives the same response. If the account exists, a single-use link valid for 30 minutes is created and older links stop working. In development the link is written to the log.
 - **Reset password** deletes the token, changes the password and revokes every session in one transaction.
+- **Invitation:** an admin adds a user and gets a single-use link valid for 24 hours. It opens the same page as a reset, where the user chooses the first password. The account cannot sign in before that.
 - **Change password** needs the current password, revokes every session and starts a new one for the current device.
 - **Deactivated users** cannot sign in or refresh, so access ends within 15 minutes.

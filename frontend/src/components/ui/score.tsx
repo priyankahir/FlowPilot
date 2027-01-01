@@ -1,7 +1,6 @@
 import { cn } from "@/lib/utils";
 import { Badge } from "./badge";
 
-/** The limits that Lighthouse uses, which many people know. */
 const getRating = (score: number) => {
   if (score >= 90) {
     return {
@@ -36,7 +35,6 @@ const ScoreBadge = ({ score, className }: ScoreProps) => (
   </Badge>
 );
 
-/** The colour is also written out, as the rating next to the bar. */
 const ScoreBar = ({ label, score }: { label: string; score: number }) => {
   const { color, label: rating } = getRating(score);
   return (

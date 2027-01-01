@@ -7,10 +7,6 @@ type AuthSectionProps = {
   footer: ReactNode;
 };
 
-/**
- * Title, form and closing line of every page around signing in. It has no card, and on
- * the page background all secondary text, also inside the form, needs the darker shade.
- */
 const AuthSection = ({
   title,
   description,

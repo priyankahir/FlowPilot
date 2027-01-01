@@ -5,7 +5,6 @@ import { DropdownMenu } from "radix-ui";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
 
 type MenuProps = {
-  /** One button. */
   trigger: ReactElement;
   className?: string;
   children: ReactNode;
@@ -38,7 +37,6 @@ const MenuLabel = ({
   <DropdownMenu.Label className={cn("px-2.5 py-2", className)} {...props} />
 );
 
-/** Starts with an icon. With `asChild`, a link can be the item. */
 const MenuItem = ({
   className,
   isDanger,

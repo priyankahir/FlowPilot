@@ -92,7 +92,7 @@ export const forgotPassword: RequestHandler = (req, res) => {
 export const resetPassword: RequestHandler = async (req, res) => {
   await passwordResetService.resetPassword(req.body as ResetPasswordInput);
   clearAuthCookies(res);
-  res.json(successBody(null, "Password changed. Please sign in."));
+  res.json(successBody(null, "Password saved. Please sign in."));
 };
 
 export const changePassword: RequestHandler = async (req, res) => {

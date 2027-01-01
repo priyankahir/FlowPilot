@@ -19,13 +19,11 @@ const noticeVariants = cva(
 
 type NoticeProps = VariantProps<typeof noticeVariants> & {
   icon?: LucideIcon;
-  /** "alert" for something that went wrong just now. */
   role?: "alert";
   className?: string;
   children: ReactNode;
 };
 
-/** One or two sentences that must not be missed. */
 const Notice = ({ variant, icon, role, className, children }: NoticeProps) => {
   const Icon = icon ?? (variant === "danger" ? CircleAlert : Info);
   return (

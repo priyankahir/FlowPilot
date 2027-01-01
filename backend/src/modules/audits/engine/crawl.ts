@@ -11,11 +11,9 @@ export const CRAWL_TIME_LIMIT_MS = 120_000;
 
 export type CrawledPage = {
   url: string;
-  /** Missing if the page did not answer. */
   status?: number;
   responseTimeMs?: number;
   sizeBytes?: number;
-  /** Missing if the answer was an error or not HTML. */
   content?: PageContent;
 };
 
@@ -23,9 +21,7 @@ export type CrawledSite = {
   isHttps: boolean;
   hasRobotsTxt: boolean;
   hasSitemap: boolean;
-  /** Found on the home page. */
   internalLinkCount: number;
-  /** The home page is the first. */
   pages: CrawledPage[];
 };
 
@@ -44,7 +40,6 @@ const toPage = (resource: Resource): CrawledPage => ({
     }),
 });
 
-/** An audit needs the home page, so every problem with it ends the audit. */
 function assertUsable(homePage: Resource): void {
   const { hostname } = homePage.url;
   if (!isOk(homePage)) {
@@ -92,10 +87,6 @@ async function hasSitemap(
   }
 }
 
-/**
- * Visits the home page and up to five pages that it links to, one after another.
- * Links on those pages are not followed, so a crawl always ends.
- */
 export async function crawlSite(address: string): Promise<CrawledSite> {
   const signal = AbortSignal.timeout(CRAWL_TIME_LIMIT_MS);
   const start = new URL(address);
@@ -125,7 +116,6 @@ export async function crawlSite(address: string): Promise<CrawledSite> {
         maxBytes: MAX_PAGE_BYTES,
         signal,
       });
-      // A link can lead to a page that was seen, to another website or to a file.
       const key = getPageKey(page.url);
       const isPageOfSite =
         isSameWebsite(page.url, home) && (isHtml(page) || !isOk(page));
@@ -133,7 +123,6 @@ export async function crawlSite(address: string): Promise<CrawledSite> {
       visited.add(key);
       pages.push(toPage(page));
     } catch {
-      // One page that does not answer is a finding, not the end of the audit.
       if (!signal.aborted) pages.push({ url: url.href });
     }
   }

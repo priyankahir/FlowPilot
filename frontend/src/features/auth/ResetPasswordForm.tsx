@@ -29,7 +29,6 @@ const ResetPasswordForm = ({ token }: { token: string }) => {
       {
         onSuccess: (message) => {
           showToast("success", message);
-          // Replaced, so that "back" does not return to a used link.
           router.replace(RoutePaths.LOGIN);
         },
         onError: (error) => showSubmitError(error, form.setError, ["password"]),
@@ -41,7 +40,7 @@ const ResetPasswordForm = ({ token }: { token: string }) => {
       fullWidth
       form={form}
       onSubmit={onSubmit}
-      submitLabel="Change password"
+      submitLabel="Save password"
       isBusy={resetPassword.isPending || resetPassword.isSuccess}
     >
       <TextField

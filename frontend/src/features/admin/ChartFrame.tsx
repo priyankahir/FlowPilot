@@ -1,7 +1,6 @@
 import { formatShortDay } from "@/lib/format";
 import type { ReactNode } from "react";
 
-/** A round number above the highest value, whose half is a whole number too. */
 export const getAxisMax = (highest: number): number => {
   for (let unit = 1; ; unit *= 10) {
     const max = [2, 4, 6, 10].find((step) => step * unit >= highest);
@@ -9,14 +8,13 @@ export const getAxisMax = (highest: number): number => {
   }
 };
 
-export type Series = { label: string; values: number[] };
+type Series = { label: string; values: number[] };
 
 type ChartFrameProps = {
   dates: string[];
   series: Series[];
   max: number;
   format?: (value: number) => string;
-  /** The marks, from the first day to the last. */
   children: ReactNode;
 };
 
@@ -66,7 +64,6 @@ const Numbers = ({
   </details>
 );
 
-/** Axes and lines around a chart, and its numbers for everybody who cannot see or point at it. */
 const ChartFrame = ({
   dates,
   series,

@@ -1,26 +1,50 @@
 import { Badge, type BadgeProps } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { ChevronDown } from "lucide-react";
-import type { ReactNode } from "react";
+import type { ReactNode, ToggleEvent } from "react";
+
+/** Without this, an entry at the end of a full list would open out of sight. */
+function showOpened({ currentTarget }: ToggleEvent<HTMLDetailsElement>): void {
+  const list = currentTarget.closest("ul, ol");
+  if (!currentTarget.open || !list) return;
+  const entry = currentTarget.getBoundingClientRect();
+  const area = list.getBoundingClientRect();
+  const hiddenHeight = entry.bottom - area.bottom;
+  if (hiddenHeight <= 0) return;
+  list.scrollBy({ top: Math.min(hiddenHeight, entry.top - area.top) });
+}
+
+type DisclosureListProps = { isOrdered?: boolean; children: ReactNode };
+
+/**
+ * Scrolls by itself, so that a long list does not make the page long. On phones
+ * the page scrolls instead: one scroll area in another is hard to use there.
+ */
+export const DisclosureList = ({
+  isOrdered,
+  children,
+}: DisclosureListProps) => {
+  const List = isOrdered ? "ol" : "ul";
+  return (
+    <List className="divide-y divide-(--border-muted) border-t border-(--border-muted) motion-safe:scroll-smooth @lg/main:max-h-[min(32rem,70dvh)] @lg/main:overflow-y-auto">
+      {children}
+    </List>
+  );
+};
 
 type DisclosureItemProps = {
   badge: { label: string; variant: BadgeProps["variant"] };
   title: ReactNode;
   description: ReactNode;
-  /** A control beside the line, such as a checkbox. */
   leading?: ReactNode;
-  /** Open at first. After that it is up to the reader. */
-  isOpen?: boolean;
   children: ReactNode;
 };
 
-/** A line of a list in a card with `p-0`, which opens to show its details. */
 const DisclosureItem = ({
   badge,
   title,
   description,
   leading,
-  isOpen,
   children,
 }: DisclosureItemProps) => (
   <li className="flex items-start">
@@ -29,7 +53,7 @@ const DisclosureItem = ({
         {leading}
       </div>
     )}
-    <details open={isOpen} className="group min-w-0 flex-1">
+    <details onToggle={showOpened} className="group min-w-0 flex-1">
       <summary
         className={cn(
           "flex cursor-pointer items-center gap-3 px-(--card-padding) py-3.5 transition-colors hover:bg-(--bg-surface-hover) focus-visible:-outline-offset-2 [&::-webkit-details-marker]:hidden",
@@ -62,7 +86,6 @@ const DisclosureItem = ({
   </li>
 );
 
-/** What the reader should do, set apart from the reasons. */
 export const DisclosureAdvice = ({
   title,
   children,

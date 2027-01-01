@@ -6,16 +6,13 @@ import { useId } from "react";
 import ChartFrame, { getAxisMax } from "./ChartFrame";
 
 type TrendChartProps = {
-  /** What is counted, such as "New users". */
   label: string;
   dates: string[];
   values: number[];
   format?: (value: number) => string;
-  /** The smallest unit that makes sense on the axis. */
   unit?: number;
 };
 
-/** One line over the days. The pointer finds a day anywhere above or below it. */
 const TrendChart = ({
   label,
   dates,
@@ -25,7 +22,6 @@ const TrendChart = ({
 }: TrendChartProps) => {
   const gradientId = useId();
   const max = getAxisMax(Math.max(...values) / unit) * unit;
-  // In the middle of its day, where the pointer finds it.
   const points = values
     .map(
       (value, index) =>

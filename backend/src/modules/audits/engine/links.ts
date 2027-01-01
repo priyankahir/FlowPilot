@@ -7,11 +7,9 @@ const withoutWww = (hostname: string) => hostname.replace(/^www\./, "");
 export const isSameWebsite = (a: URL, b: URL): boolean =>
   withoutWww(a.hostname) === withoutWww(b.hostname) && a.port === b.port;
 
-/** Equal for addresses that lead to the same page. */
 export const getPageKey = (url: URL): string =>
   withoutWww(url.hostname) + url.pathname.replace(/\/+$/, "") + url.search;
 
-/** The pages of the same website that a page links to, without itself. Each of them once. */
 export function getInternalLinks(hrefs: string[], page: URL): URL[] {
   const links = new Map<string, URL>();
   for (const href of hrefs) {

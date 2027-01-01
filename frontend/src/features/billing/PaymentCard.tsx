@@ -79,7 +79,6 @@ const PaymentCard = ({ plan, catalogue, subscription }: PaymentCardProps) => {
           {getApiErrorMessage(payment.error)}
         </Notice>
       )}
-      {/* At the bottom, next to the total of the order. */}
       <div className="mt-auto flex gap-2 border-t border-(--border-muted) pt-4 max-sm:flex-col sm:flex-wrap">
         <Button isLoading={payment.isPending} onClick={() => pay("success")}>
           Pay {formatPrice(plan.price, catalogue.currency)} (simulated)

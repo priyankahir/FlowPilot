@@ -13,7 +13,6 @@ import { getPlanFeatures } from "./planFeatures";
 
 type PlanGridProps = {
   currentPlanId?: PlanId;
-  /** Receives the plans in order, so that an action can compare them. */
   renderAction: (plan: Plan, plans: Plan[]) => ReactNode;
 };
 
@@ -49,15 +48,13 @@ const PlanGrid = ({ currentPlanId, renderAction }: PlanGridProps) => {
           const isCurrent = plan.id === currentPlanId;
           const action = renderAction(plan, data.plans);
           return (
-            // The seven lines of a plan are rows of the outer grid, so each of
-            // them is as high as the same line of the other plans.
             <li
               key={plan.id}
-              className="grid @2xl:row-span-7 @2xl:grid-rows-subgrid"
+              className="grid @2xl:row-span-8 @2xl:grid-rows-subgrid"
             >
               <Card
                 className={cn(
-                  "grid content-start gap-y-0 @2xl:row-span-7 @2xl:grid-rows-subgrid",
+                  "grid content-start gap-y-0 @2xl:row-span-8 @2xl:grid-rows-subgrid",
                   isCurrent && "border-(--color-primary)",
                 )}
               >
@@ -77,7 +74,7 @@ const PlanGrid = ({ currentPlanId, renderAction }: PlanGridProps) => {
                     </span>
                   </p>
                 </div>
-                <ul className="grid @2xl:row-span-5 @2xl:grid-rows-subgrid">
+                <ul className="grid @2xl:row-span-6 @2xl:grid-rows-subgrid">
                   {getPlanFeatures(plan).map((feature) => (
                     <PlanFeatureItem
                       key={feature.label}

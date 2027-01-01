@@ -6,14 +6,11 @@ type CardMessageProps = {
   icon: LucideIcon;
   tone?: "neutral" | "success";
   title: string;
-  /** "h1" when it is the only thing on the page. */
   titleAs?: "h1" | "h2" | "h3";
-  /** One or two sentences. */
   children: ReactNode;
   action?: ReactNode;
 };
 
-/** Fills a card that has nothing to list: what this means and what to do next. */
 const CardMessage = ({
   icon: Icon,
   tone = "neutral",

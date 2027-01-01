@@ -12,6 +12,12 @@ class SilentObserver {
 }
 vi.stubGlobal("ResizeObserver", SilentObserver);
 vi.stubGlobal("IntersectionObserver", SilentObserver);
+vi.stubGlobal("matchMedia", (media: string) => ({
+  media,
+  matches: false,
+  addEventListener: () => {},
+  removeEventListener: () => {},
+}));
 if (typeof Element !== "undefined") {
   Element.prototype.scrollIntoView = () => {};
 }

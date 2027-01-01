@@ -10,7 +10,7 @@ import type { RecommendationItem } from "./recommendation.model.js";
 
 const MAX_LISTED_PROBLEMS = 12;
 
-export type AiResult = Answer & Omit<AiAnswer, "output">;
+type AiResult = Answer & Omit<AiAnswer, "output">;
 
 const isBetter = (next: Answer, first: Answer) =>
   next.recommendations.length > 0 &&
@@ -53,7 +53,6 @@ export async function askForRecommendations(
       ...(isBetter(corrected, answer) ? corrected : answer),
     };
   } catch (error) {
-    // Without the correction there are fewer suggestions, which is better than none.
     if (answer.recommendations.length === 0) throw error;
     logger.warn({ err: error }, "AI could not correct its answer");
     return { ...first, ...answer };

@@ -19,7 +19,7 @@ const NEW_PASSWORD = "Another-horse-2";
 
 useDatabase();
 
-/** Requests a reset and returns the token from the emailed link. */
+/** Requests a reset and returns the token from the link in the log. */
 async function requestToken(email: string): Promise<string> {
   const alreadySent = sentEmails.calls.length;
   await post("/auth/forgot-password", { email });

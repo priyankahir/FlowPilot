@@ -9,9 +9,7 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 const inter = Inter({
-  // Loaded ahead. Other alphabets, and the rupee sign, are fetched when a page shows them.
   subsets: ["latin"],
-  // Headings get the letterforms that were drawn for large sizes.
   axes: ["opsz"],
   variable: "--font-inter",
 });
@@ -24,7 +22,6 @@ export const metadata: Metadata = {
   },
   description:
     "FlowPilot audits your websites on a schedule and reports what to fix in SEO, performance, accessibility and technical health, the most urgent first.",
-  // Relative to each page, so every page names its own address.
   alternates: { canonical: "./" },
   openGraph: {
     type: "website",
@@ -35,7 +32,6 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
 };
 
-/** The browser's own bars take the colour of the header. */
 export const viewport: Viewport = {
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },

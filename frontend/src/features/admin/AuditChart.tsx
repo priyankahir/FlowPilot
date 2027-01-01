@@ -23,7 +23,6 @@ const Legend = () => (
   </ul>
 );
 
-/** The whole height reacts to the pointer, because a bar can be very low. */
 const Column = ({ day, max }: { day: Day; max: number }) => {
   const parts = SERIES.filter(({ key }) => day[key] > 0);
   return (

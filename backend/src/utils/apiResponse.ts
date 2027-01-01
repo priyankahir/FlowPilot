@@ -1,17 +1,16 @@
 import type { ErrorCode } from "../constants/errorCodes.js";
 import type { FieldErrors } from "./AppError.js";
 
-export type ApiSuccess<T> = {
+type ApiSuccess<T> = {
   success: true;
   message: string;
   data: T;
 };
 
-export type ApiFailure = {
+type ApiFailure = {
   success: false;
   message: string;
   code: ErrorCode;
-  /** Present only for validation failures: field path to messages. */
   error?: FieldErrors;
 };
 

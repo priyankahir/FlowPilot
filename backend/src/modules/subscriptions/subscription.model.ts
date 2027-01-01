@@ -5,7 +5,7 @@ import { PAID_PLAN_IDS, type PaidPlanId } from "./plans.js";
  * A paid plan. It is active until currentPeriodEnd, and no separate status is
  * stored that could disagree with that date. Users without one are on Free.
  */
-export type Subscription = {
+type Subscription = {
   userId: Types.ObjectId;
   plan: PaidPlanId;
   currentPeriodStart: Date;

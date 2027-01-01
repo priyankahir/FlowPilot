@@ -15,14 +15,13 @@ export type Plan = {
   name: string;
   /** In minor units, for one period. */
   price: number;
-  /** Null means unlimited. */
   maxWebsites: number | null;
   minAuditIntervalMinutes: number;
   hasAiRecommendations: boolean;
+  aiQuestionsPerDay: number;
   hasPriorityProcessing: boolean;
 };
 
-/** Plans are ordered from lowest to highest. */
 export type PlanCatalogue = {
   currency: string;
   periodDays: number;
@@ -31,7 +30,6 @@ export type PlanCatalogue = {
 
 export type Subscription = {
   plan: Plan;
-  /** Null on Free, which does not end. */
   currentPeriodEnd: string | null;
 };
 
@@ -42,7 +40,6 @@ export type Payment = {
   /** In minor units. */
   amount: number;
   currency: string;
-  /** Created orders were started but not paid. */
   status: "created" | "paid" | "cancelled";
   createdAt: string;
 };
@@ -94,7 +91,6 @@ export const useDowngrade = () => {
       queryClient.setQueryData(SUBSCRIPTION_KEY, subscription);
       return queryClient.invalidateQueries({ queryKey: WEBSITES_KEY });
     },
-    // A refusal means the plan shown here is out of date.
     onError: () =>
       queryClient.invalidateQueries({ queryKey: SUBSCRIPTION_KEY }),
   });
@@ -115,10 +111,6 @@ export const usePayments = (page: number) =>
 
 type PaymentRequest = { plan: PlanId; outcome: "success" | "failure" };
 
-/**
- * Order, checkout, confirmation: the steps of a real provider. The second one
- * stands in for the provider's own payment window.
- */
 async function pay({ plan, outcome }: PaymentRequest): Promise<Subscription> {
   const order = await apiClient.post<ApiResponse<Payment>>("/payments/orders", {
     plan,

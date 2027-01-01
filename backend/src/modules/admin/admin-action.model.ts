@@ -1,6 +1,7 @@
 import mongoose, { Schema, type Types } from "mongoose";
 
-export const ADMIN_ACTIONS = [
+const ADMIN_ACTIONS = [
+  "user_invited",
   "user_activated",
   "user_deactivated",
   "admin_added",
@@ -13,13 +14,10 @@ export const ADMIN_ACTIONS = [
 ] as const;
 export type AdminActionType = (typeof ADMIN_ACTIONS)[number];
 
-/** What an admin did to somebody. Entries are only added, never changed. */
 export type AdminAction = {
   adminId: Types.ObjectId;
-  /** Who it happened to. */
   userId: Types.ObjectId;
   action: AdminActionType;
-  /** The new plan or the name of the website, as it was at that time. */
   detail?: string;
   createdAt: Date;
 };

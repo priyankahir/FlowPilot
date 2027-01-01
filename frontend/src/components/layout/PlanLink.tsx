@@ -19,7 +19,6 @@ export const PlanLinkSkeleton = () => (
   </div>
 );
 
-/** The plan and what is used of it. Left out when it cannot be loaded: Billing explains why. */
 const PlanLink = () => {
   const subscription = useSubscription();
   const websites = useWebsites(1);

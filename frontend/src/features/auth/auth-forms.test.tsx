@@ -6,6 +6,7 @@ import { AxiosError, type AxiosResponse } from "axios";
 import type { ReactElement } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import AccountActions from "./AccountActions";
+import HeaderAccount from "./HeaderAccount";
 import ForgotPasswordForm from "./ForgotPasswordForm";
 import LoginForm from "./LoginForm";
 import RegisterForm from "./RegisterForm";
@@ -55,6 +56,23 @@ it("signs in and continues where the visitor was going", async () => {
     password: "Password1",
   });
 });
+
+it.each([
+  ["user", "/admin/websites", "/dashboard"],
+  ["admin", "/admin/websites", "/admin/websites"],
+  ["admin", "/dashboard/billing/checkout?plan=pro", "/admin/plans"],
+])(
+  "leads a person with the role %s who asked for %s to %s",
+  async (role, returnTo, target) => {
+    post.mockResolvedValue({ data: { data: { id: "1", role } } });
+    renderInApp(<LoginForm returnTo={returnTo} />);
+    await userEvent.type(screen.getByLabelText("Email"), "demo@example.com");
+    await userEvent.type(screen.getByLabelText("Password"), "Password1");
+    await submit("Sign in");
+
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith(target));
+  },
+);
 
 it("shows a rejected sign-in above the form and stays on the page", async () => {
   post.mockRejectedValue(
@@ -120,7 +138,7 @@ it("replaces the forgot-password form with the API's answer", async () => {
 it("sends the token from the link with the new password", async () => {
   renderInApp(<ResetPasswordForm token="abc" />);
   await userEvent.type(screen.getByLabelText("New password"), "Password2");
-  await submit("Change password");
+  await submit("Save password");
 
   await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/login"));
   expect(post).toHaveBeenCalledWith("/auth/reset-password", {
@@ -135,7 +153,7 @@ it("explains a used or expired reset link", async () => {
   );
   renderInApp(<ResetPasswordForm token="used" />);
   await userEvent.type(screen.getByLabelText("New password"), "Password2");
-  await submit("Change password");
+  await submit("Save password");
 
   expect(await screen.findByRole("alert")).toHaveTextContent(
     "This reset link is invalid",
@@ -150,6 +168,22 @@ it("leads a signed-in user to the dashboard", async () => {
     "href",
     "/dashboard",
   );
+});
+
+it("names the signed-in user in the header, who can sign out there", async () => {
+  get.mockResolvedValue({ data: { data: { name: "Demo User" } } });
+  renderInApp(<HeaderAccount />);
+
+  await userEvent.click(
+    await screen.findByRole("button", { name: "Account menu for Demo User" }),
+  );
+  await userEvent.click(screen.getByRole("menuitem", { name: "Sign out" }));
+
+  expect(post).toHaveBeenCalledWith("/auth/logout");
+  expect(
+    await screen.findByRole("link", { name: "Create account" }),
+  ).toBeInTheDocument();
+  expect(screen.queryByText("Demo User")).not.toBeInTheDocument();
 });
 
 it("offers sign-in to visitors", async () => {

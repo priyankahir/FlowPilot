@@ -3,14 +3,12 @@
 import { cn } from "@/lib/utils";
 
 type FilterTabsProps<TValue> = {
-  /** Such as "Status". */
   label: string;
   options: readonly { value: TValue; label: string }[];
   value: TValue;
   onChange: (value: TValue) => void;
 };
 
-/** A filter with few choices, all of which can be seen. */
 const FilterTabs = <TValue extends string>({
   label,
   options,

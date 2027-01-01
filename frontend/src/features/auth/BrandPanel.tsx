@@ -21,7 +21,6 @@ const POINTS = [
   },
 ];
 
-/** Beside the form on a desktop, a band below it on a tablet, left out on a phone. */
 const BrandPanel = () => (
   <div className="dark midnight-panel relative hidden overflow-hidden text-(--text-primary) sm:block lg:flex lg:flex-col lg:px-10 xl:px-14 2xl:px-24">
     <LogoMark className="absolute -right-10 -bottom-16 hidden h-72 opacity-6 lg:block 2xl:h-96" />

@@ -9,7 +9,6 @@ type FullPageMessageProps = {
   action: ReactNode;
 };
 
-/** Shared layout of the 404 and error pages. */
 const FullPageMessage = ({
   icon: Icon,
   title,

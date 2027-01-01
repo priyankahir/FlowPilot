@@ -30,7 +30,6 @@ const formatItem = (item: Recommendation, index: number): string =>
     .filter(Boolean)
     .join("\n\n");
 
-/** Markdown, for a ticket or for a message to the person who changes the website. */
 export const formatPlan = ({
   summary,
   items,

@@ -7,7 +7,6 @@ const MAX_BYTES = 500_000;
 export type Robots = {
   isFound: boolean;
   isAllowed: (url: URL) => boolean;
-  /** The first sitemap that the file names. */
   sitemapUrl?: string;
 };
 

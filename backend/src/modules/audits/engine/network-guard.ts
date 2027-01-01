@@ -15,7 +15,6 @@ const blocked = () =>
 export const isPublicAddress = (address: string): boolean =>
   ipaddr.isValid(address) && ipaddr.process(address).range() === "unicast";
 
-/** Called for the first address and for the destination of every redirect. */
 export function assertAllowedUrl(url: URL): void {
   const isPlainWebAddress =
     ["http:", "https:"].includes(url.protocol) &&

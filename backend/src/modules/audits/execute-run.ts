@@ -20,7 +20,6 @@ import { SCORING_VERSION, scoreSite } from "./engine/score-site.js";
 
 export const MAX_ATTEMPTS = 3;
 
-/** Only one worker gets the run, and only once for each attempt. */
 const claimRun = (runId: string, attempt: number) =>
   AuditRunModel.findOneAndUpdate(
     { _id: runId, status: "pending", attempts: attempt - 1 },
@@ -38,10 +37,6 @@ const stillOwned = (run: AuditRunDocument) => ({
   attempts: run.attempts,
 });
 
-/**
- * The report, the run, the website and the request for recommendations are stored
- * together or not at all.
- */
 async function saveReport(
   run: AuditRunDocument,
   site: CrawledSite,
@@ -102,7 +97,6 @@ async function saveReport(
   if (recommendations) await queueRecommendations(recommendations);
 }
 
-/** Queues another attempt if that can help, or ends the run. */
 export async function failAttempt(
   run: AuditRunDocument,
   failureReason: string,
@@ -124,7 +118,6 @@ export async function failAttempt(
   if (updated?.status === "pending") await queueRun(updated);
 }
 
-/** Performs one attempt. Calling it again for the same attempt does nothing. */
 export async function executeRun(
   runId: string,
   attempt: number,

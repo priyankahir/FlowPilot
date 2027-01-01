@@ -1,8 +1,12 @@
 import request from "supertest";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { getEntitlements } from "../src/modules/subscriptions/entitlement.service.js";
 import type { PaidPlanId } from "../src/modules/subscriptions/plans.js";
 import { app, post, signUpWithPlan, useDatabase } from "./helpers/api.js";
+
+vi.mock("../src/integrations/payments/webhook-sender.js", () => ({
+  sendWebhook: vi.fn(() => Promise.resolve()),
+}));
 
 useDatabase();
 
@@ -25,6 +29,7 @@ describe("plans", () => {
             maxWebsites: 1,
             minAuditIntervalMinutes: 1440,
             hasAiRecommendations: false,
+            aiQuestionsPerDay: 0,
             hasPriorityProcessing: false,
           },
           {
@@ -32,6 +37,7 @@ describe("plans", () => {
             maxWebsites: 10,
             minAuditIntervalMinutes: 60,
             hasAiRecommendations: true,
+            aiQuestionsPerDay: 20,
             hasPriorityProcessing: false,
           },
           {
@@ -39,6 +45,7 @@ describe("plans", () => {
             maxWebsites: null,
             minAuditIntervalMinutes: 15,
             hasAiRecommendations: true,
+            aiQuestionsPerDay: 100,
             hasPriorityProcessing: true,
           },
         ],

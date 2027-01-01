@@ -17,12 +17,10 @@ const auditIntervalMinutes = z.literal(AUDIT_INTERVALS, "Choose an interval");
 
 export const addWebsiteSchema = z.object({
   url: address,
-  /** The hostname is used when this is empty. */
   name: name.default(""),
   auditIntervalMinutes,
 });
 
-/** The address cannot change, because past audits belong to it. */
 export const updateWebsiteSchema = z.object({
   name: name.min(1, "Enter a name").optional(),
   auditIntervalMinutes: auditIntervalMinutes.optional(),

@@ -7,14 +7,12 @@ import { useEffect, useEffectEvent, useState } from "react";
 const TYPING_PAUSE_MS = 300;
 
 type SearchFieldProps = {
-  /** Such as "Search users". */
   label: string;
   placeholder: string;
   value: string;
   onChange: (value: string) => void;
 };
 
-/** Searches by itself as soon as somebody stops typing. */
 const SearchField = ({
   label,
   placeholder,
@@ -32,7 +30,7 @@ const SearchField = ({
   }, [text]);
 
   return (
-    <div className="relative">
+    <div className="relative @2xl/main:max-w-96">
       <Search
         className="pointer-events-none absolute inset-y-0 left-3 z-10 my-auto size-4 text-(--text-muted)"
         aria-hidden

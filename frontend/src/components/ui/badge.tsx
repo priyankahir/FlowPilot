@@ -26,7 +26,6 @@ const badgeVariants = cva(
 
 type BadgeProps = ComponentProps<"span"> &
   VariantProps<typeof badgeVariants> & {
-    /** For a state that can change, such as "Active". */
     hasDot?: boolean;
   };
 

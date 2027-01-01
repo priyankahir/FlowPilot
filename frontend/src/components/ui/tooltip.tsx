@@ -3,18 +3,14 @@
 import { Tooltip as RadixTooltip } from "radix-ui";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
 
-/** Belongs around the app: a second tooltip opens at once while the pointer moves from one to the next. */
 const TooltipProvider = ({ children }: { children: ReactNode }) => (
   <RadixTooltip.Provider delayDuration={300}>{children}</RadixTooltip.Provider>
 );
 
 type TooltipProps = {
-  /** A few words. Never the only place where something is explained. */
   label: string;
   side?: ComponentProps<typeof RadixTooltip.Content>["side"];
-  /** For a control whose text is visible at the moment. */
   isDisabled?: boolean;
-  /** One element that can have focus, such as a button or a link. */
   children: ReactElement;
 };
 

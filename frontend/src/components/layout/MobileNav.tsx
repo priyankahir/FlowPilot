@@ -7,7 +7,6 @@ import { Dialog } from "radix-ui";
 import { useState, type MouseEvent, type ReactNode } from "react";
 import SidebarNav from "./SidebarNav";
 
-/** The sidebar as a drawer. The dialog keeps focus inside and closes on Escape. */
 const MobileNav = ({ plan }: { plan: ReactNode }) => {
   const [isOpen, setIsOpen] = useState(false);
 
@@ -46,7 +45,9 @@ const MobileNav = ({ plan }: { plan: ReactNode }) => {
           <div className="min-h-0 flex-1 overflow-y-auto p-3">
             <SidebarNav />
           </div>
-          <div className="border-t border-(--border-default) p-3">{plan}</div>
+          {plan && (
+            <div className="border-t border-(--border-default) p-3">{plan}</div>
+          )}
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

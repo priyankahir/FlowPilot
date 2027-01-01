@@ -6,12 +6,12 @@
 import { randomBytes } from "node:crypto";
 import { MongoMemoryReplSet } from "mongodb-memory-server-core";
 import { readConfiguredUri } from "../tests/helpers/globalSetup.js";
+import { startFakeGemini } from "./fake-gemini.js";
 
 const DATABASE = "flowpilot_e2e_test";
 
 async function getDatabaseUri(): Promise<string> {
   const configuredUri = readConfiguredUri();
-  // Only the name changes: mongodb://host/name?options
   if (configuredUri) {
     return configuredUri.replace(/(?<=[^/]\/)[^/?]+(?=\?|$)/, DATABASE);
   }
@@ -32,11 +32,10 @@ Object.assign(process.env, {
   JWT_ACCESS_SECRET: createSecret(),
   PAYMENT_KEY_SECRET: createSecret(),
   PAYMENT_WEBHOOK_SECRET: createSecret(),
-  // All tests come from one address.
   RATE_LIMIT_PER_MINUTE: "10000",
   AUTH_RATE_LIMIT_PER_15_MINUTES: "10000",
-  // No real AI service is asked.
-  GEMINI_API_KEY: "",
+  GEMINI_API_KEY: "test",
+  GEMINI_BASE_URL: await startFakeGemini(),
 });
 
 // Loaded only now, because they read the environment at once.

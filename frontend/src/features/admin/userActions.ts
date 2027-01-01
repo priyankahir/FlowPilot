@@ -1,5 +1,6 @@
 import {
   CreditCard,
+  Link,
   LogOut,
   ShieldCheck,
   ShieldX,
@@ -9,32 +10,33 @@ import {
 } from "lucide-react";
 import type { AccessChange, AdminUser } from "./admin.service";
 
-/** What the actions need to know about a user. */
 export type Target = Pick<
   AdminUser,
-  "id" | "name" | "role" | "isActive" | "planId"
+  "id" | "name" | "role" | "isActive" | "isInvited" | "planId"
 >;
 
-/** Asked before something happens. */
 type Question = {
   title: string;
   explanation: string;
   isHarmless?: boolean;
-  /** Shown afterwards. */
   done: string;
 };
 
 export type UserAction = {
-  id: "plan" | "role" | "sign-out" | "status";
+  id: "invite" | "plan" | "role" | "sign-out" | "status";
   label: string;
-  /** Where the text next to it says what it is about. */
   shortLabel: string;
   icon: LucideIcon;
   isDanger?: boolean;
-  /** Missing for the plan, which has a form of its own. */
   question?: Question;
-  /** Missing where nothing of the account itself changes. */
   change?: AccessChange;
+};
+
+const INVITE: UserAction = {
+  id: "invite",
+  label: "New invitation link",
+  shortLabel: "New link",
+  icon: Link,
 };
 
 const PLAN: UserAction = {
@@ -53,7 +55,8 @@ const getRoleAction = ({ name, role }: Target): UserAction =>
         icon: ShieldX,
         question: {
           title: `Remove the admin role of ${name}?`,
-          explanation: "They lose access to the admin area at once.",
+          explanation:
+            "They lose access to the admin area at once, and the limits of their own plan apply again.",
           done: "Admin role removed",
         },
         change: { role: "user" },
@@ -66,7 +69,7 @@ const getRoleAction = ({ name, role }: Target): UserAction =>
         question: {
           title: `Make ${name} an admin?`,
           explanation:
-            "They can see all users with their websites and payments, and change the plan and the access of everybody else.",
+            "They see all users with their websites and payments, and change the plan and the access of everybody else. They no longer need a plan themselves.",
           isHarmless: true,
           done: "Admin role given",
         },
@@ -117,13 +120,13 @@ const getStatusAction = ({ name, isActive }: Target): UserAction =>
         change: { isActive: true },
       };
 
-/** Admins can only change the plan of their own account, so nobody locks themselves out. */
 export const getUserActions = (user: Target, isSelf: boolean): UserAction[] =>
   isSelf
-    ? [PLAN]
+    ? []
     : [
-        PLAN,
+        ...(user.isInvited ? [INVITE] : []),
+        ...(user.role === "admin" ? [] : [PLAN]),
         getRoleAction(user),
-        getSignOutAction(user),
+        ...(user.isInvited ? [] : [getSignOutAction(user)]),
         getStatusAction(user),
       ];

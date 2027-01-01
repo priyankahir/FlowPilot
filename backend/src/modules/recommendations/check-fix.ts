@@ -18,7 +18,6 @@ const withoutTags = (text: string) =>
     .replace(/\s+/g, " ")
     .trim();
 
-/** What the audit read on the page. */
 function getCurrent(
   { page, kind }: Pick<Fix, "page" | "kind">,
   { pages, pageSummaries }: DetailedReport,
@@ -48,7 +47,6 @@ function checkText(
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
-/** Returns tidy code, or nothing if it is not schema.org data. */
 function formatStructuredData(text: string): string | undefined {
   try {
     const data: unknown = JSON.parse(text.replace(/<\/?script[^>]*>/gi, ""));
@@ -81,7 +79,6 @@ const LENGTHS = {
   "image-alt": ALT_LENGTH,
 };
 
-/** Accepts a suggestion, or says what is wrong with it in words that help the AI. */
 export function checkFix(
   { page, kind, text }: Pick<Fix, "page" | "kind"> & { text: string },
   report: DetailedReport,

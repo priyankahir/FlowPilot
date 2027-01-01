@@ -6,6 +6,7 @@ import * as controller from "./admin.controller.js";
 import {
   changePlanSchema,
   changeWebsiteSchema,
+  inviteUserSchema,
   updateUserSchema,
 } from "./admin.validation.js";
 
@@ -15,6 +16,7 @@ export const adminRoutes = Router()
   .use(authenticate, requireAdmin)
   .get("/stats", controller.getStats)
   .get("/users", controller.listUsers)
+  .post("/users", validateBody(inviteUserSchema), controller.inviteUser)
   .get("/users/:userId", controller.getUser)
   .patch(
     "/users/:userId",
@@ -29,6 +31,7 @@ export const adminRoutes = Router()
     validateBody(changePlanSchema),
     controller.changePlan,
   )
+  .post("/users/:userId/invitation", controller.renewInvitation)
   .post("/users/:userId/sign-out", controller.signOutUser)
   .get("/websites", controller.listWebsites)
   .patch(

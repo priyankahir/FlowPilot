@@ -1,6 +1,6 @@
 import mongoose, { Schema, type Types } from "mongoose";
 
-export type PasswordResetToken = {
+type PasswordResetToken = {
   userId: Types.ObjectId;
   tokenHash: string;
   expiresAt: Date;

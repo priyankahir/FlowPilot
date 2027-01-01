@@ -2,7 +2,6 @@ import { Button } from "@/components/ui/button";
 import { CardFooter } from "@/components/ui/card";
 
 type PaginationProps = {
-  /** Names the list for screen readers, such as "Payment pages". */
   label: string;
   page: number;
   totalPages: number;
@@ -10,7 +9,6 @@ type PaginationProps = {
   onChange: (page: number) => void;
 };
 
-/** The footer of a card with a table. Hidden while everything fits on one page. */
 const Pagination = ({
   label,
   page,

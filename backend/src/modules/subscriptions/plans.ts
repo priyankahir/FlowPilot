@@ -1,5 +1,4 @@
 export const PAID_PLAN_IDS = ["pro", "business"] as const;
-/** Ordered from lowest to highest. */
 export const PLAN_IDS = ["free", ...PAID_PLAN_IDS] as const;
 export type PaidPlanId = (typeof PAID_PLAN_IDS)[number];
 export type PlanId = (typeof PLAN_IDS)[number];
@@ -13,13 +12,13 @@ export type Plan = {
   maxWebsites: number | null;
   minAuditIntervalMinutes: number;
   hasAiRecommendations: boolean;
+  aiQuestionsPerDay: number;
   hasPriorityProcessing: boolean;
 };
 
 export const CURRENCY = "INR";
 export const PERIOD_DAYS = 30;
 
-/** The only place where plan limits are defined. */
 export const PLANS: Record<PlanId, Plan> = {
   free: {
     id: "free",
@@ -28,6 +27,7 @@ export const PLANS: Record<PlanId, Plan> = {
     maxWebsites: 1,
     minAuditIntervalMinutes: 24 * 60,
     hasAiRecommendations: false,
+    aiQuestionsPerDay: 0,
     hasPriorityProcessing: false,
   },
   pro: {
@@ -37,6 +37,7 @@ export const PLANS: Record<PlanId, Plan> = {
     maxWebsites: 10,
     minAuditIntervalMinutes: 60,
     hasAiRecommendations: true,
+    aiQuestionsPerDay: 20,
     hasPriorityProcessing: false,
   },
   business: {
@@ -46,9 +47,13 @@ export const PLANS: Record<PlanId, Plan> = {
     maxWebsites: null,
     minAuditIntervalMinutes: 15,
     hasAiRecommendations: true,
+    aiQuestionsPerDay: 100,
     hasPriorityProcessing: true,
   },
 };
+
+/** Admins run the service. They have every feature and never pay. */
+export const ADMIN_ACCESS: Plan = { ...PLANS.business, name: "Admin access" };
 
 export const getPlansAbove = (planId: PlanId): PaidPlanId[] =>
   PAID_PLAN_IDS.filter((id) => PLAN_IDS.indexOf(id) > PLAN_IDS.indexOf(planId));

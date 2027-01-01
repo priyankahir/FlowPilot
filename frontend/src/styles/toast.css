@@ -17,7 +17,6 @@
   box-shadow: var(--shadow-float);
 }
 
-/* A toast comes from just above its place, and leaves the same way a little faster. */
 [data-sonner-toaster] [data-sonner-toast][data-mounted="false"] {
   --y: translateY(-0.5rem);
 }

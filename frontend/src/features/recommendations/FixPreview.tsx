@@ -1,17 +1,17 @@
+import CodeBlock from "@/components/common/CodeBlock";
+import CopyButton from "@/components/common/CopyButton";
 import { cn } from "@/lib/utils";
 import type { ReactNode } from "react";
-import CopyButton from "./CopyButton";
 import { FIX_LABELS, isCode } from "./labels";
 import type { Fix } from "./recommendations.service";
 
-export type SearchTexts = { title?: string; description?: string };
+type SearchTexts = { title?: string; description?: string };
 
 const getPath = (url: string): string => {
   const { pathname, search } = new URL(url);
   return pathname + search;
 };
 
-/** How the page looks in a search engine. The texts of today are cut off as they are there. */
 const SearchResult = ({
   page,
   title,
@@ -117,7 +117,6 @@ const Comparison = ({ fix, current }: { fix: Fix; current: SearchTexts }) => {
 
 type FixPreviewProps = {
   fix: Fix;
-  /** What the search results of the page say today. */
   current: SearchTexts;
 };
 
@@ -134,13 +133,7 @@ const FixPreview = ({ fix, current }: FixPreviewProps) => (
       />
     </div>
     {isCode(fix) ? (
-      <pre
-        tabIndex={0}
-        aria-label={FIX_LABELS[fix.kind]}
-        className="mt-1 max-h-72 overflow-auto rounded-lg border border-(--border-default) bg-(--bg-muted) px-3.5 py-3 font-mono text-xs wrap-anywhere whitespace-pre-wrap"
-      >
-        {fix.after}
-      </pre>
+      <CodeBlock label={FIX_LABELS[fix.kind]}>{fix.after}</CodeBlock>
     ) : (
       <div className="@container">
         <div className="mt-1 grid gap-2 @lg:grid-cols-[repeat(auto-fit,minmax(14rem,1fr))]">

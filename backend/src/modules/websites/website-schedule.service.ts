@@ -3,8 +3,6 @@ import { ErrorCode } from "../../constants/errorCodes.js";
 import { AppError } from "../../utils/AppError.js";
 import { type WebsiteDocument, WebsiteModel } from "./website.model.js";
 
-/** What the audits need to know about websites, and what they write back. */
-
 type WebsiteId = string | Types.ObjectId;
 
 export async function getOwnWebsite(
@@ -16,7 +14,6 @@ export async function getOwnWebsite(
   throw new AppError(404, ErrorCode.NOT_FOUND, "Website not found");
 }
 
-/** The longest waiting first. */
 export const findDueWebsites = (limit: number): Promise<WebsiteDocument[]> =>
   WebsiteModel.find({
     status: "active",

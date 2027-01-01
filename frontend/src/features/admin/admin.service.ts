@@ -12,7 +12,7 @@ import {
   type Query,
 } from "@tanstack/react-query";
 
-export type Totals = {
+type Totals = {
   newUsers: number;
   /** In minor units. */
   revenue: number;
@@ -30,39 +30,41 @@ export type Stats = {
     deactivated: number;
     admins: number;
   };
-  /** From the lowest plan to the highest. */
-  plans: { id: PlanId; users: number }[];
+  plans: {
+    id: PlanId;
+    users: number;
+    purchases: number;
+    /** In minor units. */
+    revenue: number;
+  }[];
   websites: { total: number; active: number };
   queue: { waiting: number; running: number };
-  /** The last 30 days in UTC, today last. */
   days: Day[];
   current: Totals;
-  /** The 30 days before. */
   previous: Totals;
 };
 
 export type AdminUser = CurrentUser & {
   isActive: boolean;
   createdAt: string;
-  planId: PlanId;
+  isInvited: boolean;
+  /** Null for admins, who have every feature without one. */
+  planId: PlanId | null;
   websiteCount: number;
-  /** Null if that was more than a week ago. */
   lastSeenAt: string | null;
 };
 
 export type AdminUserDetails = AdminUser & {
-  /** Null on Free, which does not end. */
   currentPeriodEnd: string | null;
   paid: { amount: number; currency: string };
 };
 
-export type UserSession = {
+type UserSession = {
   userAgent: string | null;
   signedInAt: string;
   lastUsedAt: string;
 };
 
-/** The owner of something, or the admin who did it. */
 export type Person = {
   id: string;
   name: string;
@@ -74,11 +76,12 @@ type Owned = { user: Person };
 export type AdminWebsite = Website & Owned;
 export type AdminAudit = Audit &
   Owned & { website: { name: string; url: string } };
-export type AdminPayment = Payment & Owned;
+type AdminPayment = Payment & Owned;
 
 export type AdminAction = Owned & {
   id: string;
   action:
+    | "user_invited"
     | "user_activated"
     | "user_deactivated"
     | "admin_added"
@@ -88,20 +91,22 @@ export type AdminAction = Owned & {
     | "website_paused"
     | "website_resumed"
     | "audit_started";
-  /** The new plan or the name of the website. */
   detail: string | null;
   admin: Person;
   createdAt: string;
 };
 
+export type Invitation = { userId: string; url: string; expiresAt: string };
+
+export type NewUser = Pick<CurrentUser, "name" | "email" | "role">;
+
 export type AccessChange =
   { isActive: boolean } | { role: CurrentUser["role"] };
-export type PlanChange =
+type PlanChange =
   { plan: "free" } | { plan: Exclude<PlanId, "free">; days: number };
 
 const REFRESH_MS = 30_000;
 const POLL_RUNNING_MS = 3_000;
-/** Everything in the admin area is below this key, so one change renews all of it. */
 const ADMIN_KEY = ["admin"];
 const getUserPath = (userId: string) =>
   `/admin/users/${encodeURIComponent(userId)}`;
@@ -154,8 +159,8 @@ export const useActivity = (filters: object) =>
   useAdminQuery<Page<AdminAction>>("/admin/activity", filters);
 
 /** Also renews after an error, which often means that something had changed already. */
-const useAdminMutation = <TInput>(
-  send: (input: TInput) => Promise<unknown>,
+const useAdminMutation = <TInput, TResult>(
+  send: (input: TInput) => Promise<TResult>,
 ) => {
   const queryClient = useQueryClient();
   return useMutation({
@@ -165,6 +170,17 @@ const useAdminMutation = <TInput>(
 };
 
 type ForUser<T> = T & { userId: string };
+
+const requestInvitation = async (path: string, body?: NewUser) =>
+  (await apiClient.post<ApiResponse<Invitation>>(path, body)).data.data;
+
+export const useInviteUser = () =>
+  useAdminMutation((user: NewUser) => requestInvitation("/admin/users", user));
+
+export const useRenewInvitation = () =>
+  useAdminMutation((userId: string) =>
+    requestInvitation(`${getUserPath(userId)}/invitation`),
+  );
 
 export const useChangeAccess = () =>
   useAdminMutation(({ userId, ...change }: ForUser<AccessChange>) =>
