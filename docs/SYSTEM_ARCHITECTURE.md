@@ -76,7 +76,7 @@ State has one home each: server data in TanStack Query, form state in React Hook
 
 ## Routes
 
-The home page, `/pricing`, the account pages, `/dashboard`, `/dashboard/websites` with its two subpages, `/dashboard/billing`, `/dashboard/billing/checkout` and `/dashboard/settings` exist today. The rest are planned.
+The public and the dashboard pages exist today. The admin pages are planned.
 
 | Area | Paths |
 | --- | --- |
