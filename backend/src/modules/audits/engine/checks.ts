@@ -37,8 +37,8 @@ export type PageCheck = CheckDetails & {
 
 const GOOD: Finding = { score: 1 };
 
-const TITLE_LENGTH = { min: 10, max: 60 };
-const DESCRIPTION_LENGTH = { min: 50, max: 160 };
+export const TITLE_LENGTH = { min: 10, max: 60 };
+export const DESCRIPTION_LENGTH = { min: 50, max: 160 };
 const RESPONSE_TIME_MS = { good: 800, slow: 1_800 };
 const PAGE_BYTES = { good: 150_000, large: 500_000 };
 const ENOUGH_LINKS = 3;
