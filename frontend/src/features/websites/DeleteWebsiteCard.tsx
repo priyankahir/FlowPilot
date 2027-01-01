@@ -31,7 +31,7 @@ const DeleteWebsiteCard = ({ website }: { website: Website }) => {
     <Card>
       <CardHeader
         title="Delete website"
-        description="Frees its place in your plan. This cannot be undone."
+        description="Deletes its audits too and frees its place in your plan."
         action={
           <Button
             variant="dangerOutline"
@@ -50,8 +50,8 @@ const DeleteWebsiteCard = ({ website }: { website: Website }) => {
         title={`Delete ${website.name}?`}
         confirmLabel="Delete website"
       >
-        FlowPilot forgets this website and its settings. The website itself is
-        not affected.
+        Its settings and all of its audits are deleted from FlowPilot. The
+        website itself is not affected.
       </ConfirmDialog>
     </Card>
   );

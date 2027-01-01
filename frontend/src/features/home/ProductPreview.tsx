@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Meter } from "@/components/ui/meter";
+import { ScoreBadge } from "@/components/ui/score";
 import {
   Table,
   TableBody,
@@ -16,16 +17,37 @@ import { RoutePaths } from "@/constants/routePaths";
 import { Check, Plus } from "lucide-react";
 
 const WEBSITES = [
-  { name: "Online shop", address: "shop.example.com", interval: "hour" },
-  { name: "Company website", address: "www.example.com", interval: "6 hours" },
-  { name: "Help centre", address: "help.example.com", interval: "24 hours" },
+  {
+    name: "Online shop",
+    address: "shop.example.com",
+    interval: "hour",
+    score: 94,
+  },
+  {
+    name: "Company website",
+    address: "www.example.com",
+    interval: "6 hours",
+    score: 78,
+  },
+  {
+    name: "Help centre",
+    address: "help.example.com",
+    interval: "24 hours",
+    score: 91,
+  },
   {
     name: "Spring campaign",
     address: "spring.example.com",
     interval: "24 hours",
+    score: 46,
     isPaused: true,
   },
-  { name: "Blog", address: "blog.example.com", interval: "7 days" },
+  {
+    name: "Blog",
+    address: "blog.example.com",
+    interval: "7 days",
+    score: 83,
+  },
 ];
 
 const INTERVALS = ["hour", "6 hours", "24 hours", "7 days"];
@@ -56,12 +78,13 @@ const PreviewTable = () => (
     <TableHeader>
       <TableRow>
         <TableHead>Website</TableHead>
-        <TableHead className="w-[26%]">Status</TableHead>
-        <TableHead className="w-[26%]">Audit interval</TableHead>
+        <TableHead className="w-[20%]">Status</TableHead>
+        <TableHead className="w-[14%]">Score</TableHead>
+        <TableHead className="w-[24%]">Audit interval</TableHead>
       </TableRow>
     </TableHeader>
     <TableBody>
-      {WEBSITES.map(({ name, address, interval, isPaused }) => (
+      {WEBSITES.map(({ name, address, interval, score, isPaused }) => (
         <TableRow key={name}>
           <TableCell className="@max-xl:row-span-2">
             <p className="font-medium">{name}</p>
@@ -72,7 +95,10 @@ const PreviewTable = () => (
               {isPaused ? "Paused" : "Active"}
             </Badge>
           </TableCell>
-          <TableCell className="text-(--text-secondary) @max-xl:justify-self-end @max-xl:text-xs">
+          <TableCell className="@max-xl:mt-1 @max-xl:justify-self-end">
+            <ScoreBadge score={score} />
+          </TableCell>
+          <TableCell className="text-(--text-secondary) @max-xl:hidden">
             Every {interval}
           </TableCell>
         </TableRow>

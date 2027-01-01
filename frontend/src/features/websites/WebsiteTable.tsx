@@ -1,3 +1,4 @@
+import { ScoreBadge } from "@/components/ui/score";
 import {
   Table,
   TableBody,
@@ -7,7 +8,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { getWebsitePath } from "@/constants/routePaths";
-import { formatDate, formatInterval } from "@/lib/format";
+import { formatDateTime, formatInterval } from "@/lib/format";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import type { Website } from "./websites.service";
@@ -29,11 +30,18 @@ const WebsiteRow = ({ website }: { website: Website }) => (
     <TableCell className="@max-xl:justify-self-end">
       <WebsiteStatusBadge website={website} />
     </TableCell>
-    <TableCell className="text-(--text-secondary) @max-xl:justify-self-end @max-xl:text-xs">
+    <TableCell className="@max-xl:mt-1 @max-xl:justify-self-end">
+      {website.latestScore === null ? (
+        <span className="text-xs text-(--text-secondary)">No score yet</span>
+      ) : (
+        <ScoreBadge score={website.latestScore} />
+      )}
+    </TableCell>
+    <TableCell className="text-(--text-secondary) @max-4xl:hidden">
       Every {formatInterval(website.auditIntervalMinutes)}
     </TableCell>
     <TableCell className="text-(--text-secondary) @max-4xl:hidden">
-      {formatDate(website.createdAt)}
+      {website.lastAuditedAt && formatDateTime(website.lastAuditedAt)}
     </TableCell>
     <TableCell className="@max-xl:hidden">
       <ChevronRight
@@ -49,9 +57,12 @@ const WebsiteTable = ({ websites }: { websites: Website[] }) => (
     <TableHeader>
       <TableRow>
         <TableHead>Website</TableHead>
-        <TableHead className="w-37 @4xl:w-[21%]">Status</TableHead>
-        <TableHead className="w-35 @4xl:w-[21%]">Audit interval</TableHead>
-        <TableHead className="w-[19%] @max-4xl:hidden">Added</TableHead>
+        <TableHead className="w-37 @4xl:w-[18%]">Status</TableHead>
+        <TableHead className="w-28 @4xl:w-[14%]">Score</TableHead>
+        <TableHead className="w-[17%] @max-4xl:hidden">
+          Audit interval
+        </TableHead>
+        <TableHead className="w-[22%] @max-4xl:hidden">Last audit</TableHead>
         <TableHead className="w-12">
           <span className="sr-only">Open</span>
         </TableHead>

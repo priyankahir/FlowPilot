@@ -35,8 +35,8 @@ const PlanLimits = ({ plan }: { plan: Plan }) => {
         <div>
           <h3 className="font-medium">What happens next</h3>
           <p className="mt-1 text-(--text-secondary)">
-            Audits are not available yet. The website and its schedule are saved
-            for them.
+            The first audit starts by itself within a minute. Its report shows
+            the scores, the problems and how to fix them.
           </p>
         </div>
       </CardSplit>

@@ -1,9 +1,14 @@
 /** Shown on the home page and given to search engines. Keep the answers true. */
 export const QUESTIONS = [
   {
-    question: "Can FlowPilot audit my website today?",
+    question: "What does an audit check?",
     answer:
-      "Not yet. You can add your websites and choose how often each one is audited. The audits that will use these schedules are being built.",
+      "Titles, descriptions, headings, links, HTTPS, the sitemap, response times, image descriptions and more, on the home page and up to five pages that it links to.",
+  },
+  {
+    question: "Are there AI recommendations?",
+    answer:
+      "Not yet, they are being built. Every report already explains each problem and how to fix it.",
   },
   {
     question: "Do I need a card to start?",

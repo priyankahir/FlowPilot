@@ -24,11 +24,12 @@ const Overview = () => {
         description={
           isNewAccount ? (
             <>
-              Your account is ready. Audits are not available yet, but you can{" "}
-              <TextLink href={RoutePaths.WEBSITES}>add your websites</TextLink>.
+              Your account is ready.{" "}
+              <TextLink href={RoutePaths.NEW_WEBSITE}>Add a website</TextLink>{" "}
+              to get its first audit.
             </>
           ) : (
-            "Audits are not available yet. Your websites and their schedule are saved for them."
+            "Your plan and the latest scores of your websites."
           )
         }
       />

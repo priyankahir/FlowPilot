@@ -43,6 +43,7 @@ const EditWebsiteForm = ({
       form={form}
       onSubmit={onSubmit}
       submitLabel="Save changes"
+      submitVariant="outline"
       isBusy={updateWebsite.isPending}
     >
       <FormRow>

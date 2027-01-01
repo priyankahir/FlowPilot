@@ -16,6 +16,11 @@ export type Website = {
   isPausedByPlan: boolean;
   auditIntervalMinutes: number;
   createdAt: string;
+  /** Null while the website is paused. */
+  nextAuditAt: string | null;
+  /** Both are null until the first audit has a result. */
+  latestScore: number | null;
+  lastAuditedAt: string | null;
 };
 
 /** Everything about websites. The plan decides which of them are active. */

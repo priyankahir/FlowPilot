@@ -1,4 +1,3 @@
-import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import SectionHeading from "./SectionHeading";
 import {
@@ -11,19 +10,16 @@ const STEPS = [
   {
     title: "Add a website",
     text: "Save its address and choose how often it is audited.",
-    isReady: true,
     Picture: AddressPicture,
   },
   {
     title: "Audits on a schedule",
-    text: "Each website is checked as often as you chose.",
-    isReady: false,
+    text: "The first audit starts within a minute, the next ones at your interval.",
     Picture: SchedulePicture,
   },
   {
-    title: "Prioritised recommendations",
-    text: "The results become a list that starts with what matters most.",
-    isReady: false,
+    title: "Reports in order of urgency",
+    text: "Each problem says where it is and how to fix it.",
     Picture: PriorityPicture,
   },
 ];
@@ -33,10 +29,10 @@ const HowItWorks = () => (
     <SectionHeading
       id="how-it-works"
       title="How FlowPilot works"
-      text="The first step works today. The other two are being built."
+      text="From an address to a list of things to fix."
     />
     <ol className="mt-8 grid gap-4 sm:gap-6 lg:grid-cols-3">
-      {STEPS.map(({ title, text, isReady, Picture }, index) => (
+      {STEPS.map(({ title, text, Picture }, index) => (
         <li key={title} className="reveal grid">
           <Card className="overflow-hidden p-0 sm:grid sm:grid-cols-2 lg:block">
             <div
@@ -46,15 +42,10 @@ const HowItWorks = () => (
               <Picture />
             </div>
             <div className="self-center p-(--card-padding)">
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-xs font-semibold text-(--text-link)">
-                  Step {index + 1}
-                </span>
-                <Badge variant={isReady ? "success" : "neutral"} hasDot>
-                  {isReady ? "Works today" : "Being built"}
-                </Badge>
-              </div>
-              <h3 className="mt-3 text-md font-semibold">{title}</h3>
+              <p className="text-xs font-semibold text-(--text-link)">
+                Step {index + 1}
+              </p>
+              <h3 className="mt-2 text-md font-semibold">{title}</h3>
               <p className="mt-1 text-(--text-secondary)">{text}</p>
             </div>
           </Card>

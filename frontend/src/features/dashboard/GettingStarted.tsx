@@ -55,7 +55,7 @@ const GettingStarted = () => {
     <Card className="@container space-y-6">
       <CardHeader
         title="Get started"
-        description="What is done, what comes next and what is still being built."
+        description="Three steps to your first report."
       />
       <ol className="grid @3xl:grid-cols-3 @3xl:gap-x-6">
         <Step number={1} title="Create your account" state="done">
@@ -70,8 +70,9 @@ const GettingStarted = () => {
           </p>
           <AddWebsiteLink className="mt-4" />
         </Step>
-        <Step number={3} title="Read your audits" state="later">
-          Not available yet. Your website and its schedule are saved for them.
+        <Step number={3} title="Read your first report" state="later">
+          The first audit starts by itself within a minute. It shows what to
+          fix, with the most urgent problems first.
         </Step>
       </ol>
     </Card>

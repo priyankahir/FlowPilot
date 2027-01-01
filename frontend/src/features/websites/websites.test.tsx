@@ -47,6 +47,9 @@ const shop: Website = {
   isPausedByPlan: false,
   auditIntervalMinutes: 1440,
   createdAt: "2027-01-01T10:00:00.000Z",
+  nextAuditAt: "2099-01-02T10:00:00.000Z",
+  latestScore: 84,
+  lastAuditedAt: "2027-01-01T10:01:00.000Z",
 };
 
 const serve = (plan: Plan, websites: Website[]) =>
