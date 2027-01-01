@@ -67,18 +67,21 @@ Paginated lists take `?page=1&pageSize=10` and return `data: { results, page, pa
 | POST | `/websites` | Signed-in user. `{ url, name?, auditIntervalMinutes }`. 201, 403 `PLAN_LIMIT_REACHED`, 409 `WEBSITE_EXISTS`. The interval is 15, 60, 360, 1440 or 10080 |
 | GET | `/websites/:websiteId` | Owner |
 | PATCH | `/websites/:websiteId` | Owner. `{ name?, auditIntervalMinutes?, status? }`, with `active` or `paused` as status. 403 `PLAN_LIMIT_REACHED` |
-| DELETE | `/websites/:websiteId` | Owner |
+| DELETE | `/websites/:websiteId` | Owner. Also deletes its audits |
+| GET | `/websites/:websiteId/audits` | Owner. Audits, newest first, paginated |
+| POST | `/websites/:websiteId/audits` | Owner. 202 with the new audit. 409 `AUDIT_RUNNING`, 409 `WEBSITE_PAUSED`, 429 `AUDIT_TOO_SOON` before the shortest interval of the plan has passed |
+| GET | `/audits/:auditId` | Owner. The audit with `website` and `report`, which is null until it is completed |
 
 Register, login, refresh, change password and `/users/me` return `data: { id, name, email, role }`. Tokens travel only in cookies.
 
-A website is `{ id, name, url, status, isPausedByPlan, auditIntervalMinutes, createdAt }`.
+A website is `{ id, name, url, status, isPausedByPlan, auditIntervalMinutes, nextAuditAt, latestScore, lastAuditedAt, createdAt }`.
+
+An audit is `{ id, websiteId, trigger, status, attempts, overallScore, failureReason, createdAt, finishedAt, retryAt }`, with `pending`, `processing`, `completed` or `failed` as status. A report is `{ overallScore, categoryScores, checks, issues, pages, scoringVersion }`.
 
 ### Planned
 
 | Method | Path | Access |
 | --- | --- | --- |
-| GET, POST | `/websites/:websiteId/audits` | Owner |
-| GET | `/audits/:auditId` | Owner |
 | GET | `/recommendations/:auditId` | Owner on a plan with AI |
 | POST | `/recommendations/:auditId/retry` | Owner on a plan with AI |
 | GET | `/admin/stats`, `/admin/users`, `/admin/users/:userId` | Admin |

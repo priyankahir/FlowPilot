@@ -7,9 +7,9 @@ A phase is finished when its checks pass, its behaviour is verified in the runni
 | 1. Foundation | Both applications, design tokens, error handling, tests, documentation | Done |
 | 2. Authentication | Users, sessions, password reset, route protection, dashboard layout, demo seed | Done |
 | 3. Billing | Plans, entitlement service, checkout, webhooks, downgrade rules | Done |
-| 4. Audits | Websites, SSRF-safe fetching, crawler, scoring, worker, scheduling | In progress: websites and plan limits done |
+| 4. Audits | Websites, SSRF-safe fetching, crawler, scoring, worker, scheduling, audit history and report pages | In progress: everything but the report pages is done |
 | 5. AI recommendations | Provider interface, validated output, retry | |
-| 6. Dashboard and admin | Audit history, report views, admin area, marketing page | |
+| 6. Dashboard and admin | Admin area and its statistics | |
 | 7. Hardening | Content Security Policy, end-to-end checks, deployment, final documentation | |
 
 Billing comes before audits because website limits and audit intervals depend on the plan.
