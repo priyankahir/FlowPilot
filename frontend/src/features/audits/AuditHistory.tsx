@@ -1,11 +1,8 @@
 "use client";
 
 import CardMessage from "@/components/common/CardMessage";
-import LoadError from "@/components/common/LoadError";
-import Pagination from "@/components/common/Pagination";
-import { Card, CardHeader } from "@/components/ui/card";
+import PagedCard from "@/components/common/PagedCard";
 import { ScoreBadge } from "@/components/ui/score";
-import { TableSkeleton } from "@/components/ui/skeleton";
 import {
   Table,
   TableBody,
@@ -78,48 +75,22 @@ type AuditHistoryProps = { websiteId: string; isPaused: boolean };
 
 const AuditHistory = ({ websiteId, isPaused }: AuditHistoryProps) => {
   const [page, setPage] = useState(1);
-  const { data, error, isFetching, isPlaceholderData, refetch } = useAudits(
-    websiteId,
-    page,
-  );
-
-  const renderAudits = () => {
-    if (data) {
-      return data.total === 0 ? (
-        <div className="px-(--card-padding) pb-(--card-padding)">
-          <CardMessage icon={ScanSearch} title="No audits yet" titleAs="h3">
-            {isPaused
-              ? "Resume this website to audit it."
-              : "The first audit starts by itself within a minute."}
-          </CardMessage>
-        </div>
-      ) : (
-        <>
-          <AuditTable audits={data.results} />
-          <Pagination
-            label="Audit pages"
-            page={data.page}
-            totalPages={data.totalPages}
-            isBusy={isPlaceholderData}
-            onChange={setPage}
-          />
-        </>
-      );
-    }
-    return error ? (
-      <div className="px-(--card-padding) pb-(--card-padding)">
-        <LoadError error={error} onRetry={refetch} isRetrying={isFetching} />
-      </div>
-    ) : (
-      <TableSkeleton label="Loading audits" rows={3} isCompact />
-    );
-  };
-
   return (
-    <Card className="overflow-hidden p-0">
-      <CardHeader title="Audits" className="p-(--card-padding) pb-4" />
-      {renderAudits()}
-    </Card>
+    <PagedCard
+      title="Audits"
+      itemName="audit"
+      query={useAudits(websiteId, page)}
+      onPageChange={setPage}
+      empty={
+        <CardMessage icon={ScanSearch} title="No audits yet" titleAs="h3">
+          {isPaused
+            ? "Resume this website to audit it."
+            : "The first audit starts by itself within a minute."}
+        </CardMessage>
+      }
+    >
+      {(audits) => <AuditTable audits={audits} />}
+    </PagedCard>
   );
 };
 

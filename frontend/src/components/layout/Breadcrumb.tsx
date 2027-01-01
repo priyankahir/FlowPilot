@@ -3,19 +3,22 @@
 import { RoutePaths } from "@/constants/routePaths";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { isInSection, SECTIONS } from "./navigation";
+import { getSections, isInSection } from "./navigation";
 
 /** Below Websites, every address that is not a form belongs to one website or its audits. */
 const getPageName = (pathname: string): string => {
   if (pathname === RoutePaths.NEW_WEBSITE) return "Add website";
   if (pathname === RoutePaths.CHECKOUT) return "Checkout";
   if (pathname.includes("/audits/")) return "Audit report";
+  if (pathname.startsWith(RoutePaths.ADMIN_USERS)) return "User details";
   return "Website details";
 };
 
 const Breadcrumb = () => {
   const pathname = usePathname();
-  const section = SECTIONS.find(({ href }) => isInSection(pathname, href));
+  const section = getSections(pathname).find(({ href }) =>
+    isInSection(pathname, href),
+  );
   if (!section) return null;
 
   const isSectionPage = pathname === section.href;

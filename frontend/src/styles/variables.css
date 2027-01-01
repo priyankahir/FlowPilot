@@ -19,6 +19,8 @@
   --color-primary-subtle: #eaf0fe;
   --color-primary-border: #b7c8f5;
   --color-accent: #0e9fba;
+  /* Large areas in charts, where the accent of the dark theme would be too bright */
+  --chart-fill: #0e9fba;
 
   /* BACKGROUNDS */
   --bg-app: #f4f7fb;
@@ -138,6 +140,7 @@
   --color-primary-subtle: rgb(77 124 254 / 0.16);
   --color-primary-border: rgb(77 124 254 / 0.45);
   --color-accent: #22c3dc;
+  --chart-fill: #1aa9c0;
 
   /* BACKGROUNDS */
   --bg-app: #0b1220;

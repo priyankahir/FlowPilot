@@ -76,8 +76,6 @@ State has one home each: server data in TanStack Query, form state in React Hook
 
 ## Routes
 
-The public and the dashboard pages exist today. The admin pages are planned.
-
 | Area | Paths |
 | --- | --- |
 | Public | `/`, `/pricing`, `/login`, `/register`, `/forgot-password`, `/reset-password` |

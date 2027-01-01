@@ -1,8 +1,8 @@
 # Security
 
-**Built** controls exist in the code today. **Planned** controls are requirements for the phase that introduces the feature.
+Every control on this page exists in the code today. What is missing is listed at the end.
 
-## Built
+## Controls
 
 | Control | Where |
 | --- | --- |
@@ -20,12 +20,15 @@
 | Login and forgot-password give the same answer whether or not an account exists | `backend/src/modules/auth/` |
 | CSRF: every request other than GET must have the frontend's `Origin`. Only the payment webhook is exempt: it uses a signature, not cookies | `backend/src/middleware/verifyOrigin.ts` |
 | Stricter limits for sign-in, registration and password reset per IP, and for failed sign-ins per email | `backend/src/middleware/rateLimiter.ts` |
-| Sign-in returns only to pages under `/dashboard`, never to another site | `frontend/src/lib/loginRedirect.ts` |
+| Sign-in returns only to pages under `/dashboard` and `/admin`, never to another site | `frontend/src/lib/loginRedirect.ts` |
 | Without a payment, a user can only lower the plan; the check is part of the database update | `backend/src/modules/subscriptions/subscription.service.ts` |
 | Payment confirmations and webhooks need a valid HMAC-SHA256 signature, compared in constant time; webhooks are checked over the raw body before parsing | `backend/src/integrations/payments/simulated-gateway.ts` |
 | Prices come from the server, and a webhook's amount and currency must match the stored order | `backend/src/modules/payments/payment.service.ts` |
 | A payment counts once, however often it is reported; another user's order is answered with 404 | `backend/src/modules/payments/payment.service.ts` |
 | Ownership: website queries always include the user, so another user's website is answered with 404 | `backend/src/modules/websites/website.service.ts` |
+| Admin requests ask the database for the role every time, so a removed role ends at once. The token does not contain a role | `backend/src/middleware/authenticate.ts` |
+| Nobody can change the access of their own account, so the last admin cannot lock everybody out. Every change is logged with the admin who made it | `backend/src/modules/admin/user-admin.service.ts` |
+| Deactivating an account ends all of its sessions and its scheduled audits | `backend/src/modules/admin/user-admin.service.ts`, `backend/src/modules/audits/dispatch.service.ts` |
 | Plan limits are checked by the API in a transaction, so parallel requests cannot exceed them | `backend/src/modules/websites/website-limits.service.ts` |
 | Website addresses must be domain names on the default ports, without credentials. IP addresses are refused in every notation | `backend/src/modules/websites/website-url.ts` |
 | `.env` files ignored; only templates are tracked | `.gitignore` |
@@ -41,14 +44,11 @@ The audit engine fetches addresses supplied by users, which makes this the highe
 - Time, size and redirect limits apply to each request. The size counts after decompression.
 - Proxies from the environment are ignored, because they would look up the address themselves.
 
-## Planned
+## Authorisation
 
-### Authorisation and ownership
+Express checks the role and the ownership on every request. The redirects in Next.js and the message for users who are not admins are only for orientation: no page contains protected data when the server sends it.
 
-- Express checks ownership on every request. Route protection in Next.js is only for navigation.
-- Admin routes check the role in the database as well as in the token.
-
-### AI
+## AI
 
 Page text can contain instructions aimed at the model. It is passed as data, output must match a schema, and results are displayed as plain text.
 
@@ -56,7 +56,7 @@ Page text can contain instructions aimed at the model. It is passed as data, out
 
 - Payments are simulated, so any signed-in user can get a paid plan without paying. Replace the simulated gateway before selling anything.
 - Registration reveals that an email already has an account. Hiding this needs email verification.
-- An access token stays valid until it expires, up to 15 minutes after logout, a password change or a reset. `/users/me` checks the account itself, so a deactivated user loses it at once.
+- An access token stays valid until it expires, up to 15 minutes after logout, a password change or a reset. `/users/me` and the admin area check the account itself, so a deactivated user loses them at once.
 - Ten failed sign-ins block an email for 15 minutes, so someone can deliberately block another person's sign-in for that time.
 - Rate-limit counters are held in memory, so they reset on restart and are not shared between instances.
 - `TRUST_PROXY_HOPS` must match the deployment. If clients can reach the API directly while it is 1 or more, they can forge their address and avoid rate limits.

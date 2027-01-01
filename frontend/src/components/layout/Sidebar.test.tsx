@@ -1,13 +1,20 @@
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { RESTORE_SIDEBAR_SCRIPT } from "@/hooks/useSidebar";
+import { apiClient } from "@/lib/apiClient";
+import QueryProvider from "@/providers/QueryProvider";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import Sidebar from "./Sidebar";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/dashboard" }));
 
+const get = vi.spyOn(apiClient, "get");
 const page = document.documentElement;
+
+beforeEach(() => {
+  get.mockResolvedValue({ data: { data: { role: "user" } } });
+});
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -16,7 +23,13 @@ afterEach(() => {
 });
 
 const renderSidebar = () =>
-  render(<Sidebar plan={null} />, { wrapper: TooltipProvider });
+  render(
+    <QueryProvider>
+      <TooltipProvider>
+        <Sidebar plan={null} />
+      </TooltipProvider>
+    </QueryProvider>,
+  );
 
 const press = (name: string) =>
   userEvent.click(screen.getByRole("button", { name }));

@@ -31,7 +31,7 @@ Paginated lists take `?page=1&pageSize=10` and return `data: { results, page, pa
 | 400 | Malformed request, invalid reset link or invalid signature | In use |
 | 401 | Not signed in, or wrong credentials | In use |
 | 402 | The payment was declined | In use |
-| 403 | Wrong origin, or role or plan does not allow it | In use for origin and plan |
+| 403 | Wrong origin, or role or plan does not allow it | In use |
 | 404 | Missing, or owned by someone else | In use |
 | 409 | Conflict, such as an email already registered | In use |
 | 422 | Validation failed | In use |
@@ -40,8 +40,6 @@ Paginated lists take `?page=1&pageSize=10` and return `data: { results, page, pa
 | 503 | A dependency is down | In use |
 
 ## Endpoints
-
-### Available
 
 | Method | Path | Notes |
 | --- | --- | --- |
@@ -75,18 +73,18 @@ Paginated lists take `?page=1&pageSize=10` and return `data: { results, page, pa
 | POST | `/recommendations/:auditId` | Owner on a plan with AI. Starts them after a failure or an upgrade. 202, 409 `RECOMMENDATIONS_EXIST`, 409 `NOTHING_TO_IMPROVE`, 403 `PLAN_LIMIT_REACHED`, 503 `AI_UNAVAILABLE` without a key |
 | POST | `/recommendations/:auditId/rewrite` | Owner on a plan with AI. Another version, three times at most. 202, 409 `REWRITE_NOT_ALLOWED`, 403 `PLAN_LIMIT_REACHED`, 503 `AI_UNAVAILABLE` |
 | PATCH | `/recommendations/:auditId/items/:itemId` | Owner. `{ isDone }` marks a recommendation |
+| GET | `/admin/stats` | Admin. Users, plans, revenue, websites, audits per day and the latest failed audits |
+| GET | `/admin/users` | Admin. Newest first, paginated. Filters: `search` in name and email, `plan`, `status` (`active` or `deactivated`) |
+| GET | `/admin/users/:userId` | Admin. Also `currentPeriodEnd` and `paid` |
+| PATCH | `/admin/users/:userId` | Admin. `{ isActive?, role? }`. 409 `OWN_ACCOUNT` for the own account |
+| GET | `/admin/users/:userId/websites`, `/admin/users/:userId/payments` | Admin. The same lists as the user sees, paginated |
 
 Register, login, refresh, change password and `/users/me` return `data: { id, name, email, role }`. Tokens travel only in cookies.
+
+A user in the admin area is `{ id, name, email, role, isActive, createdAt, planId, websiteCount }`.
 
 A website is `{ id, name, url, status, isPausedByPlan, auditIntervalMinutes, nextAuditAt, latestScore, lastAuditedAt, createdAt }`.
 
 An audit is `{ id, websiteId, trigger, status, attempts, overallScore, failureReason, createdAt, finishedAt, retryAt }`, with `pending`, `processing`, `completed` or `failed` as status. A report is `{ overallScore, categoryScores, checks, issues, pages, scoringVersion }`.
 
 Recommendations are `{ availability, status, failureReason, retryAt, rewritesLeft, summary, scoreGain, items }`. `availability` is `available`, `not_in_plan` or `not_configured`. `status` is null if none were requested. `items` keeps the current version while another one is written. `scoreGain` is the number of points for everything together, and each item has its own. The fields of an item are in [AI_INTEGRATION.md](AI_INTEGRATION.md#recommendation).
-
-### Planned
-
-| Method | Path | Access |
-| --- | --- | --- |
-| GET | `/admin/stats`, `/admin/users`, `/admin/users/:userId` | Admin |
-| PATCH | `/admin/users/:userId` | Admin |

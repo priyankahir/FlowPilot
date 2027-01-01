@@ -12,6 +12,8 @@ export const RoutePaths = {
   BILLING: "/dashboard/billing",
   SETTINGS: "/dashboard/settings",
   CHECKOUT: "/dashboard/billing/checkout",
+  ADMIN: "/admin",
+  ADMIN_USERS: "/admin/users",
 } as const;
 
 export const getWebsitePath = (websiteId: string): string =>
@@ -22,3 +24,6 @@ export const getAuditPath = (websiteId: string, auditId: string): string =>
 
 export const getCheckoutPath = (planId: string): string =>
   `${RoutePaths.CHECKOUT}?plan=${encodeURIComponent(planId)}`;
+
+export const getAdminUserPath = (userId: string): string =>
+  `${RoutePaths.ADMIN_USERS}/${userId}`;

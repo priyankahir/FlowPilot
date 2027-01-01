@@ -1,18 +1,21 @@
 "use client";
 
 import { Tooltip } from "@/components/ui/tooltip";
+import { useCurrentUser } from "@/features/auth/auth.service";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { isInSection, navItemVariants, SECTIONS } from "./navigation";
+import { getSections, isInSection, navItemVariants } from "./navigation";
 
 /** The labels fade out by themselves in the narrow sidebar, where tooltips replace them. */
 const SidebarNav = ({ isCollapsed = false }: { isCollapsed?: boolean }) => {
   const pathname = usePathname();
+  const { data: user } = useCurrentUser();
+  const sections = getSections(pathname, user?.role === "admin");
 
   return (
     <nav aria-label="Main">
       <ul className="space-y-1">
-        {SECTIONS.map(({ label, href, icon: Icon }) => {
+        {sections.map(({ label, href, icon: Icon }) => {
           const isActive = isInSection(pathname, href);
           return (
             <li key={href}>
