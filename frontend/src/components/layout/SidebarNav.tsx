@@ -31,6 +31,8 @@ const NavList = ({ title, sections, isCollapsed }: NavListProps) => {
             <Tooltip label={label} side="right" isDisabled={!isCollapsed}>
               <Link
                 href={href}
+                // Pages are rendered on request. Loaded ahead, they still open at once.
+                prefetch
                 aria-current={isActive ? "page" : undefined}
                 className={navItemVariants({ isActive })}
               >

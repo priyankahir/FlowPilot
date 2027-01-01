@@ -35,7 +35,7 @@ A module calls another module through its service, never through its model.
 
 ```text
 backend/
-├── scripts/                Local MongoDB and demo accounts
+├── scripts/                Local MongoDB, demo accounts and the server for the browser tests
 ├── src/
 │   ├── config/             Environment and logger
 │   ├── constants/          Error codes
@@ -44,7 +44,7 @@ backend/
 │   ├── middleware/         Authentication, validation, rate limiting, errors
 │   ├── jobs/               Job queue and its definitions
 │   ├── modules/            One folder per domain: auth, users, subscriptions, payments, websites, audits, health
-│   ├── utils/              AppError, response bodies, pagination, random tokens
+│   ├── utils/              AppError, response bodies, pagination, random tokens, processes with limits
 │   ├── routes.ts           Mounts modules under /api/v1
 │   ├── app.ts              Builds the Express app, without side effects
 │   └── server.ts           Startup and graceful shutdown
@@ -52,6 +52,8 @@ backend/
 ```
 
 ## Frontend structure
+
+The browser tests are in `frontend/e2e`.
 
 ```text
 frontend/src/
@@ -66,13 +68,13 @@ frontend/src/
 ├── constants/      Route paths
 ├── hooks/          Shared hooks
 ├── lib/            API client, error mapping, sign-in redirects
-├── proxy.ts        Redirects for signed-out and signed-in visitors
+├── proxy.ts        Content Security Policy, redirects for signed-out and signed-in visitors
 ├── providers/      Query, theme and tooltip providers
 ├── styles/         Design tokens, motion and the look of two packages
 └── types/          API contracts
 ```
 
-State has one home each: server data in TanStack Query, form state in React Hook Form, and shared interface state in Zustand when it is first needed.
+State has one home each: server data in TanStack Query, form state in React Hook Form, filters in the address. No other state is shared between pages, so there is no store.
 
 ## Routes
 

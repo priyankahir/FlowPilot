@@ -1,8 +1,10 @@
 import SidebarScript from "@/components/layout/SidebarScript";
 import { parseServerEnv } from "@/config/env";
+import { NONCE_HEADER } from "@/lib/contentSecurityPolicy";
 import AppProviders from "@/providers/AppProviders";
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
+import { headers } from "next/headers";
 import type { ReactNode } from "react";
 import "./globals.css";
 
@@ -41,14 +43,19 @@ export const viewport: Viewport = {
   ],
 };
 
-const RootLayout = ({ children }: { children: ReactNode }) => (
-  // The theme and the state of the sidebar are set on <html> before hydration.
-  <html lang="en" className={inter.variable} suppressHydrationWarning>
-    <body className="font-sans antialiased">
-      <SidebarScript />
-      <AppProviders>{children}</AppProviders>
-    </body>
-  </html>
-);
+const RootLayout = async ({ children }: { children: ReactNode }) => {
+  // Reading it also makes every page render on request, which a code for one answer needs.
+  const nonce = (await headers()).get(NONCE_HEADER) ?? undefined;
+
+  return (
+    // The theme and the state of the sidebar are set on <html> before hydration.
+    <html lang="en" className={inter.variable} suppressHydrationWarning>
+      <body className="font-sans antialiased">
+        <SidebarScript nonce={nonce} />
+        <AppProviders nonce={nonce}>{children}</AppProviders>
+      </body>
+    </html>
+  );
+};
 
 export default RootLayout;

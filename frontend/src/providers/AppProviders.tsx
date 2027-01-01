@@ -6,9 +6,16 @@ import type { ReactNode } from "react";
 import { Toaster } from "sonner";
 import QueryProvider from "./QueryProvider";
 
-const AppProviders = ({ children }: { children: ReactNode }) => (
+type AppProvidersProps = {
+  /** For the script that sets the theme before the first paint. */
+  nonce?: string;
+  children: ReactNode;
+};
+
+const AppProviders = ({ nonce, children }: AppProvidersProps) => (
   <QueryProvider>
     <ThemeProvider
+      nonce={nonce}
       attribute="class"
       defaultTheme="system"
       enableSystem

@@ -10,7 +10,7 @@ A phase is finished when its checks pass, its behaviour is verified in the runni
 | 4. Audits | Websites, SSRF-safe fetching, crawler, scoring, worker, scheduling, audit history and report pages | Done |
 | 5. AI recommendations | Action plan with checked texts for each page, points, progress, other versions, retry | Done |
 | 6. Admin area | Trends, users with plan and access, websites, audits, payments, activity log | Done |
-| 7. Hardening | Content Security Policy, end-to-end checks, deployment, final documentation | |
+| 7. Hardening | Content Security Policy, isolated audits, browser tests, CI, deployment guide | Done |
 
 Billing comes before audits because website limits and audit intervals depend on the plan.
 

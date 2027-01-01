@@ -14,7 +14,8 @@ import { queueRun } from "./audit-queue.js";
 import { AuditReportModel } from "./audit-report.model.js";
 import { type AuditRunDocument, AuditRunModel } from "./audit-run.model.js";
 import { AuditError } from "./engine/audit-error.js";
-import { type CrawledSite, crawlSite } from "./engine/crawl.js";
+import { crawlIsolated } from "./engine/crawl-isolated.js";
+import type { CrawledSite } from "./engine/crawl.js";
 import { SCORING_VERSION, scoreSite } from "./engine/score-site.js";
 
 export const MAX_ATTEMPTS = 3;
@@ -134,7 +135,7 @@ export async function executeRun(
   if (!website) return;
 
   try {
-    await saveReport(run, await crawlSite(website.url));
+    await saveReport(run, await crawlIsolated(website.url));
   } catch (error) {
     if (error instanceof AuditError) {
       await failAttempt(run, error.message, error.isTemporary);
