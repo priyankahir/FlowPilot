@@ -7,7 +7,8 @@ Every control on this page exists in the code today. What is missing is listed a
 | Control | Where |
 | --- | --- |
 | Environment validated at startup; errors name variables, never values | `backend/src/config/env.ts` |
-| Security headers | Helmet on the API, `next.config.ts` on the frontend |
+| Security headers, with HTTPS only where the public address has it | Helmet on the API, `next.config.ts` on the frontend |
+| Content Security Policy with a nonce for every answer: no inline script, no `eval`, no scripts of other websites, no frames | `frontend/src/proxy.ts`, `frontend/src/lib/contentSecurityPolicy.ts` |
 | Global rate limit per IP | `backend/src/middleware/rateLimiter.ts` |
 | JSON bodies limited to 100 KB | `backend/src/app.ts` |
 | Body validation that drops unknown fields | `backend/src/middleware/validateRequest.ts` |
@@ -46,6 +47,12 @@ The audit engine fetches addresses supplied by users, which makes this the highe
 - Time, size and redirect limits apply to each request. The size counts after decompression.
 - Proxies from the environment are ignored, because they would look up the address themselves.
 
+## Pages that attack the parser
+
+A page of 100 KB with thousands of nested elements keeps an HTML parser busy for many seconds, and one of 2 MB for minutes. JavaScript cannot interrupt itself, so one such page would stop the audits of every customer. A long `robots.txt` has the same effect.
+
+Every visit therefore runs in a process of its own, in `crawl-isolated.ts`, with a limit for time and memory. A process that exceeds them is stopped, its audit fails with a clear reason and is not repeated, and the other audits go on. `tests/crawl-isolated.test.ts` tries it with such pages.
+
 ## Authorisation
 
 Express checks the role and the ownership on every request. The redirects in Next.js and the message for users who are not admins are only for orientation: no page contains protected data when the server sends it.
@@ -62,4 +69,6 @@ Page text can contain instructions aimed at the model. It is passed as data, out
 - Ten failed sign-ins block an email for 15 minutes, so someone can deliberately block another person's sign-in for that time.
 - Rate-limit counters are held in memory, so they reset on restart and are not shared between instances.
 - `TRUST_PROXY_HOPS` must match the deployment. If clients can reach the API directly while it is 1 or more, they can forge their address and avoid rate limits.
-- The frontend does not have a Content Security Policy yet. It is scheduled for hardening.
+- The Content Security Policy allows inline styles, because the charts and the toast package use them. Scripts are strict.
+- `yarn audit` reports weaknesses in packages that `cheerio` uses to read HTML. No fixed version of `cheerio` exists yet. Almost all of them are about pages that take too long to read, which the separate process above contains.
+- The password of an account can only be reset where emails are sent. In production no provider is configured yet, and the link is not logged.
