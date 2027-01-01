@@ -1,6 +1,5 @@
 import { QUESTIONS } from "./questionList";
 
-/** Describes the product to search engines in the vocabulary of schema.org. */
 const StructuredData = ({ siteUrl }: { siteUrl: string }) => {
   const data = {
     "@context": "https://schema.org",

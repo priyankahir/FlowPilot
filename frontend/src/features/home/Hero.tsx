@@ -9,7 +9,6 @@ const POINTS = [
   "Every plan is open to try",
 ];
 
-/** The panel is dark in both themes. The preview lies over its edge and follows the theme. */
 const Hero = () => (
   <div className="mx-auto w-full max-w-480">
     <div className="dark hero-panel rounded-2xl border border-(--border-default) px-5 pt-10 pb-44 text-center text-(--text-primary) sm:rounded-3xl sm:px-10 sm:pt-16 lg:pb-72">
@@ -19,7 +18,7 @@ const Hero = () => (
       <p className="mx-auto mt-5 max-w-2xl text-md text-balance text-(--text-secondary) sm:text-lg">
         FlowPilot audits your websites on a schedule. Each report scores SEO,
         performance, accessibility and technical health, and starts with the
-        most urgent problem.
+        most urgent problem. Ask the AI whenever you want to know more.
       </p>
       <div className="mt-7">
         <SessionActions />
@@ -34,7 +33,6 @@ const Hero = () => (
       </ul>
     </div>
     <div className="animate-rise relative mx-auto -mt-32 max-w-6xl px-3 sm:px-8 lg:-mt-60 xl:px-0">
-      {/* React starts it after the links above, in a task of its own. */}
       <Suspense>
         <ProductPreview />
       </Suspense>

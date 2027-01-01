@@ -2,6 +2,7 @@ import PublicFrame from "@/components/layout/PublicFrame";
 import { parseServerEnv } from "@/config/env";
 import AccountLinks from "@/features/auth/AccountLinks";
 import { fetchPlans } from "@/features/billing/fetchPlans";
+import AiFeatures from "@/features/home/AiFeatures";
 import ClosingCall from "@/features/home/ClosingCall";
 import Hero from "@/features/home/Hero";
 import Highlights from "@/features/home/Highlights";
@@ -12,7 +13,6 @@ import StructuredData from "@/features/home/StructuredData";
 import { Suspense } from "react";
 
 const HomePage = async () => {
-  // Without the API the page still stands. It only leaves out the prices.
   const catalogue = await fetchPlans().catch(() => null);
 
   return (
@@ -22,6 +22,9 @@ const HomePage = async () => {
       <div className="space-y-20 sm:space-y-28">
         <Suspense>
           <HowItWorks />
+        </Suspense>
+        <Suspense>
+          <AiFeatures />
         </Suspense>
         <Suspense>
           <Highlights />

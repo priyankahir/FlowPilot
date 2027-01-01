@@ -1,7 +1,6 @@
 import { cn } from "@/lib/utils";
 
 type SectionHeadingProps = {
-  /** Names the section and is the target of links to it. */
   id: string;
   title: string;
   text: string;

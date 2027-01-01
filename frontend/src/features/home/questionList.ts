@@ -1,4 +1,3 @@
-/** Shown on the home page and given to search engines. Keep the answers true. */
 export const QUESTIONS = [
   {
     question: "What does an audit check?",
@@ -6,9 +5,9 @@ export const QUESTIONS = [
       "Titles, descriptions, headings, links, HTTPS, the sitemap, response times, image descriptions and more, on the home page and up to five pages that it links to.",
   },
   {
-    question: "Are there AI recommendations?",
+    question: "What does the AI do?",
     answer:
-      "Yes, on the Pro and Business plans. Google Gemini gets the problems of a report and the public texts of its pages. It answers with a plan: what to do first, and finished texts for your pages. FlowPilot checks each text and calculates what it does for your score.",
+      "On the Pro and Business plans, Google Gemini gets the problems of a report and the public texts of its pages. It writes a plan: what to do first, and finished texts for your pages. It also answers your questions about the report. FlowPilot does not send your name or email address to it.",
   },
   {
     question: "Do I need a card to start?",
