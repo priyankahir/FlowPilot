@@ -6,6 +6,7 @@ import { AxiosError, type AxiosResponse } from "axios";
 import type { ReactElement } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import AccountActions from "./AccountActions";
+import HeaderAccount from "./HeaderAccount";
 import ForgotPasswordForm from "./ForgotPasswordForm";
 import LoginForm from "./LoginForm";
 import RegisterForm from "./RegisterForm";
@@ -150,6 +151,22 @@ it("leads a signed-in user to the dashboard", async () => {
     "href",
     "/dashboard",
   );
+});
+
+it("names the signed-in user in the header, who can sign out there", async () => {
+  get.mockResolvedValue({ data: { data: { name: "Demo User" } } });
+  renderInApp(<HeaderAccount />);
+
+  await userEvent.click(
+    await screen.findByRole("button", { name: "Account menu for Demo User" }),
+  );
+  await userEvent.click(screen.getByRole("menuitem", { name: "Sign out" }));
+
+  expect(post).toHaveBeenCalledWith("/auth/logout");
+  expect(
+    await screen.findByRole("link", { name: "Create account" }),
+  ).toBeInTheDocument();
+  expect(screen.queryByText("Demo User")).not.toBeInTheDocument();
 });
 
 it("offers sign-in to visitors", async () => {

@@ -5,17 +5,15 @@ import { showToast } from "@/components/feedback/showToast";
 import { Button } from "@/components/ui/button";
 import { Menu, MenuItem, MenuLabel, MenuSeparator } from "@/components/ui/menu";
 import { RoutePaths } from "@/constants/routePaths";
-import { useLogout } from "@/features/auth/auth.service";
-import { useSignedInUser } from "@/features/auth/CurrentUserProvider";
+import { useLogout, type CurrentUser } from "@/features/auth/auth.service";
 import { getApiErrorMessage } from "@/lib/apiError";
-import { ChevronDown, LogOut, Settings } from "lucide-react";
+import { ChevronDown, LayoutDashboard, LogOut, Settings } from "lucide-react";
 import Link from "next/link";
 
-const UserMenu = () => {
-  const user = useSignedInUser();
+const UserMenu = ({ user }: { user: CurrentUser }) => {
   const logout = useLogout();
 
-  // Leaving the page is up to CurrentUserProvider, as for any ended session.
+  // What follows is up to whoever shows the user, as for any ended session.
   const signOut = () =>
     logout.mutate(undefined, {
       onError: (error) => showToast("error", getApiErrorMessage(error)),
@@ -43,6 +41,12 @@ const UserMenu = () => {
         </p>
       </MenuLabel>
       <MenuSeparator />
+      <MenuItem asChild>
+        <Link href={RoutePaths.DASHBOARD}>
+          <LayoutDashboard aria-hidden />
+          Dashboard
+        </Link>
+      </MenuItem>
       <MenuItem asChild>
         <Link href={RoutePaths.SETTINGS}>
           <Settings aria-hidden />
