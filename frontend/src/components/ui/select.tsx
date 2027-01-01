@@ -13,7 +13,7 @@ type SelectProps<TValue> = {
   onChange: (value: TValue) => void;
   /** Names the field for screen readers, usually the text of its label. */
   "aria-label": string;
-  searchPlaceholder?: string;
+  searchPlaceholder: string;
   className?: string;
   disabled?: boolean;
   id?: string;
@@ -63,7 +63,7 @@ const Select = <TValue extends string | number>({
         if (next) onChange(next.value);
       }}
       className={cn("select-trigger", className)}
-      contentClassName="select-content"
+      contentClassName="select-content glass-panel animate-float-in"
       {...props}
     />
   );

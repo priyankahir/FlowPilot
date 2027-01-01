@@ -46,6 +46,7 @@ const PasswordForm = () => {
         label="Current password"
         type="password"
         autoComplete="current-password"
+        placeholder="Enter your current password"
       />
       <TextField
         control={form.control}
@@ -53,6 +54,7 @@ const PasswordForm = () => {
         label="New password"
         type="password"
         autoComplete="new-password"
+        placeholder="Enter a new password"
         hint={PASSWORD_HINT}
       />
     </AppForm>

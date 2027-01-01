@@ -42,11 +42,18 @@ const ProfileForm = () => {
         name="name"
         label="Name"
         autoComplete="name"
+        placeholder="Enter your full name"
       />
-      <div className="text-sm">
-        <p className="font-medium">Email</p>
-        <p className="mt-1 break-all text-(--text-secondary)">{user.email}</p>
-      </div>
+      <dl>
+        <dt className="mb-1.5 font-medium">Email</dt>
+        {/* As high as a field where the password form stands next to it. */}
+        <dd className="flex items-center wrap-anywhere text-(--text-secondary) @4xl/main:min-h-(--control-height)">
+          {user.email}
+        </dd>
+        <dd className="mt-1.5 text-xs text-(--text-secondary)">
+          It cannot be changed.
+        </dd>
+      </dl>
     </AppForm>
   );
 };

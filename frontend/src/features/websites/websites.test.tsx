@@ -98,8 +98,11 @@ it("lists websites with their state and the room that is left", async () => {
   ]);
   show(<WebsiteList />);
 
-  const row = await screen.findByRole("link", { name: /Blog/ });
-  expect(row).toHaveAttribute("href", "/dashboard/websites/w2");
+  const row = await screen.findByRole("row", { name: /Blog/ });
+  expect(within(row).getByRole("link")).toHaveAttribute(
+    "href",
+    "/dashboard/websites/w2",
+  );
   expect(within(row).getByText("Paused by plan")).toBeInTheDocument();
   expect(within(row).getByText("Every 24 hours")).toBeInTheDocument();
   expect(await screen.findByText(/2 of 10/)).toBeInTheDocument();
@@ -145,6 +148,15 @@ it("offers only the intervals of the plan and adds a website", async () => {
     name: "",
     auditIntervalMinutes: 360,
   });
+});
+
+it("says next to the form that the plan has no place left", async () => {
+  serve(free, [shop]);
+  show(<AddWebsiteForm />);
+  expect(await screen.findByText("1 of 1")).toBeInTheDocument();
+  expect(
+    screen.getByRole("link", { name: "Upgrade to add more" }),
+  ).toHaveAttribute("href", "/dashboard/billing");
 });
 
 it("shows the API's reasons on the field or above the form", async () => {
