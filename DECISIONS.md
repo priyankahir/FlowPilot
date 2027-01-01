@@ -142,6 +142,16 @@ Details: [AUTHENTICATION_FLOW.md](docs/AUTHENTICATION_FLOW.md).
 
 See [AI_INTEGRATION.md](docs/AI_INTEGRATION.md).
 
+## Admin area (Built)
+
+**The role is not in the token.** A token is valid for 15 minutes, and a removed admin would keep their rights for that time. Admin requests are rare, so one more database query costs nothing that matters.
+
+**Nobody changes their own access.** There is always one admin left this way, without counting admins. Changes by the same admin wait for each other, and so does a change of two admins to each other.
+
+**Deactivate, not delete.** The account can come back with its websites and payments. Until then it gets no scheduled audits, because nobody can read them.
+
+**Read only.** Admins see the websites and payments of a user but cannot open reports or act in their name.
+
 ## Scaling to 10,000 users (Planned)
 
 Illustrative load: 10,000 users with 1,000 on Business, each with five websites audited every 15 minutes, is 480,000 audits a day, or about 5.6 per second. At 10 seconds per audit that needs roughly 56 running at once.

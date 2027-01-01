@@ -29,6 +29,8 @@ The midnight panel is the signature of the brand. It is dark in both themes. The
 
 A score is green from 90, amber from 50 and red below. `components/ui/score.tsx` is the only place that knows these limits.
 
+Charts fill their bars with `--chart-fill`, the cyan for information in a tone that is calm enough for large areas in both themes. Every chart also offers its numbers as a table.
+
 ## Type and space
 
 Inter in the weights 400, 500 and 600. The sizes are 13, 14, 15, 18, 24, 30, 40 and 56 px. Distances are multiples of 4 px, mostly 16 between fields and 24 between cards.
