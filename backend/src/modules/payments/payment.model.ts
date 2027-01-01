@@ -35,6 +35,7 @@ const paymentSchema = new Schema<Payment>(
 );
 
 paymentSchema.index({ userId: 1, createdAt: -1 });
+paymentSchema.index({ status: 1, paidAt: -1 });
 // One open order per user, so an old cheaper order cannot be paid later.
 paymentSchema.index(
   { userId: 1 },

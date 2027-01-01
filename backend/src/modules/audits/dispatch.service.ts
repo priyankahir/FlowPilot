@@ -1,6 +1,8 @@
 import { logger } from "../../config/logger.js";
 import { getEntitlements } from "../subscriptions/entitlement.service.js";
+import { isActiveUser } from "../users/user.service.js";
 import { applyPlanLimits } from "../websites/website-limits.service.js";
+import type { WebsiteDocument } from "../websites/website.model.js";
 import {
   findDueWebsites,
   findWebsite,
@@ -15,7 +17,20 @@ const BATCH_SIZE = 200;
 /** Longer than an audit can take, so a run this old has lost its worker. */
 export const STUCK_AFTER_MS = 5 * 60_000;
 
-async function dispatchWebsite(websiteId: string, userId: string) {
+async function dispatchWebsite({
+  id: websiteId,
+  userId: owner,
+  auditIntervalMinutes,
+}: WebsiteDocument) {
+  const userId = owner.toString();
+  if (!(await isActiveUser(userId))) {
+    // Asked again after one interval, in case the account is active by then.
+    await planNextAudit(
+      websiteId,
+      new Date(Date.now() + auditIntervalMinutes * 60_000),
+    );
+    return;
+  }
   await applyPlanLimits(userId);
   // Read after the limits, which may have paused it or changed its interval.
   const website = await findWebsite(websiteId);
@@ -32,12 +47,12 @@ async function dispatchWebsite(websiteId: string, userId: string) {
 
 /** Starts the audits whose time has come, the longest waiting first. */
 export async function dispatchDueAudits(limit = BATCH_SIZE): Promise<void> {
-  for (const { id, userId } of await findDueWebsites(limit)) {
+  for (const website of await findDueWebsites(limit)) {
     try {
-      await dispatchWebsite(id, userId.toString());
+      await dispatchWebsite(website);
     } catch (error) {
       // One website must not hold up the others. It is still due a minute later.
-      logger.error({ err: error, websiteId: id }, "Dispatch failed");
+      logger.error({ err: error, websiteId: website.id }, "Dispatch failed");
     }
   }
 }
