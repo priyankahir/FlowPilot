@@ -14,14 +14,12 @@ type AppFormProps<TValues extends FieldValues> = {
   form: UseFormReturn<TValues>;
   onSubmit: SubmitHandler<TValues>;
   submitLabel: string;
-  /** "outline" on a page whose main action is another one. */
   submitVariant?: ButtonProps["variant"];
   isBusy: boolean;
   fullWidth?: boolean;
   children: ReactNode;
 };
 
-/** Frame shared by forms that save to the API: error message, fields and submit button. */
 const AppForm = <TValues extends FieldValues>({
   form,
   onSubmit,

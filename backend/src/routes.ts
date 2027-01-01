@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { adminRoutes } from "./modules/admin/admin.routes.js";
+import { assistantRoutes } from "./modules/assistant/assistant.routes.js";
 import { auditRoutes } from "./modules/audits/audit.routes.js";
 import { authRoutes } from "./modules/auth/auth.routes.js";
 import { healthRoutes } from "./modules/health/health.routes.js";
@@ -9,7 +10,6 @@ import { subscriptionRoutes } from "./modules/subscriptions/subscription.routes.
 import { userRoutes } from "./modules/users/user.routes.js";
 import { websiteRoutes } from "./modules/websites/website.routes.js";
 
-/** Everything here is mounted under /api/v1. */
 export const apiRoutes = Router()
   .use("/health", healthRoutes)
   .use("/auth", authRoutes)
@@ -19,4 +19,5 @@ export const apiRoutes = Router()
   .use("/websites", websiteRoutes)
   .use("/audits", auditRoutes)
   .use("/recommendations", recommendationRoutes)
+  .use("/assistant", assistantRoutes)
   .use("/admin", adminRoutes);

@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { useStats, type Stats } from "./admin.service";
 
-export type UserGroup = "" | "active" | "deactivated" | "admins";
+type UserGroup = "" | "active" | "deactivated" | "admins";
 
 const GROUPS: {
   id: UserGroup;
@@ -35,7 +35,6 @@ type UserGroupsProps = {
   onSelect: (group: UserGroup) => void;
 };
 
-/** How many there are of each, and a filter at the same time. */
 const UserGroups = ({ selected, onSelect }: UserGroupsProps) => {
   const { data } = useStats();
   return (

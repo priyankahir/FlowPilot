@@ -20,7 +20,6 @@ const findName = (
   userAgent: string,
 ) => list.find(([, pattern]) => pattern.test(userAgent))?.[0];
 
-/** Such as "Chrome on Windows". Only for orientation: a browser can claim anything. */
 export const describeDevice = (userAgent: string | null): string => {
   const browser = userAgent && findName(BROWSERS, userAgent);
   const system = userAgent && findName(SYSTEMS, userAgent);

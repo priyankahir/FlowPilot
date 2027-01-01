@@ -1,7 +1,6 @@
 import { LogoMark } from "@/components/common/Logo";
 import SessionActions from "@/features/auth/SessionActions";
 
-/** Ends the page in the colours in which it began. */
 const ClosingCall = () => (
   <section
     aria-labelledby="closing-call"

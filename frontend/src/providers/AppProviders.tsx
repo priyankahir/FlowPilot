@@ -7,7 +7,6 @@ import { Toaster } from "sonner";
 import QueryProvider from "./QueryProvider";
 
 type AppProvidersProps = {
-  /** For the script that sets the theme before the first paint. */
   nonce?: string;
   children: ReactNode;
 };
@@ -25,7 +24,6 @@ const AppProviders = ({ nonce, children }: AppProvidersProps) => (
       <link rel="expect" href="#theme-ready" blocking="render" />
       <template id="theme-ready" />
       <TooltipProvider>{children}</TooltipProvider>
-      {/* Below the header, so that its buttons stay in reach. */}
       <Toaster
         position="top-right"
         expand

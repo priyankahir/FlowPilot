@@ -5,7 +5,7 @@ import {
   verifyAccessToken,
 } from "../modules/auth/access-token.js";
 import { readAccessToken } from "../modules/auth/auth.cookies.js";
-import { UserModel } from "../modules/users/user.model.js";
+import { isAdmin } from "../modules/users/user.service.js";
 import { AppError } from "../utils/AppError.js";
 
 const unauthenticated = () =>
@@ -19,7 +19,6 @@ export const authenticate: RequestHandler = (req, _res, next) => {
   next();
 };
 
-/** The signed-in user. Use only behind `authenticate`. */
 export function getAuth(req: Request): AuthContext {
   if (!req.auth) throw unauthenticated();
   return req.auth;
@@ -30,10 +29,7 @@ export function getAuth(req: Request): AuthContext {
  * admin, or whose account was deactivated, loses access at once.
  */
 export const requireAdmin: RequestHandler = async (req, _res, next) => {
-  const { userId } = getAuth(req);
-  if (
-    !(await UserModel.exists({ _id: userId, role: "admin", isActive: true }))
-  ) {
+  if (!(await isAdmin(getAuth(req).userId))) {
     throw new AppError(
       403,
       ErrorCode.FORBIDDEN,

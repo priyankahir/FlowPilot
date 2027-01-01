@@ -1,17 +1,14 @@
 import { cn } from "@/lib/utils";
 
-/** Larger limits share these, so that the parts stay wide enough to see. */
 const MAX_SEGMENTS = 20;
 
 type MeterProps = {
-  /** Names the meter for screen readers, such as "Websites used". */
   label: string;
   value: number;
   max: number;
   className?: string;
 };
 
-/** Shows how many places of a limit are taken, one part for each. Amber above the limit. */
 const Meter = ({ label, value, max, className }: MeterProps) => {
   const segments = Math.min(max, MAX_SEGMENTS);
   const filled = Math.round((value / max) * segments);

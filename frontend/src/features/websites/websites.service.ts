@@ -12,18 +12,14 @@ export type Website = {
   name: string;
   url: string;
   status: "active" | "paused";
-  /** Paused because the plan allows fewer websites, not by the user. */
   isPausedByPlan: boolean;
   auditIntervalMinutes: number;
   createdAt: string;
-  /** Null while the website is paused. */
   nextAuditAt: string | null;
-  /** Both are null until the first audit has a result. */
   latestScore: number | null;
   lastAuditedAt: string | null;
 };
 
-/** Everything about websites. The plan decides which of them are active. */
 export const WEBSITES_KEY = ["websites"];
 const LIST_KEY = [...WEBSITES_KEY, "list"];
 const getDetailKey = (id: string) => [...WEBSITES_KEY, "detail", id];
@@ -53,7 +49,6 @@ export const useWebsite = (id: string) =>
       ).data.data,
   });
 
-/** Keeps the website from the answer and reloads the lists that contain it. */
 const useStoreWebsite = () => {
   const queryClient = useQueryClient();
   return (website: Website) => {

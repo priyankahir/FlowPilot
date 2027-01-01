@@ -11,7 +11,6 @@ const describeRoom = (total: number, limit: number): string => {
   return `${limit - total} ${limit - total === 1 ? "place" : "places"} left`;
 };
 
-/** The websites of the account as a part of what its plan allows. */
 const WebsiteUsage = () => {
   const usage = useWebsiteUsage();
   if (!usage) return <Skeleton className="h-18" />;
@@ -19,7 +18,7 @@ const WebsiteUsage = () => {
   const { total, limit } = usage;
   return limit === null ? (
     <KeyFigure label="Websites" value={total}>
-      No limit on this plan
+      No limit
     </KeyFigure>
   ) : (
     <KeyFigure

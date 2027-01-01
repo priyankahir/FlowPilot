@@ -1,7 +1,6 @@
 import type { Types } from "mongoose";
 import { UserModel } from "../users/user.model.js";
 
-/** The owner of something in a list, or the admin who did it. */
 export type Person = {
   id: string;
   name: string;
@@ -11,7 +10,6 @@ export type Person = {
 
 const UNKNOWN = { name: "Unknown user", email: "", isActive: false };
 
-/** Asks once for everybody in a list. */
 export async function findPeople(
   ids: Types.ObjectId[],
 ): Promise<(id: Types.ObjectId) => Person> {

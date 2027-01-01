@@ -3,11 +3,13 @@
 import CardMessage from "@/components/common/CardMessage";
 import DisclosureItem, {
   DisclosureAdvice,
+  DisclosureList,
   DisclosureSection,
   PageLink,
 } from "@/components/common/DisclosureItem";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
+import AskButton from "@/features/assistant/AskButton";
 import { CircleCheck } from "lucide-react";
 import { useState } from "react";
 import type { Category } from "./audits.service";
@@ -25,9 +27,7 @@ const Places = ({ places }: Pick<IssueGroup, "places">) => (
   </ul>
 );
 
-type IssueItemProps = { issue: IssueGroup; isOpen: boolean };
-
-const IssueItem = ({ issue, isOpen }: IssueItemProps) => {
+const IssueItem = ({ issue }: { issue: IssueGroup }) => {
   const count = issue.places.length;
   return (
     <DisclosureItem
@@ -37,7 +37,6 @@ const IssueItem = ({ issue, isOpen }: IssueItemProps) => {
         CATEGORY_LABELS[issue.category] +
         (count > 1 ? ` · on ${count} pages` : "")
       }
-      isOpen={isOpen}
     >
       <DisclosureAdvice title="How to fix it">
         {issue.recommendation}
@@ -45,6 +44,14 @@ const IssueItem = ({ issue, isOpen }: IssueItemProps) => {
       <DisclosureSection title="What was found">
         <Places places={issue.places} />
       </DisclosureSection>
+      <AskButton
+        variant="outline"
+        size="sm"
+        className="justify-self-start"
+        question={`How do I fix “${issue.title}”?`}
+      >
+        Ask AI how to fix it
+      </AskButton>
     </DisclosureItem>
   );
 };
@@ -55,7 +62,6 @@ type FilterProps = {
   onChange: (value: Category | null) => void;
 };
 
-/** Left out while there is nothing to choose between. */
 const CategoryFilter = ({ issues, value, onChange }: FilterProps) => {
   const categories = (Object.keys(CATEGORY_LABELS) as Category[]).filter(
     (category) => issues.some((issue) => issue.category === category),
@@ -88,7 +94,6 @@ const CategoryFilter = ({ issues, value, onChange }: FilterProps) => {
   );
 };
 
-/** The problems of a report. The first one is open, to show that there is more to read. */
 const IssueList = ({ issues }: { issues: IssueGroup[] }) => {
   const [category, setCategory] = useState<Category | null>(null);
 
@@ -106,17 +111,13 @@ const IssueList = ({ issues }: { issues: IssueGroup[] }) => {
     <Card className="overflow-hidden p-0">
       <CardHeader title="What to fix" className="p-(--card-padding) pb-4" />
       <CategoryFilter issues={issues} value={category} onChange={setCategory} />
-      <ul className="divide-y divide-(--border-muted) border-t border-(--border-muted)">
+      <DisclosureList>
         {issues
           .filter((issue) => !category || issue.category === category)
           .map((issue) => (
-            <IssueItem
-              key={`${issue.check} ${issue.title}`}
-              issue={issue}
-              isOpen={issue === issues[0]}
-            />
+            <IssueItem key={`${issue.check} ${issue.title}`} issue={issue} />
           ))}
-      </ul>
+      </DisclosureList>
     </Card>
   );
 };

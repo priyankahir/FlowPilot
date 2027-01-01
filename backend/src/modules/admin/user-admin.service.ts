@@ -23,16 +23,15 @@ export type AdminUser = Pick<
   "name" | "email" | "role" | "isActive" | "createdAt"
 > & {
   id: string;
-  planId: PlanId;
+  isInvited: boolean;
+  /** Null for admins, who have every feature without one. */
+  planId: PlanId | null;
   websiteCount: number;
-  /** Null if the last use is so long ago that its session was removed. */
   lastSeenAt: Date | null;
 };
 
 export type AdminUserDetails = AdminUser & {
-  /** Null on Free, which does not end. */
   currentPeriodEnd: Date | null;
-  /** Everything that was paid since the account was created. */
   paid: { amount: number; currency: string };
 };
 
@@ -51,8 +50,11 @@ const toBase = (user: UserDocument) => ({
   email: user.email,
   role: user.role,
   isActive: user.isActive,
+  isInvited: user.passwordHash === undefined,
   createdAt: user.createdAt,
 });
+
+const WITH_PASSWORD = "+passwordHash";
 
 const activeSubscriptions = () => ({ currentPeriodEnd: { $gt: new Date() } });
 
@@ -61,10 +63,8 @@ const SORT_ORDERS: Record<UserFilter["sort"], Record<string, SortOrder>> = {
   oldest: { createdAt: 1, _id: 1 },
   name: { name: 1, _id: 1 },
 };
-/** Makes "a" and "A" the same when names are sorted. */
 const COLLATION = { locale: "en", strength: 2 };
 
-/** A session is renewed about every 15 minutes while somebody works. */
 async function findLastSeen(
   userIds: Types.ObjectId[],
 ): Promise<(userId: Types.ObjectId) => Date | null> {
@@ -95,8 +95,8 @@ async function toUserQuery({
   }
   if (group === "admins") query.role = "admin";
   else if (group) query.isActive = group === "active";
-  if (plan) {
-    // Users on Free are those without a paid plan.
+  if (plan && group !== "admins") {
+    query.role = "user";
     const subscribers = await SubscriptionModel.distinct("userId", {
       ...activeSubscriptions(),
       ...(plan !== "free" && { plan }),
@@ -113,6 +113,7 @@ export async function listUsers(
   const userQuery = await toUserQuery(filter);
   const [users, total] = await Promise.all([
     UserModel.find(userQuery)
+      .select(WITH_PASSWORD)
       .sort(SORT_ORDERS[filter.sort])
       .collation(COLLATION)
       .skip((query.page - 1) * query.pageSize)
@@ -134,8 +135,10 @@ export async function listUsers(
   const results = users.map((user) => ({
     ...toBase(user),
     planId:
-      subscriptions.find((item) => item.userId.equals(user._id))?.plan ??
-      ("free" as const),
+      user.role === "admin"
+        ? null
+        : (subscriptions.find((item) => item.userId.equals(user._id))?.plan ??
+          ("free" as const)),
     websiteCount:
       websites.find((item) => item._id.equals(user._id))?.count ?? 0,
     lastSeenAt: lastSeenOf(user._id),
@@ -144,7 +147,7 @@ export async function listUsers(
 }
 
 export async function getUser(userId: string): Promise<AdminUserDetails> {
-  const user = await UserModel.findById(userId);
+  const user = await UserModel.findById(userId).select(WITH_PASSWORD);
   if (!user) throw userNotFound();
 
   const [{ plan, currentPeriodEnd }, websiteCount, [paid], lastSeenOf] =
@@ -159,7 +162,7 @@ export async function getUser(userId: string): Promise<AdminUserDetails> {
     ]);
   return {
     ...toBase(user),
-    planId: plan.id,
+    planId: user.role === "admin" ? null : plan.id,
     currentPeriodEnd,
     websiteCount,
     lastSeenAt: lastSeenOf(user._id),
@@ -167,7 +170,6 @@ export async function getUser(userId: string): Promise<AdminUserDetails> {
   };
 }
 
-/** The devices on which the user is signed in, the last used one first. */
 export async function listSessions(userId: string): Promise<UserSession[]> {
   const sessions = await RefreshSessionModel.find({
     userId,

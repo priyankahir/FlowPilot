@@ -5,7 +5,6 @@ import type { Stats } from "./admin.service";
 import { getPlanName } from "./UserBadges";
 
 const RADIUS = 42;
-/** Of the circle, between two parts. */
 const GAP = 1.5;
 
 const COLORS: Record<PlanId, string> = {
@@ -51,13 +50,13 @@ const PlanShares = ({ plans }: Pick<Stats, "plans">) => {
 
   return (
     <Card className="space-y-4">
-      <CardHeader title="Users by plan" />
+      <CardHeader title="Customers by plan" />
       <div className="flex items-center gap-5">
         <div className="relative size-24 shrink-0" aria-hidden>
           <Ring plans={plans} total={total} />
           <div className="absolute inset-0 flex flex-col items-center justify-center">
             <span className="text-lg font-semibold tabular-nums">{total}</span>
-            <span className="text-xs text-(--text-secondary)">users</span>
+            <span className="text-xs text-(--text-secondary)">total</span>
           </div>
         </div>
         <ul className="min-w-0 flex-1 space-y-2.5">

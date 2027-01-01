@@ -6,18 +6,14 @@ import LoadError from "./LoadError";
 import Pagination from "./Pagination";
 
 export type PagedListProps<TItem> = {
-  /** In the singular, such as "payment". Names the parts for screen readers. */
   itemName: string;
   query: UseQueryResult<Page<TItem>>;
   onPageChange: (page: number) => void;
-  /** A CardMessage for when there is nothing to list. */
   empty: ReactNode;
-  /** While the first page is loading. */
   skeletonRows?: number;
   children: (items: TItem[]) => ReactNode;
 };
 
-/** A table that the API sends in pages, in all of its states. Belongs in a card with `p-0`. */
 const PagedList = <TItem,>({
   itemName,
   query: { data, error, isFetching, isPlaceholderData, refetch },

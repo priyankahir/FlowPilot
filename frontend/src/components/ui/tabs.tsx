@@ -6,7 +6,6 @@ import type { ComponentProps } from "react";
 
 const Tabs = RadixTabs.Root;
 
-/** Scrolls sideways by itself where there is little room. */
 const TabsList = ({
   className,
   ...props

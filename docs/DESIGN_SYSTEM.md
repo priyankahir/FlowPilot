@@ -38,9 +38,11 @@ Inter in the weights 400, 500 and 600. The sizes are 13, 14, 15, 18, 24, 30, 40 
 ## Layout
 
 - There is one sidebar for everybody. Admins see a group of their own below the normal sections. Its lists are named "All websites" and so on, so that they are not mistaken for the admin's own.
-- The dashboard fills the space next to the sidebar, up to 1920 px. Public pages share `PublicFrame`, with a content width of 1152 px and a footer that shows the live state of the system.
+- The dashboard fills the space next to the sidebar, up to 1920 px. Public pages share `PublicFrame`, with a content width of 1152 px and a footer.
 - Dashboard pages follow the width of `main` with container queries such as `@4xl/main:`, because the sidebar can be collapsed. Public pages use normal breakpoints.
 - Where there is little room, a table becomes a list with two lines per row. Nothing scrolls sideways from 375 px upwards.
+- A list with entries that open, such as the problems of a report, uses `DisclosureList`. It is at most 512 px or 70% of the window high and scrolls on its own, so the next card stays close. All entries start closed. On phones the page scrolls instead, because an area inside it would catch the finger.
+- The Ask AI panel stands next to the page from 1280 px, and the page makes room for it with `--panel-space`. Below that it is a dialog above the page.
 - Controls are 44 px high on touch layouts and 36 px high on desktops.
 
 ## Motion
@@ -51,6 +53,11 @@ Colours, menus and tooltips take 120 ms, dialogs and toasts 180 ms, the sidebar 
 
 - Every field has a label above it and a placeholder with an example or a short instruction. `TextField` and `Select` require both, so a field without them does not compile.
 - A placeholder disappears while typing. Rules, such as the length of a password, stay visible as a hint below the field.
+
+## Messages
+
+- A toast reports what has just happened: success, information or an error. It disappears, so whatever the user has to read stays on the page instead.
+- A page that belongs to another role is never shown with an error. The user is led to a page of their own, and a toast gives the reason.
 
 ## Accessibility
 

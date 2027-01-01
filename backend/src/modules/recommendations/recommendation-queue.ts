@@ -6,10 +6,6 @@ import type { RecommendationSetDocument } from "./recommendation.model.js";
 export const GENERATE_JOB = "generate-recommendations";
 export type GenerateData = { setId: string; attempt: number };
 
-/**
- * Queues the next attempt. Queuing the same attempt again changes nothing. If it does
- * not work, recoverRecommendations() finds the stored work and queues it later.
- */
 export async function queueRecommendations(
   set: RecommendationSetDocument,
 ): Promise<void> {

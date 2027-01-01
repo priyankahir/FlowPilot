@@ -3,12 +3,10 @@ import type { ReactNode } from "react";
 type KeyFigureProps = {
   label: string;
   value: ReactNode;
-  /** Stands at the end of the line of the value. */
   aside?: ReactNode;
   children?: ReactNode;
 };
 
-/** A value that matters, with its name above it and an explanation below. */
 const KeyFigure = ({ label, value, aside, children }: KeyFigureProps) => (
   <div>
     <p className="text-xs font-medium text-(--text-secondary)">{label}</p>

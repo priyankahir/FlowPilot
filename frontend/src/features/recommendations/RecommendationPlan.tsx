@@ -1,6 +1,8 @@
 "use client";
 
 import ConfirmDialog from "@/components/common/ConfirmDialog";
+import CopyButton from "@/components/common/CopyButton";
+import { DisclosureList } from "@/components/common/DisclosureItem";
 import KeyFigure from "@/components/common/KeyFigure";
 import { showToast } from "@/components/feedback/showToast";
 import { Button } from "@/components/ui/button";
@@ -11,7 +13,6 @@ import type { Report } from "@/features/audits/audits.service";
 import { getApiErrorMessage } from "@/lib/apiError";
 import { ArrowRight, LoaderCircle, PencilLine } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import CopyButton from "./CopyButton";
 import { formatPlan } from "./formatPlan";
 import RecommendationItem from "./RecommendationItem";
 import {
@@ -107,7 +108,6 @@ type RecommendationPlanProps = {
   report: Report;
   title: ReactNode;
   data: Recommendations;
-  /** Starts again after another version could not be written. */
   retryButton: ReactNode;
 };
 
@@ -155,13 +155,12 @@ const RecommendationPlan = ({
           <Progress items={data.items} />
         </div>
       </div>
-      <ol className="divide-y divide-(--border-muted) border-t border-(--border-muted)">
-        {data.items.map((item, index) => (
+      <DisclosureList isOrdered>
+        {data.items.map((item) => (
           <RecommendationItem
             key={item.id}
             item={item}
             pages={report.pages}
-            isOpen={index === 0}
             onMark={
               isRewriting
                 ? undefined
@@ -176,7 +175,7 @@ const RecommendationPlan = ({
             }
           />
         ))}
-      </ol>
+      </DisclosureList>
       <CardFooter className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <p className="text-xs text-(--text-secondary)">
           Written by an AI. Check each text before you use it.

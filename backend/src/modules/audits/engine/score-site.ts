@@ -12,21 +12,20 @@ import type { CrawledSite } from "./crawl.js";
 /** Raise this when a check, a limit or a weight changes. Reports remember it. */
 export const SCORING_VERSION = 1;
 
-const CATEGORY_WEIGHTS: Record<Category, number> = {
+export const CATEGORY_WEIGHTS: Record<Category, number> = {
   seo: 40,
   performance: 20,
   accessibility: 20,
   technical: 20,
 };
 
-export type CheckResult = {
+type CheckResult = {
   id: string;
   category: Category;
   weight: number;
-  /** From 0 to 100, averaged over the pages. */
   score: number;
 };
-export type Issue = Problem & {
+type Issue = Problem & {
   check: string;
   category: Category;
   url: string;
@@ -34,10 +33,8 @@ export type Issue = Problem & {
 
 export type SiteScore = {
   overallScore: number;
-  /** Without the categories in which nothing could be checked. */
   categoryScores: { category: Category; score: number }[];
   checks: CheckResult[];
-  /** The most urgent first. */
   issues: Issue[];
 };
 
@@ -48,7 +45,6 @@ const average = (items: { score: number; weight: number }[]): number => {
   );
 };
 
-/** Takes the place of each category and its weight from the checks that could be run. */
 const scoreCategories = (checks: CheckResult[]) =>
   CATEGORIES.flatMap((category) => {
     const own = checks.filter((check) => check.category === category);
@@ -58,7 +54,6 @@ const scoreCategories = (checks: CheckResult[]) =>
     ];
   });
 
-/** How many points the overall score would gain if these checks had no problems. */
 export function getScoreGain(checks: CheckResult[], solved: string[]): number {
   const after = checks.map((check) =>
     solved.includes(check.id) ? { ...check, score: 100 } : check,
@@ -68,7 +63,6 @@ export function getScoreGain(checks: CheckResult[], solved: string[]): number {
   );
 }
 
-/** Turns what the crawler saw into scores that can be followed line by line. */
 export function scoreSite(site: CrawledSite): SiteScore {
   const homeUrl = site.pages[0]?.url ?? "";
   const results = [

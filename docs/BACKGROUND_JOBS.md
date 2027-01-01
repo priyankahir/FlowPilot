@@ -15,6 +15,8 @@ Expired subscriptions need no job: a plan is compared with the current time on e
 
 HTTP handlers only create the run and queue the job, then answer 202. A new website is due at once, so its first audit starts within a minute.
 
+Questions to the AI are not a job. Somebody waits for the answer, so the API asks Gemini itself and passes the text on while it is written. See [AI_INTEGRATION.md](AI_INTEGRATION.md#ask-ai).
+
 ## Lifecycle
 
 ```mermaid

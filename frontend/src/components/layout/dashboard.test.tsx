@@ -116,10 +116,10 @@ it("shows the admin sections to admins only, in the same navigation", async () =
   expect(links.map((link) => link.textContent)).toEqual([
     "Overview",
     "Websites",
-    "Billing",
     "Settings",
     "Admin overview",
     "Users",
+    "Plans",
     "All websites",
     "All audits",
     "All payments",
@@ -181,6 +181,7 @@ it("signs out from the account menu", async () => {
   await userEvent.click(screen.getByRole("menuitem", { name: "Sign out" }));
 
   await waitFor(() => expect(router.replace).toHaveBeenCalled());
+  expect(router.replace.mock.calls).toEqual([["/login"]]);
   expect(post).toHaveBeenCalledWith("/auth/logout");
   expect(screen.queryByText("Private content")).not.toBeInTheDocument();
 });

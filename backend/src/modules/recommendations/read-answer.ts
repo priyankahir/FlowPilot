@@ -13,7 +13,6 @@ import {
 
 const text = (maxLength: number) => z.string().trim().min(1).max(maxLength);
 
-/** Made for one report: only its pages and its problems can be named. */
 function createItemSchema({ pages, issues }: DetailedReport) {
   const urls = new Set(pages.map(({ url }) => url));
   return z.object({
@@ -64,16 +63,13 @@ export const createAnswerSchema = (
 export type Answer = {
   summary: string;
   recommendations: Recommendation[];
-  /** What was wrong and left out, in words for the AI. */
   problems: string[];
 };
 
-/** Search results need to tell two pages apart. */
 const isUnique = (fix: Fix, accepted: Fix[]) =>
   (fix.kind !== "title" && fix.kind !== "meta-description") ||
   accepted.every(({ kind, after }) => kind !== fix.kind || after !== fix.after);
 
-/** Keeps what follows the rules. No recommendation at all means a bad answer. */
 export function readAnswer(output: unknown, report: DetailedReport): Answer {
   const problems: string[] = [];
   const answer = z

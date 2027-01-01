@@ -5,7 +5,6 @@ const PROTECTED_PATH = /^\/(dashboard|admin)(?=$|[/?])/;
 const withReturnPath = (path: string, returnTo: string): string =>
   `${path}?${new URLSearchParams({ next: returnTo })}`;
 
-/** The sign-in page, with a note of where to return afterwards. */
 export const getLoginPath = (returnTo: string): string =>
   withReturnPath(RoutePaths.LOGIN, returnTo);
 

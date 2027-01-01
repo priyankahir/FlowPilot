@@ -8,7 +8,6 @@ import { Laptop, Smartphone } from "lucide-react";
 const PANEL_CLASS =
   "rounded-xl border border-(--border-default) bg-(--bg-surface) shadow-(--shadow-raised)";
 
-/** The three facts at the top of the dashboard. */
 export const OverviewPicture = () => (
   <div
     className={cn(
@@ -115,7 +114,6 @@ export const ThemePicture = () => (
   </div>
 );
 
-/** A paid period on a line, and the plan that follows it. */
 export const PeriodPicture = () => (
   <div className={cn(PANEL_CLASS, "w-full max-w-72 p-4")}>
     <div className="flex items-center justify-between font-medium">

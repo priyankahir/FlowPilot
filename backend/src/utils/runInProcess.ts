@@ -2,7 +2,6 @@ import { fork } from "node:child_process";
 
 type Limits = { timeMs: number; memoryMb: number };
 
-/** The process used too much. What it was working on is not worth another try. */
 export class ProcessLimitError extends Error {
   override name = "ProcessLimitError";
 }
@@ -41,7 +40,6 @@ export function runInProcess(
     child.once("error", reject);
     child.once("exit", (code, signal) => {
       clearTimeout(timer);
-      // Without any effect if there is a result already.
       reject(
         isOutOfMemory(code, signal)
           ? new ProcessLimitError(`Needed more than ${memoryMb} MB`)

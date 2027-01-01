@@ -6,7 +6,6 @@ import * as auditService from "./audit.service.js";
 
 type WebsiteHandler = RequestHandler<{ websiteId: string }>;
 
-/** 202: the audit itself happens in the worker. */
 export const requestAudit: WebsiteHandler = async (req, res) => {
   const run = await auditService.requestAudit(
     getAuth(req).userId,

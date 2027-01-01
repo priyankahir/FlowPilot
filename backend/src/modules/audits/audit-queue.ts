@@ -5,7 +5,6 @@ import type { AuditRunDocument } from "./audit-run.model.js";
 export const RUN_AUDIT_JOB = "run-audit";
 export type RunAuditData = { runId: string; attempt: number };
 
-/** Queues the next attempt of a run. Queuing the same attempt again changes nothing. */
 export async function queueRun(run: AuditRunDocument): Promise<void> {
   const [agenda, { plan }] = await Promise.all([
     getAgenda(),

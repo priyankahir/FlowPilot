@@ -1,6 +1,78 @@
 # Decisions
 
-Each entry is marked **Built** (in the code today) or **Planned** (agreed design, not yet implemented).
+The first part answers the main questions. The entries after it give the reasons in detail, each marked **Built** (in the code today) or **Planned** (agreed design, not yet implemented).
+
+- [Built and skipped](#built-and-skipped)
+- [The three hardest trade-offs](#the-three-hardest-trade-offs)
+- [How the critical parts work](#how-the-critical-parts-work): idempotency, token rotation, webhook sync
+- [How the score is made](#how-the-score-is-made)
+- [Mocked services](#mocked-services) and [changes from the preferred stack](#changes-from-the-preferred-stack)
+- [Scaling to 10,000 users and the first bottleneck](#scaling-to-10000-users-planned)
+
+## Built and skipped
+
+**Built.** Accounts with roles, three plans with limits on the server, checkout and webhooks, website audits on a schedule, AI recommendations, answers of the AI to questions about a report, run history, reports and an admin panel.
+
+| Skipped | Why | What it costs |
+| --- | --- | --- |
+| Real payment gateway | Razorpay asked for business verification first. The mock keeps the same steps and signatures | Nobody can really pay. See [Mocked services](#mocked-services) |
+| Sending email | It needs a provider and a verified domain. Only the password reset needs it today | On a deployed version a forgotten password cannot be reset |
+| Email alerts, such as "your score dropped" | They depend on sending email | The owner has to open the dashboard |
+| PageSpeed Insights and Core Web Vitals | Optional in the assignment. A made-up result in a report would mislead the owner, so there is no mock | Speed is judged by response time and HTML size only, and the report says so |
+| Running the pages in a browser | It needs far more memory than a free host offers | Content that only JavaScript creates is not seen |
+| Automatic renewal | It needs stored cards, which only a real gateway can hold | The user buys the next 30 days by hand |
+
+**Tried with real websites.** The results on 1 January 2027, which change when the websites do:
+
+| Website | Pages | Score | Issues |
+| --- | --- | --- | --- |
+| nodejs.org | 6 | 92 | 9 |
+| www.mozilla.org | 6 | 80 | 19 |
+| example.com | 1 | 64 | 6 |
+
+## The three hardest trade-offs
+
+**1. A separate process for every audit.** A hostile page of 100 KB can keep an HTML parser busy for minutes, and JavaScript cannot interrupt itself. A worker thread would be lighter, but when it ran out of memory in our test, it took the whole worker down with it. So each audit starts its own process with a limit of time and memory. It costs start-up time and memory per audit, and one strange page can no longer stop the audits of every customer.
+
+**2. Plan limits are applied when websites are used, not when the plan changes.** Changing everything at the moment of a downgrade is easier to follow, but a plan can also simply expire, which is not an event, and a missed event would leave a Free user with 40 active websites. One function compares the websites with the plan in force, whenever they are read and before every scheduled audit. It costs a query each time, and no path can be forgotten. Business with 40 websites that moves to Free keeps the oldest one active. The other 39 are paused, not deleted.
+
+**3. MongoDB as the queue.** Agenda needs no Redis, and the run, the report and the job state live in one database. It costs throughput, because workers ask the database for work, and Agenda alone does not promise that a job runs only once. So the protection against duplicates is in our own data, which also makes a later change to BullMQ smaller.
+
+## How the critical parts work
+
+**Idempotency of audits.** Three rules in the database, not in the code that happens to run:
+
+1. A unique index allows one active run per website, and another one run per scheduled time. Two dispatchers cannot create the same audit.
+2. A worker takes a run with one conditional update from `pending` to `processing`, which also raises its attempt number. The same job started twice finds nothing to take.
+3. The report, the run and the score are saved in one transaction, only if the attempt number is still the same. After a crash, another worker takes over after five minutes, and the late result of the first one is dropped.
+
+Temporary failures are repeated up to three times, about 1 and 4 minutes later. More in [BACKGROUND_JOBS.md](docs/BACKGROUND_JOBS.md).
+
+**Token rotation.** The access token is a JWT for 15 minutes. The refresh token is a session id with a random secret, and only the hash of the secret is stored. Each refresh replaces the hash with one conditional update, so of two simultaneous requests only one wins. An old token that comes back counts as stolen, and the session ends. The exception is the first 10 seconds, because two tabs can refresh together. Logout revokes the session, and a new password revokes all of them. More in [AUTHENTICATION_FLOW.md](docs/AUTHENTICATION_FLOW.md).
+
+**Webhook sync.** The signature is checked over the raw body before anything is parsed.
+
+| Event | Effect |
+| --- | --- |
+| `payment.succeeded` | The order is paid and its plan starts. Amount and currency must match our order |
+| `payment.failed` | The plan stays as it is, and the order can be paid again |
+| `subscription.changed` | The lower plan starts |
+| `subscription.cancelled` | The paid plan ends |
+
+The id of the event is saved under a unique index, in the same transaction as its effect. A repeated delivery changes nothing, and a failed one starts again from the beginning. The browser also reports payments and plan changes, and both ways end in the same functions, so their order does not matter. An event that arrives after a newer purchase does not end that purchase.
+
+## How the score is made
+
+Each check gives 0 to 1. The score of a category is the weighted average of its checks, and the overall score is the weighted average of the categories, from 0 to 100.
+
+| Category | Weight | Checks, with their part in the category |
+| --- | --- | --- |
+| SEO | 40 | Title 3, meta description 2, main heading 2, structured data 1, internal links 1, robots.txt 1, sitemap 1 |
+| Performance | 20 | Response time 1, HTML size 1 |
+| Accessibility | 20 | Images with alternative text 2, order of headings 1 |
+| Technical | 20 | HTTPS 1, HTTP status 1 |
+
+Checks of single pages are averaged over all crawled pages. What cannot be checked, such as images on a page without any, is left out instead of counting as a failure. Example: a title of 70 characters gets half of its points. With everything else correct, SEO is (1.5 + 8) / 11 = 86 and the overall score 95. The limits of every check are in [WEBSITE_AUDIT_ENGINE.md](docs/WEBSITE_AUDIT_ENGINE.md#checks-and-weights).
 
 ## Platform
 
@@ -58,6 +130,7 @@ Several patterns are adapted from an earlier Next.js project: design tokens, `cl
 | The sidebar state is an attribute on `<html>`, set by a small inline script | The server cannot know the choice. Reading it later would move the page after it has appeared |
 | `features/` folders | Domain code stays together and route files stay thin |
 | Server-only `API_ORIGIN` | The browser never needs the backend address |
+| Long lists of a report scroll in an area of their own | The report stays short, and the scores next to the list stay in view |
 | The home and pricing pages get the plans on the server | Search engines read the prices in the HTML, and the page shows them without a loading state |
 | Visitors cause no API request on the home page | The server sees that there is no session cookie, so the code that talks to the API is not needed |
 | Each page gives only its title and description; the layout derives the canonical address and the sharing data | No page can forget them |
@@ -74,17 +147,19 @@ Access and refresh tokens both live in HTTP-only cookies. The refresh token is r
 
 **The access cookie outlives its token.** Next.js cannot see the refresh cookie, because it is limited to the API's auth path. If the access cookie ended with its token, every visitor returning after 15 minutes would be sent to sign in although the session could be renewed.
 
+**One table says which role opens which page.** The guard of the pages, the sidebar and the way after sign-in read the same few lines, so they cannot contradict each other. Anybody else is led to a page of their own instead of reading that a page is not for them. This is orientation only, because the API checks every request.
+
 Details: [AUTHENTICATION_FLOW.md](docs/AUTHENTICATION_FLOW.md).
 
 ## Payments (Built)
 
-**A simulated gateway instead of Razorpay.** Razorpay asked for business verification before the account could be used, which was not possible for this project. The simulation follows the same steps as Razorpay's Orders API (order, checkout, signed callback, signed webhook) behind one interface, so the real gateway can replace it. The checkout states clearly that no money moves. The webhook is a real HTTP request to the API's own endpoint, so it passes the same signature check as one from outside.
+**A simulated gateway instead of Razorpay.** Razorpay asked for business verification before the account could be used, which was not possible for this project. The simulation follows the same steps as Razorpay's Orders API (order, checkout, signed callback, signed webhook), and also reports plan changes, behind one interface, so the real gateway can replace it. The checkout states clearly that no money moves. The webhook is a real HTTP request to the API's own endpoint, so it passes the same signature check as one from outside.
 
 **One order, one period.** Each order buys 30 days. There is no recurring charge, so renewal is manual, which the interface states. Buying the current plan again adds 30 days to it. Buying a higher plan starts its 30 days today, and the remaining days of the old plan are not carried over or credited. The checkout says so before payment.
 
 **One open order per user.** Starting an order for another plan cancels the open one. Otherwise someone could open a Pro order, upgrade to Business and then pay the old order. A partial unique index keeps the rule when requests race.
 
-**Webhook synchronisation.** The browser callback and the webhook can arrive in either order, or only one may arrive. Both call the same idempotent activation function, which moves a payment from `created` to `paid` with one conditional update. The payment, the plan and the webhook event are saved in one transaction. If anything fails, nothing is saved and the next delivery starts again. Webhook event ids are stored under a unique index.
+**Webhook synchronisation.** The browser callback and the webhook can arrive in either order, or only one may arrive. Both call the same idempotent function, which for a payment moves a payment from `created` to `paid` with one conditional update. The payment, the plan and the webhook event are saved in one transaction. If anything fails, nothing is saved and the next delivery starts again. Webhook event ids are stored under a unique index.
 
 ## Plans and downgrades (Built)
 
@@ -108,7 +183,9 @@ Details: [AUTHENTICATION_FLOW.md](docs/AUTHENTICATION_FLOW.md).
 
 ## Audits and jobs (Built)
 
-**Scoring.** Every check has a fixed weight and a documented rule, so a score can be explained line by line. See [WEBSITE_AUDIT_ENGINE.md](docs/WEBSITE_AUDIT_ENGINE.md).
+**Scoring.** Every check has a fixed weight and a documented rule, so a score can be explained line by line. See [How the score is made](#how-the-score-is-made).
+
+**A request before a website is saved (Built).** A typing mistake should show up in the form, not in a failed audit a minute later. So the API opens the address first, with the same protection as an audit. Unknown domains, invalid certificates, private addresses and missing pages are refused. A website that answers with 403 or 500 is accepted, because it exists and the cause can be temporary. The user waits for the answer, 15 seconds at most.
 
 **Scheduling.** `nextAuditAt` on the website is the source of truth. A dispatcher job runs every minute and queues one Agenda job per due website. One recurring Agenda job per website was rejected because every plan change would have to rewrite stored jobs, and the two could drift apart.
 
@@ -142,15 +219,39 @@ Details: [AUTHENTICATION_FLOW.md](docs/AUTHENTICATION_FLOW.md).
 
 See [AI_INTEGRATION.md](docs/AI_INTEGRATION.md).
 
+## Ask AI (Built)
+
+**Why it exists.** A report says what is wrong. Its owner then wants to know what to do first, why, and how exactly on their own pages. The assignment did not ask for this, but it is where an AI helps more than a longer report.
+
+**Server-sent events, not a WebSocket.** Only the server has something to send, and each answer belongs to one request. So an ordinary route is enough, with the same cookies, checks and error format as all others. The browser reads it with `fetch`, because its `EventSource` can only send GET requests.
+
+**JSON, although the answer is streamed.** One request returns the answer, the checks that it is about and the next questions. A small function reads the text out of the unfinished JSON. Plain text would have needed a second request for the rest.
+
+**The whole report as context, no vector database.** A report needs about 1,900 tokens. A search for the right parts of it would be one more service and could miss the problem in question.
+
+**Counted first, given back after a failure.** All users share one free quota at Gemini, so a limit has to hold when twenty questions arrive at once. Counting after the answer could not do that.
+
+**Our own display of the answer.** About 150 lines turn paragraphs, lists, bold words and code into React elements. A Markdown library would also support links, images and HTML, which an answer about the pages of strangers must not contain.
+
+**Code decides the alphabet.** The small model sometimes answered Hindi or Gujarati in Latin letters with another alphabet, and a rule in the instructions did not stop it. One line that our code adds to such a question did, in all later trials.
+
+**One more try, because somebody is waiting.** A job can wait for minutes, a reader cannot. If Gemini is busy for a moment or its answer breaks off, the API tries once more within the same 28 seconds.
+
+Details: [AI_INTEGRATION.md](docs/AI_INTEGRATION.md#ask-ai).
+
 ## Admin area (Built)
 
 **The role is not in the token.** A token is valid for 15 minutes, and a removed admin would keep their rights for that time. Admin requests are rare, so one more database query costs nothing that matters.
 
 **Nobody changes their own access.** There is always one admin left this way, without counting admins. Changes by the same admin wait for each other, and so does a change of two admins to each other.
 
+**Admins do not pay.** They run the service, so a purchase would only put invented money into the statistics. They have every feature without a plan, and the API refuses a purchase or a plan for them. They are not counted as customers. A plan that somebody had before they became an admin keeps running and applies again when the role is removed. Instead of Billing they have a page with all plans that shows how often each one was purchased, its revenue and its customers now. The last number can differ from the first: one customer can buy several times, paid time ends, and an admin can give a plan without a payment. To try the checkout, an admin adds a normal user.
+
+**Admins add users and other admins through a link.** An admin could also type a first password, but then two people know it. Instead the account starts without one, and a link that works once within 24 hours lets its owner choose it. The admin passes the link on, because no email is sent. Somebody who has an account already is made an admin with one click.
+
 **Deactivate, not delete.** The account can come back with its websites and payments. Until then it gets no scheduled audits, because nobody can read them.
 
-**One layout for both roles.** An admin is also a user with websites and a plan. They see all pages in one sidebar and do not have to change between two areas. What an admin may do is decided by the API, never by the sidebar.
+**One layout for both roles.** An admin can also have websites. They see all pages in one sidebar and do not have to change between two areas. Only Billing is replaced by Plans. What an admin may do is decided by the API, never by the sidebar.
 
 **No access to private results.** Admins can pause a website and start an audit, which support needs. They cannot open reports, sign in as a user or delete anything.
 
@@ -187,11 +288,8 @@ Next steps, in order:
 
 **Payments.** `simulated-gateway.ts` takes the place of a payment provider. Replacing it needs an object with the same three functions (create an order, check a confirmation, read a webhook), the provider's checkout window in `Checkout.tsx`, and the removal of `/payments/simulated-checkout`. A real provider also repeats failed webhooks; the simulation sends each one once.
 
-**Email.** No email is sent. In development the password reset link is written to the log. In production an error is logged without the link, so password reset needs a real provider in `email.service.ts` before deployment.
+**Email.** No email is sent. An admin sees the link for a new user and passes it on. In development the password reset link is written to the log. In production an error is logged without the link, so password reset needs a real provider in `email.service.ts` before deployment.
 
-## Deviations from the brief
+## Changes from the preferred stack
 
-- Module files are named `health.service.ts` rather than `service.ts`, so files are distinguishable in search and editor tabs.
-- Stack packages that nothing uses yet are not installed.
-- There is no `app/api/` directory, because Express serves the whole API.
-- The project root is the existing `FlowPilot` folder rather than a nested `flowpilot/`.
+The preferred stack is used: Next.js with the App Router and Tailwind, Express in layers (routes, controllers, services, models), MongoDB with Mongoose, Agenda, Axios with Cheerio, and Gemini. The two mocked services are described above.

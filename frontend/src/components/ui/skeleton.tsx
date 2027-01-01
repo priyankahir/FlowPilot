@@ -12,7 +12,6 @@ const Skeleton = ({ className, ...props }: ComponentProps<"div">) => (
 
 type CardSkeletonProps = { lines?: number; className?: string };
 
-/** Give it the height of the card that follows. The lines spread over it. */
 const CardSkeleton = ({ lines = 5, className }: CardSkeletonProps) => (
   <Card className={cn("flex flex-col justify-between gap-2", className)}>
     <Skeleton className="h-5 w-32 max-w-1/2" />
@@ -23,14 +22,11 @@ const CardSkeleton = ({ lines = 5, className }: CardSkeletonProps) => (
 );
 
 type TableSkeletonProps = {
-  /** Such as "Loading payments". */
   label: string;
   rows: number;
-  /** For a table whose rows have only one line on large screens. */
   isCompact?: boolean;
 };
 
-/** The head and the first rows of a table, in the same places as the real ones. */
 const TableSkeleton = ({ label, rows, isCompact }: TableSkeletonProps) => (
   <div role="status" aria-label={label} className="@container">
     <div className="h-9.5 border-y border-(--border-muted) bg-(--bg-surface-hover) @max-xl:h-px @max-xl:border-b-0" />

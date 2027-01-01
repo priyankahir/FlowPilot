@@ -7,7 +7,6 @@ import { RoutePaths } from "@/constants/routePaths";
 import ActivityFeed from "./ActivityFeed";
 import { useActivity } from "./admin.service";
 
-/** Left out if it cannot be loaded: the log itself explains why. */
 const RecentActivity = () => {
   const { data, isPending } = useActivity({ pageSize: 4 });
   if (isPending) return <CardSkeleton className="h-64" />;

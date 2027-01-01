@@ -9,7 +9,6 @@ export type Account = { name: string; email: string; password: string };
 const isExpected = (text: string) =>
   /^Failed to load resource: .* status of 4\d\d/.test(text);
 
-/** Fails when the browser reports an error, which includes everything that the policy blocks. */
 export const test = base.extend<{ consoleErrors: string[] }>({
   consoleErrors: [
     async ({ page }, use) => {
@@ -27,7 +26,6 @@ export const test = base.extend<{ consoleErrors: string[] }>({
   ],
 });
 
-/** Ends on the dashboard. The address is used only once, so tests do not meet each other. */
 export async function register(page: Page): Promise<Account> {
   const id = randomUUID().slice(0, 8);
   const account = {
@@ -51,6 +49,28 @@ export async function signIn(
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
+}
+
+export async function signOut(page: Page): Promise<void> {
+  await page.getByRole("button", { name: /Account menu/ }).click();
+  await page.getByRole("menuitem", { name: "Sign out" }).click();
+  await expect(page).toHaveURL("/login");
+}
+
+/** Audits a real website, so it needs the internet. example.com is meant for such use. */
+export async function openFirstReport(page: Page): Promise<void> {
+  await page.goto("/dashboard/websites/new");
+  await page.getByLabel("Address").fill("example.com");
+  await page.getByLabel("Name").fill("Example");
+  await page.getByRole("button", { name: "Add website" }).click();
+  await expect(page.getByRole("heading", { name: "Example" })).toBeVisible();
+
+  const audit = page.getByRole("row").filter({ hasText: /Schedule|You/ });
+  await expect(audit).toContainText(/\d{2,3}$/, { timeout: 90_000 });
+  await audit.getByRole("link").click();
+  await expect(
+    page.getByRole("heading", { name: "How the score is made" }),
+  ).toBeVisible();
 }
 
 export const getAdmin = () => ({

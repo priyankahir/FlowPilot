@@ -35,7 +35,7 @@ Paginated lists take `?page=1&pageSize=10` and return `data: { results, page, pa
 | 404 | Missing, or owned by someone else | In use |
 | 409 | Conflict, such as an email already registered | In use |
 | 422 | Validation failed | In use |
-| 429 | Rate limited | In use |
+| 429 | Rate limited, or all questions of the day are used | In use |
 | 500 | Unexpected error | In use |
 | 503 | A dependency is down | In use |
 
@@ -56,13 +56,13 @@ Paginated lists take `?page=1&pageSize=10` and return `data: { results, page, pa
 | GET | `/subscriptions/plans` | `{ currency, periodDays, plans }`. Prices are in paise |
 | GET | `/subscriptions/me` | Signed-in user. `{ plan, currentPeriodEnd }` with the limits in force now |
 | POST | `/subscriptions/me/downgrade` | Signed-in user. `{ plan }`, `free` or `pro`. 409 `PLAN_CHANGE_NOT_ALLOWED` unless it is below the current plan |
-| POST | `/payments/orders` | Signed-in user. `{ plan }`, `pro` or `business`. 201 with the order. The price comes from the server. 409 `PLAN_CHANGE_NOT_ALLOWED` if it is below the current plan |
+| POST | `/payments/orders` | Signed-in user. `{ plan }`, `pro` or `business`. 201 with the order. The price comes from the server. 409 `PLAN_CHANGE_NOT_ALLOWED` if it is below the current plan, 409 `ADMIN_HAS_NO_PLAN` for admins |
 | POST | `/payments/simulated-checkout` | Signed-in user. `{ orderId, outcome }`, `success` or `failure`. Stands in for the provider's payment window and returns `{ orderId, paymentId, signature }`. 402 `PAYMENT_DECLINED`, 409 `ORDER_CLOSED` |
 | POST | `/payments/verify` | Signed-in user. `{ orderId, paymentId, signature }`. Activates the plan and returns the same data as `/subscriptions/me`. 400 `INVALID_SIGNATURE`, 409 `ORDER_CLOSED` |
 | GET | `/payments` | Signed-in user. Their payments, newest first, paginated |
-| POST | `/payments/webhook` | Payment provider. `X-Payment-Signature` is the HMAC-SHA256 of the raw body. A repeated event is answered with 200 and ignored |
+| POST | `/payments/webhook` | Payment provider. `payment.succeeded`, `payment.failed`, `subscription.changed` or `subscription.cancelled`. `X-Payment-Signature` is the HMAC-SHA256 of the raw body. A repeated event is answered with 200 and ignored |
 | GET | `/websites` | Signed-in user. Their websites, newest first, paginated |
-| POST | `/websites` | Signed-in user. `{ url, name?, auditIntervalMinutes }`. 201, 403 `PLAN_LIMIT_REACHED`, 409 `WEBSITE_EXISTS`. The interval is 15, 60, 360, 1440 or 10080 |
+| POST | `/websites` | Signed-in user. `{ url, name?, auditIntervalMinutes }`. The address is opened before it is saved. 201, 403 `PLAN_LIMIT_REACHED`, 409 `WEBSITE_EXISTS`, 422 `WEBSITE_UNREACHABLE` with the reason on `url`. The interval is 15, 60, 360, 1440 or 10080 |
 | GET | `/websites/:websiteId` | Owner |
 | PATCH | `/websites/:websiteId` | Owner. `{ name?, auditIntervalMinutes?, status? }`, with `active` or `paused` as status. 403 `PLAN_LIMIT_REACHED` |
 | DELETE | `/websites/:websiteId` | Owner. Also deletes its audits |
@@ -73,11 +73,16 @@ Paginated lists take `?page=1&pageSize=10` and return `data: { results, page, pa
 | POST | `/recommendations/:auditId` | Owner on a plan with AI. Starts them after a failure or an upgrade. 202, 409 `RECOMMENDATIONS_EXIST`, 409 `NOTHING_TO_IMPROVE`, 403 `PLAN_LIMIT_REACHED`, 503 `AI_UNAVAILABLE` without a key |
 | POST | `/recommendations/:auditId/rewrite` | Owner on a plan with AI. Another version, three times at most. 202, 409 `REWRITE_NOT_ALLOWED`, 403 `PLAN_LIMIT_REACHED`, 503 `AI_UNAVAILABLE` |
 | PATCH | `/recommendations/:auditId/items/:itemId` | Owner. `{ isDone }` marks a recommendation |
-| GET | `/admin/stats` | Admin. Users, plans, websites, the queue, 30 `days` with new users, revenue and audits, and the totals of these days (`current`) and of the 30 days before (`previous`) |
+| GET | `/assistant/:auditId` | Owner. The conversation with the AI about this report. It stays readable after the plan has ended |
+| POST | `/assistant/:auditId/questions` | Owner on a plan with AI. `{ question }`, 1 to 500 characters. Answers with server-sent events, see below. 403 `PLAN_LIMIT_REACHED`, 404, 429 `QUESTION_LIMIT_REACHED`, 503 `AI_UNAVAILABLE` |
+| DELETE | `/assistant/:auditId` | Owner. Clears the conversation. The questions still count for today |
+| GET | `/admin/stats` | Admin. Users, `plans` with their users, purchases and revenue of all time, websites, the queue, 30 `days` with new users, revenue and audits, and the totals of these days (`current`) and of the 30 days before (`previous`) |
 | GET | `/admin/users` | Admin. Newest first, paginated. Filters: `search` in name and email, `plan`, `group` (`active`, `deactivated` or `admins`). `sort` is `newest`, `oldest` or `name` |
-| GET | `/admin/users/:userId` | Admin. Also `currentPeriodEnd` and `paid` |
+| POST | `/admin/users` | Admin. `{ name, email, role }`. 201 with `{ userId, url, expiresAt }`. The new user opens `url` within 24 hours and chooses a password. 409 `EMAIL_TAKEN` |
+| POST | `/admin/users/:userId/invitation` | Admin. A new link, as above; the old one stops working. 409 `ALREADY_JOINED` once there is a password |
+| GET | `/admin/users/:userId` | Admin. `planId` is `null` for admins. Also `currentPeriodEnd` and `paid` |
 | PATCH | `/admin/users/:userId` | Admin. `{ isActive?, role? }`. 409 `OWN_ACCOUNT` for the own account |
-| PUT | `/admin/users/:userId/plan` | Admin. `{ plan: "free" }` or `{ plan, days }` with 1 to 365 days from today. Without a payment |
+| PUT | `/admin/users/:userId/plan` | Admin. `{ plan: "free" }` or `{ plan, days }` with 1 to 365 days from today. Without a payment. 409 `ADMIN_HAS_NO_PLAN` for admins |
 | GET | `/admin/users/:userId/sessions` | Admin. Devices that are signed in: `{ userAgent, signedInAt, lastUsedAt }` |
 | POST | `/admin/users/:userId/sign-out` | Admin. Ends all sessions |
 | GET | `/admin/users/:userId/websites`, `/admin/users/:userId/payments` | Admin. The same lists as the user sees, paginated |
@@ -96,3 +101,7 @@ A website is `{ id, name, url, status, isPausedByPlan, auditIntervalMinutes, nex
 An audit is `{ id, websiteId, trigger, status, attempts, overallScore, failureReason, createdAt, finishedAt, retryAt }`, with `pending`, `processing`, `completed` or `failed` as status. A report is `{ overallScore, categoryScores, checks, issues, pages, scoringVersion }`.
 
 Recommendations are `{ availability, status, failureReason, retryAt, rewritesLeft, summary, scoreGain, items }`. `availability` is `available`, `not_in_plan` or `not_configured`. `status` is null if none were requested. `items` keeps the current version while another one is written. `scoreGain` is the number of points for everything together, and each item has its own. The fields of an item are in [AI_INTEGRATION.md](AI_INTEGRATION.md#recommendation).
+
+A conversation is `{ availability, questionsPerDay, questionsLeft, resetsAt, hasPreviousAudit, questions }`, with the last 50 questions as `{ id, question, answer, checks, followUps, createdAt }`. `checks` are the ids of the checks that the answer is about, and `followUps` are questions that could come next.
+
+The answer to a question is a stream of the events `text`, `done` and `error`, each one a line `data: {json}`. They are described in [AI_INTEGRATION.md](AI_INTEGRATION.md#ask-ai).

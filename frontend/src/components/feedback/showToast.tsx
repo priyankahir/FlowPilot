@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { CircleAlert, CircleCheck, X } from "lucide-react";
+import { CircleAlert, CircleCheck, Info, X } from "lucide-react";
 import { toast } from "sonner";
 
 const VARIANTS = {
@@ -9,11 +9,16 @@ const VARIANTS = {
     role: "status",
     duration: 4000,
   },
+  info: {
+    icon: Info,
+    iconColor: "text-(--info-icon)",
+    role: "status",
+    duration: 6000,
+  },
   error: {
     icon: CircleAlert,
     iconColor: "text-(--danger-icon)",
     role: "alert",
-    // There is more to read.
     duration: 6000,
   },
 };
@@ -39,8 +44,8 @@ export function showToast(variant: keyof typeof VARIANTS, message: string) {
       </div>
     ),
     {
+      id: message,
       duration,
-      // On phones Sonner gives it the whole width, in which it is centred.
       className:
         "glass-panel mx-auto w-full max-w-[min(22rem,calc(100vw-2rem))] rounded-xl",
     },

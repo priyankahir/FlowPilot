@@ -5,9 +5,9 @@ export type UserRole = (typeof USER_ROLES)[number];
 
 export type User = {
   name: string;
-  /** Always lowercase, so the unique index is case-insensitive. */
   email: string;
-  passwordHash: string;
+  /** Missing until somebody who was invited has chosen a password. */
+  passwordHash?: string;
   role: UserRole;
   isActive: boolean;
   /** Changed by lockUser and never read. */
@@ -29,8 +29,7 @@ const userSchema = new Schema<User>(
       trim: true,
       maxlength: 254,
     },
-    // Excluded by default so that no query can leak it by accident.
-    passwordHash: { type: String, required: true, select: false },
+    passwordHash: { type: String, select: false },
     role: { type: String, enum: USER_ROLES, default: "user" },
     isActive: { type: Boolean, default: true },
     lockCount: { type: Number, default: 0, select: false },

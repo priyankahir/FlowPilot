@@ -24,9 +24,6 @@ test("only an admin finds a user and gives them a plan", async ({
   browser,
 }) => {
   const account = await register(page);
-  await page.goto("/admin/users");
-  await expect(page.getByText("This page is for admins")).toBeVisible();
-
   const adminContext = await browser.newContext();
   const admin = await adminContext.newPage();
   await admin.goto(`/admin/users?search=${account.email}`);

@@ -28,15 +28,17 @@ const envSchema = z.object({
   JWT_ACCESS_SECRET: secret,
   PAYMENT_KEY_SECRET: secret,
   PAYMENT_WEBHOOK_SECRET: secret,
-  /** Empty or missing switches the AI recommendations off. */
   GEMINI_API_KEY: z.string().trim().optional(),
   GEMINI_MODEL: z
     .string()
     .regex(/^[\w.-]+$/, "must be the name of a model")
     .default("gemini-3.5-flash-lite"),
+  GEMINI_BASE_URL: z
+    .url({ protocol: /^https?$/ })
+    .default("https://generativelanguage.googleapis.com/v1beta/models"),
 });
 
-export type Env = z.infer<typeof envSchema>;
+type Env = z.infer<typeof envSchema>;
 
 /** Reports variable names and reasons only, never values, so secrets stay out of logs. */
 export function parseEnv(source: NodeJS.ProcessEnv): Env {

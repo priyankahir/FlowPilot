@@ -11,7 +11,6 @@ export const REFRESH_TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 /** Two tabs may refresh together; the slower one must not look like a thief. */
 const ROTATION_GRACE_MS = 10_000;
 
-/** The session id is part of the token so that any old token can be traced to its session. */
 const formatToken = (sessionId: string, secret: string) =>
   `${sessionId}.${secret}`;
 

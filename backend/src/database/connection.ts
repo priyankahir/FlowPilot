@@ -2,7 +2,6 @@ import mongoose from "mongoose";
 import { env } from "../config/env.js";
 import { logger } from "../config/logger.js";
 
-/** Registered once connected, so a failed startup is reported only by its caller. */
 function logConnectionChanges(): void {
   mongoose.connection
     .on("disconnected", () => logger.warn("MongoDB disconnected"))
@@ -37,7 +36,6 @@ export async function disconnectDatabase(): Promise<void> {
   await mongoose.disconnect();
 }
 
-/** Round-trips to the server: a cached "connected" state can be stale. */
 export async function isDatabaseReachable(): Promise<boolean> {
   const { db } = mongoose.connection;
   if (

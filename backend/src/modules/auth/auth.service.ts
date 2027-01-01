@@ -1,9 +1,12 @@
 import mongoose from "mongoose";
 import { ErrorCode } from "../../constants/errorCodes.js";
-import { isDuplicateKeyError } from "../../database/isDuplicateKeyError.js";
 import { AppError } from "../../utils/AppError.js";
 import { type UserDocument, UserModel } from "../users/user.model.js";
-import { type PublicUser, toPublicUser } from "../users/user.service.js";
+import {
+  createUser,
+  type PublicUser,
+  toPublicUser,
+} from "../users/user.service.js";
 import { signAccessToken } from "./access-token.js";
 import type { AuthTokens } from "./auth.cookies.js";
 import type {
@@ -37,22 +40,11 @@ export async function register(
   userAgent?: string,
 ): Promise<AuthResult> {
   const passwordHash = await hashPassword(input.password);
-  let user: UserDocument;
-  try {
-    user = await UserModel.create({
-      name: input.name,
-      email: input.email,
-      passwordHash,
-    });
-  } catch (error) {
-    if (isDuplicateKeyError(error)) {
-      const message = "An account with this email already exists";
-      throw new AppError(409, ErrorCode.EMAIL_TAKEN, message, {
-        email: [message],
-      });
-    }
-    throw error;
-  }
+  const user = await createUser({
+    name: input.name,
+    email: input.email,
+    passwordHash,
+  });
   return toAuthResult(user, await createRefreshSession(user._id, userAgent));
 }
 
@@ -88,7 +80,6 @@ export async function refresh(refreshToken: string): Promise<AuthResult> {
   return toAuthResult(user, session.token);
 }
 
-/** Signs out every device, then starts a new session for the one that asked. */
 export async function changePassword(
   userId: string,
   { currentPassword, newPassword }: ChangePasswordInput,

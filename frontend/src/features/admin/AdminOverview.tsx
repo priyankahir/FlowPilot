@@ -9,12 +9,12 @@ import { formatPrice } from "@/lib/format";
 import { CreditCard, IndianRupee, ScanSearch, UserPlus } from "lucide-react";
 import { useStats, type Stats } from "./admin.service";
 import AuditChart from "./AuditChart";
+import CurrentWork from "./CurrentWork";
 import GrowthCard from "./GrowthCard";
 import LatestFailures from "./LatestFailures";
 import NewestUsers from "./NewestUsers";
 import PlanShares from "./PlanShares";
 import RecentActivity from "./RecentActivity";
-import ServiceHealth from "./ServiceHealth";
 import StatCard from "./StatCard";
 
 const STATS_GRID =
@@ -34,7 +34,8 @@ const KeyStats = ({
   const paidUsers = plans
     .filter(({ id }) => id !== "free")
     .reduce((sum, plan) => sum + plan.users, 0);
-  const paidShare = getPercent(paidUsers, users.total);
+  const customers = users.total - users.admins;
+  const paidShare = getPercent(paidUsers, customers);
   const audits = current.completed + current.failed;
 
   return (
@@ -73,7 +74,7 @@ const KeyStats = ({
         note="Active today"
       >
         <div className="flex justify-between text-xs text-(--text-secondary)">
-          <span>Share of all users</span>
+          <span>Share of all customers</span>
           <span className="font-medium text-(--text-primary) tabular-nums">
             {paidShare}%
           </span>
@@ -130,7 +131,7 @@ const AdminOverview = () => {
           </div>
           <div className="grid content-start gap-6 @2xl/main:grid-cols-2 @4xl/main:grid-cols-1">
             <PlanShares plans={data.plans} />
-            <ServiceHealth {...data} />
+            <CurrentWork {...data} />
             <NewestUsers />
             <RecentActivity />
           </div>

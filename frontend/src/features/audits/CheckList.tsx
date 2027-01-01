@@ -3,7 +3,6 @@ import { ScoreBadge } from "@/components/ui/score";
 import type { Category, Report } from "./audits.service";
 import { CATEGORY_LABELS, getCheckLabel } from "./labels";
 
-/** Every check with its own score, so that the overall score can be followed. */
 const CheckList = ({ checks }: Pick<Report, "checks">) => (
   <Card className="space-y-4">
     <CardHeader

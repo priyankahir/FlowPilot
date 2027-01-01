@@ -8,7 +8,6 @@ const buttonVariants = cva(
     "relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-lg border",
     "text-sm font-medium whitespace-nowrap select-none",
     "transition-[color,background-color,border-color,box-shadow,filter]",
-    // Pressed: a shade darker and flat on the page.
     "active:shadow-none active:brightness-92",
     "disabled:pointer-events-none disabled:not-aria-busy:opacity-50",
   ],
@@ -23,7 +22,6 @@ const buttonVariants = cva(
           "border-transparent text-(--text-secondary-strong) hover:bg-(--bg-muted) hover:text-(--text-primary)",
         danger:
           "border-transparent bg-(--danger-solid) text-(--color-primary-contrast) shadow-(--shadow-card) hover:bg-(--danger-solid-hover)",
-        // Only opens a question, so it does not shout. The answer uses "danger".
         dangerOutline:
           "border-(--border-input) bg-(--bg-surface) text-(--danger-text) shadow-(--shadow-card) hover:border-(--danger-border) hover:bg-(--danger-bg)",
       },
@@ -62,7 +60,6 @@ const Button = ({
   const spinner = (
     <LoaderCircle className="size-4 shrink-0 animate-spin" aria-hidden />
   );
-  // The spinner takes the place of the icon or covers the label, so the width stays the same.
   const isCovered = isLoading && !LeftIcon;
 
   return (

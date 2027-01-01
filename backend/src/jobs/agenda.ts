@@ -5,10 +5,6 @@ import { logger } from "../config/logger.js";
 
 let agenda: Agenda | undefined;
 
-/**
- * The job queue, on the connection of Mongoose. The API only adds jobs to it. They
- * are worked on after start(), which only the worker calls.
- */
 export async function getAgenda(): Promise<Agenda> {
   if (!agenda) {
     const { db } = mongoose.connection;

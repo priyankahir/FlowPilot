@@ -3,7 +3,6 @@ import * as yup from "yup";
 const name = yup.string().trim().max(100, "Use at most 100 characters");
 const auditIntervalMinutes = yup.number().required("Choose an interval");
 
-/** The API decides which addresses are valid, because it also has to visit them. */
 export const addWebsiteSchema = yup.object({
   url: yup.string().trim().required("Enter the address of your website"),
   name: name.default(""),

@@ -11,7 +11,6 @@ type SelectProps<TValue> = {
   options: SelectOption<TValue>[];
   value: TValue;
   onChange: (value: TValue) => void;
-  /** Names the field for screen readers, usually the text of its label. */
   "aria-label": string;
   searchPlaceholder: string;
   className?: string;
@@ -21,7 +20,6 @@ type SelectProps<TValue> = {
   "aria-describedby"?: string;
 };
 
-/** One choice from a list with a search field. Each label must be unique. */
 const Select = <TValue extends string | number>({
   ref,
   options,
@@ -58,7 +56,6 @@ const Select = <TValue extends string | number>({
       options={options.map(({ label }) => ({ value: label, label }))}
       value={selected ? [selected.label] : []}
       onValueChange={([label]) => {
-        // Empty when the current choice is clicked again.
         const next = options.find((option) => option.label === label);
         if (next) onChange(next.value);
       }}

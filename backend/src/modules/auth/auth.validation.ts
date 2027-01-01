@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { userNameSchema } from "../users/user.validation.js";
 
-const email = z
+export const emailSchema = z
   .string()
   .trim()
   .toLowerCase()
@@ -20,16 +20,16 @@ const newPassword = z
 
 export const registerSchema = z.object({
   name: userNameSchema,
-  email,
+  email: emailSchema,
   password: newPassword,
 });
 
 export const loginSchema = z.object({
-  email,
+  email: emailSchema,
   password: existingPassword,
 });
 
-export const forgotPasswordSchema = z.object({ email });
+export const forgotPasswordSchema = z.object({ email: emailSchema });
 
 export const resetPasswordSchema = z.object({
   token: z.string().min(1).max(200),

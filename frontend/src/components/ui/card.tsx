@@ -1,7 +1,6 @@
 import { cn } from "@/lib/utils";
 import type { ComponentProps, ReactNode } from "react";
 
-/** Add `p-0` when something inside, such as a table, has to reach the edges. */
 const Card = ({ className, ...props }: ComponentProps<"div">) => (
   <div
     className={cn(
@@ -15,12 +14,10 @@ const Card = ({ className, ...props }: ComponentProps<"div">) => (
 type CardHeaderProps = {
   title: ReactNode;
   description?: ReactNode;
-  /** A text link or a small button. */
   action?: ReactNode;
   className?: string;
 };
 
-/** The title is as high as a small button, so titles line up from card to card. */
 const CardHeader = ({
   title,
   description,
@@ -42,7 +39,6 @@ const CardHeader = ({
   </div>
 );
 
-/** Two parts with a line between them, side by side where the card is wide enough. */
 const CardSplit = (props: ComponentProps<"div">) => (
   <div className="@container">
     <div
@@ -52,7 +48,6 @@ const CardSplit = (props: ComponentProps<"div">) => (
   </div>
 );
 
-/** The last line of a card with `p-0`, below its table. */
 const CardFooter = ({ className, ...props }: ComponentProps<"div">) => (
   <div
     className={cn(

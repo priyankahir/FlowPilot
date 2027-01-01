@@ -7,7 +7,6 @@ import { getPlanFeatures } from "@/features/billing/planFeatures";
 import { formatPrice } from "@/lib/format";
 import SectionHeading from "./SectionHeading";
 
-/** The prices and the two limits of each plan. The pricing page has the rest. */
 const PlansOverview = ({ currency, periodDays, plans }: PlanCatalogue) => (
   <section aria-labelledby="plans">
     <SectionHeading

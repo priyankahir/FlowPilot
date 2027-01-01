@@ -1,25 +1,19 @@
 import { type CheerioAPI, loadBuffer } from "cheerio";
 
-/** Enough to know what a page is about, without storing the page. */
 export type PageSummary = {
   language?: string;
   headings: { level: number; text: string }[];
-  /** The beginning of the text, without menus and footers. */
   text: string;
-  /** The addresses of some images that nobody has described. */
   imagesWithoutAlt: string[];
 };
 
-/** What the checks need to know about the HTML of a page. */
 export type PageContent = {
   title: string;
   description: string;
-  /** The levels in the order of the page, such as [1, 2, 3, 2]. */
   headingLevels: number[];
   imageCount: number;
   imagesWithoutAlt: number;
   hasStructuredData: boolean;
-  /** As written, and resolved by the caller. */
   hrefs: string[];
   summary: PageSummary;
 };
@@ -58,7 +52,6 @@ const hasStructuredData = ($: CheerioAPI): boolean =>
     .toArray()
     .some((script) => isSchemaOrgJson($(script).text()));
 
-/** Stops as soon as there is enough, because a page can be very long. */
 function readText($: CheerioAPI): string {
   const root = $("main")[0] ?? $("body")[0];
   const waiting = root ? root.children.toReversed() : [];
@@ -81,7 +74,6 @@ const isImageWithoutAlt = (attributes: Record<string, string>): boolean =>
   !attributes["aria-label"] &&
   !attributes["aria-labelledby"];
 
-/** The server names the encoding, or the page does. Otherwise it is most likely UTF-8. */
 export function parsePage(html: Buffer, contentType = ""): PageContent {
   const charset = /charset=["']?([\w-]+)/i.exec(contentType)?.[1];
   const $ = loadBuffer(html, {

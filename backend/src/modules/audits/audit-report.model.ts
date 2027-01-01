@@ -1,11 +1,10 @@
-import mongoose, { type HydratedDocument, Schema, type Types } from "mongoose";
+import mongoose, { Schema, type Types } from "mongoose";
 import { CATEGORIES, SEVERITIES } from "./engine/checks.js";
 import type { PageSummary } from "./engine/parse-page.js";
 import type { SiteScore } from "./engine/score-site.js";
 
-export type ReportPage = {
+type ReportPage = {
   url: string;
-  /** Missing if the page did not answer. */
   status?: number;
   responseTimeMs?: number;
   sizeBytes?: number;
@@ -13,19 +12,15 @@ export type ReportPage = {
   description?: string;
 };
 
-/** What an audit found. Written once and never changed. */
 export type AuditReport = SiteScore & {
   auditRunId: Types.ObjectId;
   websiteId: Types.ObjectId;
   userId: Types.ObjectId;
   pages: ReportPage[];
-  /** Read by the AI and not part of the public report. */
   pageSummaries: (PageSummary & { url: string })[];
   scoringVersion: number;
   createdAt: Date;
 };
-
-export type AuditReportDocument = HydratedDocument<AuditReport>;
 
 const score = { type: Number, required: true, min: 0, max: 100 };
 const category = { type: String, enum: CATEGORIES, required: true };

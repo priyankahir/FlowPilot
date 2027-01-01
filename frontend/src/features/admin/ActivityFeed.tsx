@@ -11,6 +11,7 @@ import {
   ShieldCheck,
   ShieldX,
   UserCheck,
+  UserPlus,
   UserX,
   type LucideIcon,
 } from "lucide-react";
@@ -19,11 +20,17 @@ import type { AdminAction } from "./admin.service";
 type Look = {
   icon: LucideIcon;
   tone?: "danger" | "success";
-  /** What stands before and after the name of the user. */
   words: (detail: string) => [string, string?];
 };
 
 const LOOKS: Record<AdminAction["action"], Look> = {
+  user_invited: {
+    icon: UserPlus,
+    words: (role) => [
+      "added",
+      `as ${role === "admin" ? "an admin" : "a user"}`,
+    ],
+  },
   user_activated: {
     icon: UserCheck,
     tone: "success",
@@ -96,7 +103,6 @@ const Entry = ({ entry }: { entry: AdminAction }) => {
   );
 };
 
-/** What admins did, the newest first. */
 const ActivityFeed = ({ entries }: { entries: AdminAction[] }) => (
   <ol>
     {entries.map((entry) => (

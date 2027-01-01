@@ -25,11 +25,10 @@ export type PublicRun = Pick<
   overallScore: number | null;
   failureReason: string | null;
   finishedAt: Date | null;
-  /** Set while a failed attempt waits for the next one. */
   retryAt: Date | null;
 };
 
-export type PublicReport = Pick<
+type PublicReport = Pick<
   AuditReport,
   | "overallScore"
   | "categoryScores"
@@ -39,13 +38,11 @@ export type PublicReport = Pick<
   | "scoringVersion"
 >;
 
-/** Reports from before the AI recommendations have no summaries. */
 export type DetailedReport = PublicReport &
   Partial<Pick<AuditReport, "pageSummaries">>;
 
 export type AuditDetails = PublicRun & {
   website: { id: string; name: string; url: string };
-  /** Null until the run is completed. */
   report: PublicReport | null;
 };
 
@@ -81,7 +78,6 @@ async function assertCanStart(website: WebsiteDocument): Promise<void> {
   if (await AuditRunModel.exists(active)) throw auditRunning();
 }
 
-/** Audits now, whatever the interval of the plan is. */
 export async function startManualAudit(
   website: WebsiteDocument,
 ): Promise<PublicRun> {
@@ -92,7 +88,6 @@ export async function startManualAudit(
   return toPublicRun(run);
 }
 
-/** Audits now instead of at the next planned time. The interval of the plan still counts. */
 export async function requestAudit(
   userId: string,
   websiteId: string,
@@ -103,7 +98,6 @@ export async function requestAudit(
   const { plan } = await getEntitlements(userId);
   const nextAllowedAt = await getNextAllowedAt(websiteId, plan);
   if (nextAllowedAt > new Date()) {
-    // A pause or a running audit is the better explanation.
     await assertCanStart(website);
     throw new AppError(
       429,
@@ -142,19 +136,29 @@ export async function getOwnRun(
 const PUBLIC_FIELDS =
   "-_id overallScore categoryScores checks issues pages scoringVersion";
 
-/** Null until the run is completed. */
 const findReport = (auditRunId: Types.ObjectId) =>
   AuditReportModel.findOne({ auditRunId })
     .select(PUBLIC_FIELDS)
     .lean<PublicReport>();
 
-/** With what the pages are about. Not for the browser. */
 export const findDetailedReport = (
   auditRunId: Types.ObjectId,
 ): Promise<DetailedReport | null> =>
   AuditReportModel.findOne({ auditRunId })
     .select(`${PUBLIC_FIELDS} pageSummaries`)
     .lean<DetailedReport>()
+    .exec();
+
+export type EarlierReport = PublicReport & Pick<AuditReport, "createdAt">;
+
+export const findPreviousReport = ({
+  websiteId,
+  createdAt,
+}: AuditRunDocument): Promise<EarlierReport | null> =>
+  AuditReportModel.findOne({ websiteId, createdAt: { $lt: createdAt } })
+    .sort({ createdAt: -1 })
+    .select(`${PUBLIC_FIELDS} createdAt`)
+    .lean<EarlierReport>()
     .exec();
 
 export async function getAudit(

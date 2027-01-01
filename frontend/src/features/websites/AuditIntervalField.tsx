@@ -13,7 +13,6 @@ import type { Plan } from "@/features/billing/billing.service";
 import { formatInterval } from "@/lib/format";
 import type { Control, FieldPath, FieldValues } from "react-hook-form";
 
-/** In minutes. The API accepts the same values. */
 const AUDIT_INTERVALS = [15, 60, 360, 1440, 10_080];
 export const DEFAULT_AUDIT_INTERVAL = 1440;
 
@@ -23,7 +22,6 @@ type AuditIntervalFieldProps<TValues extends FieldValues> = {
   plan: Plan;
 };
 
-/** Offers only the intervals of the current plan. */
 const AuditIntervalField = <TValues extends FieldValues>({
   control,
   name,

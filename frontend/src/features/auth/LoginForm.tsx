@@ -10,8 +10,8 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { loginSchema, type LoginValues } from "./auth.schemas";
 import { useLogin } from "./auth.service";
+import { getPathForRole } from "./roleAreas";
 
-/** `returnTo` must already be checked, because it can come from the address bar. */
 const LoginForm = ({ returnTo }: { returnTo: string }) => {
   const router = useRouter();
   const login = useLogin();
@@ -22,7 +22,7 @@ const LoginForm = ({ returnTo }: { returnTo: string }) => {
 
   const onSubmit = (values: LoginValues) =>
     login.mutate(values, {
-      onSuccess: () => router.replace(returnTo),
+      onSuccess: ({ role }) => router.replace(getPathForRole(returnTo, role)),
       onError: (error) =>
         showSubmitError(error, form.setError, ["email", "password"]),
     });
@@ -52,7 +52,6 @@ const LoginForm = ({ returnTo }: { returnTo: string }) => {
           autoComplete="current-password"
           placeholder="Enter your password"
         />
-        {/* On the line of the label, but after the field for the keyboard. */}
         <TextLink
           href={RoutePaths.FORGOT_PASSWORD}
           className="absolute -top-2 right-0 py-2"

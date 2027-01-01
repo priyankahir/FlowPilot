@@ -1,15 +1,16 @@
 import { isValidObjectId } from "mongoose";
 import { z } from "zod";
 import { RUN_STATUSES } from "../audits/audit-run.model.js";
+import { emailSchema } from "../auth/auth.validation.js";
 import { PAYMENT_STATUSES } from "../payments/payment.model.js";
 import { PAID_PLAN_IDS, PLAN_IDS } from "../subscriptions/plans.js";
 import { USER_ROLES } from "../users/user.model.js";
+import { userNameSchema } from "../users/user.validation.js";
 import { WEBSITE_STATUSES } from "../websites/website.model.js";
 
 const MAX_SEARCH_LENGTH = 100;
 const MAX_PLAN_DAYS = 365;
 
-/** In all filters, values that make no sense are ignored, as in parsePageQuery. */
 const search = z.string().trim().max(MAX_SEARCH_LENGTH).catch("");
 
 /** The database would look for entries without a value, not for all of them. */
@@ -64,6 +65,13 @@ const activityFilterSchema = z.object({
 export type ActivityFilter = z.infer<typeof activityFilterSchema>;
 export const parseActivityFilter = (query: unknown): ActivityFilter =>
   dropMissing(activityFilterSchema.parse(query));
+
+export const inviteUserSchema = z.object({
+  name: userNameSchema,
+  email: emailSchema,
+  role: z.enum(USER_ROLES),
+});
+export type InviteUserInput = z.infer<typeof inviteUserSchema>;
 
 export const updateUserSchema = z
   .object({

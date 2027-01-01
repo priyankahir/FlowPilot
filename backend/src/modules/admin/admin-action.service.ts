@@ -22,7 +22,6 @@ type NewAction = {
   detail?: string;
 };
 
-/** With a session, the entry exists only if the change itself was saved. */
 export async function recordAction(
   action: NewAction,
   session?: ClientSession,

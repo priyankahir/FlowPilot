@@ -53,7 +53,6 @@ const WebsiteRow = ({ website }: { website: Row }) => (
   </TableRow>
 );
 
-/** With a column for the owner if the websites belong to several users. */
 const WebsiteTable = ({ websites }: { websites: Row[] }) => (
   <Table>
     <TableHeader>

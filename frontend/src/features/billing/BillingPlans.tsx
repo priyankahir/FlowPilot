@@ -44,7 +44,6 @@ const BillingPlans = () => {
       <Link
         href={getCheckoutPath(plan.id)}
         className={buttonVariants({
-          // Only the next plan stands out.
           variant: steps === 1 ? "primary" : "outline",
           fullWidth: true,
         })}

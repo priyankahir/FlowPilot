@@ -1,6 +1,5 @@
 import Logo from "@/components/common/Logo";
 import { RoutePaths } from "@/constants/routePaths";
-import LazySystemStatus from "@/features/system-status/LazySystemStatus";
 import Link from "next/link";
 
 const GROUPS = [
@@ -22,7 +21,6 @@ const GROUPS = [
   },
 ];
 
-/** Links and the live state of the system, below every public page with a PublicFrame. */
 const PublicFooter = () => (
   <footer className="border-t border-(--border-default) bg-(--bg-sidebar) px-4 text-(--text-secondary-strong) sm:px-6 xl:px-8">
     <div className="mx-auto max-w-6xl">
@@ -50,9 +48,6 @@ const PublicFooter = () => (
             </ul>
           </nav>
         ))}
-      </div>
-      <div className="border-t border-(--border-muted) py-3">
-        <LazySystemStatus />
       </div>
     </div>
   </footer>

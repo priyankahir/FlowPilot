@@ -46,7 +46,6 @@ const Step = ({ number, title, state, children }: StepProps) => (
   </li>
 );
 
-/** Shown instead of the list while an account has no websites. */
 const GettingStarted = () => {
   const { data: subscription } = useSubscription();
   const plan = subscription?.plan;
@@ -65,7 +64,7 @@ const GettingStarted = () => {
           <p>
             Enter its address and choose how often it is audited
             {plan &&
-              `, at most every ${formatInterval(plan.minAuditIntervalMinutes)} on the ${plan.name} plan`}
+              `, at most every ${formatInterval(plan.minAuditIntervalMinutes)}`}
             .
           </p>
           <AddWebsiteLink className="mt-4" />

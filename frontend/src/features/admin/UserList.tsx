@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/card";
 import { Select, type SelectOption } from "@/components/ui/select";
 import { SearchX } from "lucide-react";
 import { useUsers } from "./admin.service";
+import AddUserButton from "./AddUserButton";
 import SearchField from "./SearchField";
 import { useListFilters, type ListFilters } from "./useListFilters";
 import UserActionsProvider from "./UserActionsProvider";
@@ -39,7 +40,8 @@ const UserList = () => {
     <UserActionsProvider>
       <PageHeading
         title="Users"
-        description="Find an account, change its plan or its access, and see what it uses."
+        description="Add users and admins, change a plan or an access, and see what is used."
+        action={<AddUserButton />}
       />
       <UserGroups
         selected={filters.group}

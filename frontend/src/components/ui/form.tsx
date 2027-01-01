@@ -57,7 +57,6 @@ const FormItem = (props: ComponentProps<"div">) => (
   </FormItemContext.Provider>
 );
 
-/** Fields side by side where the form around them is wide enough. */
 const FormRow = ({ className, ...props }: ComponentProps<"div">) => (
   <div
     className={cn("grid items-start gap-4 @xl:grid-cols-2", className)}
@@ -106,7 +105,6 @@ const FormControl = ({
   );
 };
 
-/** Needs `hasHint` on the FormControl, so that screen readers announce it. */
 const FormHint = ({ className, ...props }: ComponentProps<"p">) => {
   const { hintId } = useFormField();
   return (

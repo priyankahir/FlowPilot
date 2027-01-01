@@ -168,6 +168,78 @@ describe("buying a plan", () => {
   });
 });
 
+describe("a lower plan", () => {
+  const downgrade = async (customer: Customer, plan: string) => {
+    const response = await post(
+      "/subscriptions/me/downgrade",
+      { plan },
+      customer.client,
+    );
+    expect(response.status).toBe(200);
+    const [body, headers] = vi.mocked(sendWebhook).mock.lastCall ?? [];
+    return { body: body ?? "", headers: headers ?? {} };
+  };
+
+  const buy = async (customer: Customer, plan: PaidPlanId) => {
+    const { confirmation } = await pay(customer, await order(customer, plan));
+    await confirm(customer, confirmation);
+  };
+
+  it("is reported by the provider, and the message changes nothing twice", async () => {
+    const customer = await newCustomer();
+    await buy(customer, "business");
+
+    const changed = await downgrade(customer, "pro");
+    expect(JSON.parse(changed.body)).toMatchObject({
+      type: "subscription.changed",
+      customerId: customer.id,
+      plan: "pro",
+    });
+    expect((await deliver(changed)).status).toBe(200);
+    expect((await deliver(changed)).status).toBe(200);
+    expect(await currentPlan(customer)).toBe("pro");
+
+    const cancelled = await downgrade(customer, "free");
+    expect(JSON.parse(cancelled.body)).toMatchObject({
+      type: "subscription.cancelled",
+    });
+    expect((await deliver(cancelled)).status).toBe(200);
+    expect(await currentPlan(customer)).toBe("free");
+  });
+
+  it("is applied when only the provider knows about it", async () => {
+    const customer = await newCustomer();
+    await buy(customer, "business");
+    for (const [type, plan] of [
+      ["subscription.changed", "pro"],
+      ["subscription.cancelled", "free"],
+    ] as const) {
+      const response = await deliver(
+        createWebhook({
+          id: `evt_${type}_${customer.id}`,
+          type,
+          customerId: customer.id,
+          plan,
+          occurredAt: new Date(),
+        }),
+      );
+      expect(response.status).toBe(200);
+      expect(await currentPlan(customer)).toBe(plan);
+    }
+  });
+
+  it("does not end a period that was paid for after the message", async () => {
+    const customer = await newCustomer();
+    await buy(customer, "pro");
+    const cancelled = await downgrade(customer, "free");
+    await buy(customer, "pro");
+
+    expect((await deliver(cancelled)).status).toBe(200);
+
+    expect(await currentPlan(customer)).toBe("pro");
+  });
+});
+
 describe("orders", () => {
   it("take the price from the server", async () => {
     const customer = await newCustomer();

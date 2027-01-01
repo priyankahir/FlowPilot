@@ -47,6 +47,7 @@ vi.mock("../src/modules/audits/engine/crawl-isolated.js", async () => ({
 useDatabase();
 const site = useSite();
 const generate = vi.fn<AiProvider["generate"]>();
+const provider: AiProvider = { name: "test", generate, stream: vi.fn() };
 
 const titleFix = (text = "Shoes for every day | Shop") => ({
   page: site.url("/"),
@@ -89,7 +90,7 @@ const answerWith = (...recommendations: unknown[]) =>
 
 beforeEach(() => {
   site.serve({ "/": "<p>Shop</p>" });
-  ai.provider = { name: "test", generate };
+  ai.provider = provider;
   generate.mockReset();
   answerWith(item());
 });
@@ -440,7 +441,7 @@ describe("access", () => {
     expect((await read()).availability).toBe("not_configured");
     expect(codeOf(await request())).toBe("AI_UNAVAILABLE");
 
-    ai.provider = { name: "test", generate };
+    ai.provider = provider;
     await setPlan(userId);
     expect((await read()).availability).toBe("not_in_plan");
     expect(codeOf(await request())).toBe("PLAN_LIMIT_REACHED");

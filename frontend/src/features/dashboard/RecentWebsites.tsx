@@ -12,7 +12,6 @@ import WebsiteTable from "@/features/websites/WebsiteTable";
 
 const VISIBLE_WEBSITES = 8;
 
-/** The websites that were added last. The API sends the newest first. */
 const RecentWebsites = () => {
   const { data, error, isFetching, refetch } = useWebsites(1);
   const usage = useWebsiteUsage();

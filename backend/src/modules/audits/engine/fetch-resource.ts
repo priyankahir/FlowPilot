@@ -6,21 +6,17 @@ import { env } from "../../../config/env.js";
 import { AuditError } from "./audit-error.js";
 import { assertAllowedUrl, lookupPublicAddress } from "./network-guard.js";
 
-/** The name that website owners use in robots.txt. */
 export const BOT_NAME = "FlowPilotBot";
 
 const REQUEST_TIMEOUT_MS = 10_000;
 const MAX_REDIRECTS = 5;
 
 export type Resource = {
-  /** Where the redirects ended. */
   url: URL;
   status: number;
   contentType: string;
   body: Buffer;
-  /** After decompression. At the limit, the rest was not read. */
   sizeBytes: number;
-  /** Until the first byte, including the connection, for the last address. */
   responseTimeMs: number;
 };
 
@@ -74,7 +70,6 @@ function toAuditError(error: unknown, hostname: string): AuditError {
   return new AuditError(`${hostname} could not be reached.`, true);
 }
 
-/** Loads a public address. Any HTTP status is an answer; only no answer is an error. */
 export async function fetchResource(
   address: URL,
   { maxBytes, signal }: { maxBytes: number; signal: AbortSignal },

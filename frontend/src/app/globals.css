@@ -20,7 +20,6 @@
   --default-transition-timing-function: var(--ease-standard);
 }
 
-/* Type scale: 13, 14, 15, 18, 24, 30, 40 and 56 px. The smallest text is text-xs. */
 @theme {
   --text-xs: 0.8125rem;
   --text-xs--line-height: 1.125rem;

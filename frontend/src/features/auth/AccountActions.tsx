@@ -7,7 +7,6 @@ import Link from "next/link";
 import { useCurrentUser } from "./auth.service";
 import SignUpLinks from "./SignUpLinks";
 
-/** The way back to the dashboard, or the links for visitors if the session has ended. */
 const AccountActions = () => {
   const { data: user, isPending } = useCurrentUser();
 

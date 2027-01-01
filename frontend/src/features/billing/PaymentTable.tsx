@@ -22,7 +22,6 @@ const STATUS: Record<
 
 type PaymentTableProps<TPayment> = {
   payments: TPayment[];
-  /** Adds a column for whose payment it is. */
   renderUser?: (payment: TPayment) => ReactNode;
 };
 

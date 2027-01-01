@@ -26,6 +26,7 @@ export const DASHBOARD_SECTIONS: Section[] = [
 export const ADMIN_SECTIONS: Section[] = [
   { label: "Admin overview", href: RoutePaths.ADMIN, icon: Gauge },
   { label: "Users", href: RoutePaths.ADMIN_USERS, icon: Users },
+  { label: "Plans", href: RoutePaths.ADMIN_PLANS, icon: CreditCard },
   {
     label: "All websites",
     href: RoutePaths.ADMIN_WEBSITES,
@@ -36,14 +37,12 @@ export const ADMIN_SECTIONS: Section[] = [
   { label: "Activity log", href: RoutePaths.ADMIN_ACTIVITY, icon: History },
 ];
 
-/** An overview is the parent of every other page, so only an exact match counts. */
 const OVERVIEWS: string[] = [RoutePaths.DASHBOARD, RoutePaths.ADMIN];
 
 export const isInSection = (pathname: string, href: string) =>
   pathname === href ||
   (!OVERVIEWS.includes(href) && pathname.startsWith(`${href}/`));
 
-/** The padding puts the icon in the middle of the narrow sidebar, so it never has to move. */
 export const navItemVariants = cva(
   "flex h-(--control-height) w-full cursor-pointer items-center gap-3 overflow-hidden rounded-lg px-2.5 text-sm font-medium whitespace-nowrap transition-colors",
   {

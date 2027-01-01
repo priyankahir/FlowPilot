@@ -1,13 +1,6 @@
 import { cn } from "@/lib/utils";
 import type { ComponentProps } from "react";
 
-/**
- * Put it in a card with `p-0`: the outer cells have the padding of the card, so the
- * text lines up with the title above it.
- *
- * Where there is little room, the head is only read aloud and every row becomes a
- * grid of two columns, in which the cells choose their place with `@max-xl:` classes.
- */
 const Table = ({ className, ...props }: ComponentProps<"table">) => (
   <div className="@container">
     <table

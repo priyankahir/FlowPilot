@@ -3,7 +3,6 @@ import type { Plan } from "./billing.service";
 
 export type PlanFeature = { label: string; isIncluded: boolean };
 
-/** Describes the limits sent by the API, so the page cannot promise anything else. */
 export const getPlanFeatures = (plan: Plan): PlanFeature[] => [
   {
     label:
@@ -18,5 +17,12 @@ export const getPlanFeatures = (plan: Plan): PlanFeature[] => [
   },
   { label: "Audit reports", isIncluded: true },
   { label: "AI recommendations", isIncluded: plan.hasAiRecommendations },
+  {
+    label:
+      plan.aiQuestionsPerDay > 0
+        ? `${plan.aiQuestionsPerDay} questions to the AI per day`
+        : "Questions to the AI",
+    isIncluded: plan.aiQuestionsPerDay > 0,
+  },
   { label: "Priority processing", isIncluded: plan.hasPriorityProcessing },
 ];

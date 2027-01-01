@@ -52,7 +52,6 @@ const RequestButton = ({
   );
 };
 
-/** The card while there is nothing to read: one sentence and at most one action. */
 const Message = ({
   children,
   action,
@@ -96,7 +95,6 @@ const InProgress = ({ retryAt, failureReason }: Recommendations) => (
 
 type RecommendationsCardProps = { auditId: string; report: Report };
 
-/** For a report with problems. Without any there is nothing to recommend. */
 const RecommendationsCard = ({ auditId, report }: RecommendationsCardProps) => {
   const { data, error, isFetching, refetch } = useRecommendations(auditId);
 

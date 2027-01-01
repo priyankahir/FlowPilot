@@ -46,7 +46,6 @@ const ProfileForm = () => {
       />
       <dl>
         <dt className="mb-1.5 font-medium">Email</dt>
-        {/* As high as a field where the password form stands next to it. */}
         <dd className="flex items-center wrap-anywhere text-(--text-secondary) @4xl/main:min-h-(--control-height)">
           {user.email}
         </dd>
