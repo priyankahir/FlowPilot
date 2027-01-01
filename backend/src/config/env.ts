@@ -21,6 +21,7 @@ const envSchema = z.object({
     .int()
     .positive()
     .default(30),
+  AUDIT_CONCURRENCY: z.coerce.number().int().min(1).max(50).default(3),
   FRONTEND_ORIGIN: z
     .url({ protocol: /^https?$/ })
     .transform((url) => new URL(url).origin),

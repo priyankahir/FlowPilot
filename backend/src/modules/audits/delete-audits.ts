@@ -1,0 +1,12 @@
+import type { ClientSession } from "mongoose";
+import { AuditReportModel } from "./audit-report.model.js";
+import { AuditRunModel } from "./audit-run.model.js";
+
+/** A worker that is busy with one of these runs finds it gone and saves nothing. */
+export async function deleteAudits(
+  websiteId: string,
+  session: ClientSession,
+): Promise<void> {
+  await AuditRunModel.deleteMany({ websiteId }, { session });
+  await AuditReportModel.deleteMany({ websiteId }, { session });
+}

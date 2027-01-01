@@ -17,6 +17,10 @@ export type Website = {
   /** The plan whose limit paused the website. Missing when the user paused it. */
   pausedByPlan?: PlanId;
   auditIntervalMinutes: number;
+  /** When the worker starts the next audit. A new website is audited at once. */
+  nextAuditAt: Date;
+  latestScore?: number;
+  lastAuditedAt?: Date;
   createdAt: Date;
 };
 
@@ -35,11 +39,15 @@ const websiteSchema = new Schema<Website>(
       enum: AUDIT_INTERVALS,
       required: true,
     },
+    nextAuditAt: { type: Date, default: () => new Date() },
+    latestScore: { type: Number, min: 0, max: 100 },
+    lastAuditedAt: Date,
   },
   { timestamps: true },
 );
 
 websiteSchema.index({ userId: 1, urlKey: 1 }, { unique: true });
 websiteSchema.index({ userId: 1, createdAt: -1 });
+websiteSchema.index({ status: 1, nextAuditAt: 1 });
 
 export const WebsiteModel = mongoose.model<Website>("Website", websiteSchema);

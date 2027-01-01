@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { auditRoutes } from "./modules/audits/audit.routes.js";
 import { authRoutes } from "./modules/auth/auth.routes.js";
 import { healthRoutes } from "./modules/health/health.routes.js";
 import { paymentRoutes } from "./modules/payments/payment.routes.js";
@@ -13,4 +14,5 @@ export const apiRoutes = Router()
   .use("/users", userRoutes)
   .use("/subscriptions", subscriptionRoutes)
   .use("/payments", paymentRoutes)
-  .use("/websites", websiteRoutes);
+  .use("/websites", websiteRoutes)
+  .use("/audits", auditRoutes);

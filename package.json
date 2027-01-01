@@ -2,12 +2,12 @@
   "name": "flowpilot",
   "version": "0.1.0",
   "private": true,
-  "description": "Runs the FlowPilot backend and frontend together",
+  "description": "Runs the FlowPilot backend, worker and frontend together",
   "scripts": {
     "setup": "yarn install && yarn --cwd backend install && yarn --cwd frontend install",
-    "dev": "concurrently --names api,web --prefix-colors blue,magenta \"yarn --cwd backend dev\" \"yarn --cwd frontend dev\"",
+    "dev": "concurrently --names api,worker,web --prefix-colors blue,cyan,magenta \"yarn --cwd backend dev\" \"yarn --cwd backend dev:worker\" \"yarn --cwd frontend dev\"",
     "build": "yarn --cwd backend build && yarn --cwd frontend build",
-    "start": "concurrently --names api,web --prefix-colors blue,magenta \"yarn --cwd backend start\" \"yarn --cwd frontend start\"",
+    "start": "concurrently --names api,worker,web --prefix-colors blue,cyan,magenta \"yarn --cwd backend start\" \"yarn --cwd backend start:worker\" \"yarn --cwd frontend start\"",
     "seed": "yarn --cwd backend seed",
     "db:local": "yarn --cwd backend db:local",
     "verify": "yarn --cwd backend verify && yarn --cwd frontend verify"
