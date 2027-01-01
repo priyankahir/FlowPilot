@@ -38,6 +38,11 @@ vi.mock(
   "../src/modules/audits/engine/network-guard.js",
   async () => (await import("./helpers/site.js")).openGuard,
 );
+// Another process would not know the replaced guard. crawl-isolated.test.ts covers it.
+vi.mock("../src/modules/audits/engine/crawl-isolated.js", async () => ({
+  crawlIsolated: (await import("../src/modules/audits/engine/crawl.js"))
+    .crawlSite,
+}));
 
 useDatabase();
 const site = useSite();
