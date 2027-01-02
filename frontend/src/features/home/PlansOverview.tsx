@@ -12,7 +12,7 @@ const PlansOverview = ({ currency, periodDays, plans }: PlanCatalogue) => (
     <SectionHeading
       id="plans"
       title="Start for free, grow when you need to"
-      text="Payments are simulated for now, so you can try every plan."
+      text="Payments run in test mode, so you can try every plan."
     />
     <Card className="reveal mt-8 overflow-hidden p-0">
       <ul className="grid divide-(--border-muted) max-sm:divide-y sm:grid-cols-3 sm:divide-x">

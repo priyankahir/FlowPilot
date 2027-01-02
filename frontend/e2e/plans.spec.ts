@@ -17,6 +17,13 @@ test("a declined payment changes nothing, and a paid one starts the plan", async
   await expect(
     page.getByRole("link", { name: /Pro plan 0 of 10/ }),
   ).toBeVisible();
+
+  await page.goto("/dashboard/billing");
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: /^Download the receipt of/ }).click();
+  expect((await download).suggestedFilename()).toMatch(
+    /^flowpilot-receipt-\w+\.pdf$/,
+  );
 });
 
 test("only an admin finds a user and gives them a plan", async ({

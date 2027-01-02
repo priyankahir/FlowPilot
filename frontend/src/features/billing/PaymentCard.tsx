@@ -7,15 +7,20 @@ import { Notice } from "@/components/ui/notice";
 import { RoutePaths } from "@/constants/routePaths";
 import { getApiErrorMessage } from "@/lib/apiError";
 import { formatDate, formatPrice } from "@/lib/format";
-import { CalendarCheck, CalendarX, Check, FlaskConical } from "lucide-react";
+import { CalendarCheck, CalendarX, Check } from "lucide-react";
 import Link from "next/link";
 import {
+  simulatePayment,
   usePayment,
+  type Payment,
+  type PaymentConfirmation,
   type Plan,
   type PlanCatalogue,
   type Subscription,
 } from "./billing.service";
 import BackToBilling from "./BackToBilling";
+import { CheckoutError, payWithRazorpay } from "./razorpay";
+import TestPaymentNotice from "./TestPaymentNotice";
 
 const describeEffect = (
   plan: Plan,
@@ -44,6 +49,9 @@ const PaymentSuccess = ({ plan, currentPeriodEnd }: Subscription) => (
   </Card>
 );
 
+const describeError = (error: Error): string =>
+  error instanceof CheckoutError ? error.message : getApiErrorMessage(error);
+
 type PaymentCardProps = {
   plan: Plan;
   catalogue: PlanCatalogue;
@@ -54,16 +62,15 @@ const PaymentCard = ({ plan, catalogue, subscription }: PaymentCardProps) => {
   const payment = usePayment();
   if (payment.isSuccess) return <PaymentSuccess {...payment.data} />;
 
-  const pay = (outcome: "success" | "failure") =>
-    payment.mutate({ plan: plan.id, outcome });
+  const { checkout } = catalogue;
+  const isSimulated = checkout.provider === "simulated";
+  const pay = (payOrder: (order: Payment) => Promise<PaymentConfirmation>) =>
+    payment.mutate({ plan: plan.id, payOrder });
 
   return (
     <Card className="flex flex-col gap-4">
       <CardHeader title="Payment" />
-      <Notice icon={FlaskConical}>
-        This is a simulated payment. No money moves, and no card details are
-        needed.
-      </Notice>
+      <TestPaymentNotice isSimulated={isSimulated} />
       <ul className="space-y-3 [&_svg]:mt-0.5 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-(--text-muted) [&>li]:flex [&>li]:gap-2.5">
         <li>
           <CalendarCheck aria-hidden />
@@ -76,20 +83,36 @@ const PaymentCard = ({ plan, catalogue, subscription }: PaymentCardProps) => {
       </ul>
       {payment.error && (
         <Notice variant="danger" role="alert">
-          {getApiErrorMessage(payment.error)}
+          {describeError(payment.error)}
         </Notice>
       )}
       <div className="mt-auto flex gap-2 border-t border-(--border-muted) pt-4 max-sm:flex-col sm:flex-wrap">
-        <Button isLoading={payment.isPending} onClick={() => pay("success")}>
-          Pay {formatPrice(plan.price, catalogue.currency)} (simulated)
-        </Button>
         <Button
-          variant="outline"
-          disabled={payment.isPending}
-          onClick={() => pay("failure")}
+          isLoading={payment.isPending}
+          onClick={() =>
+            pay((order) =>
+              checkout.provider === "razorpay"
+                ? payWithRazorpay(
+                    checkout.keyId,
+                    order,
+                    `${plan.name} plan for ${catalogue.periodDays} days`,
+                  )
+                : simulatePayment(order, "success"),
+            )
+          }
         >
-          Simulate a declined payment
+          Pay {formatPrice(plan.price, catalogue.currency)}
+          {isSimulated && " (simulated)"}
         </Button>
+        {isSimulated && (
+          <Button
+            variant="outline"
+            disabled={payment.isPending}
+            onClick={() => pay((order) => simulatePayment(order, "failure"))}
+          >
+            Simulate a declined payment
+          </Button>
+        )}
         <Link
           href={RoutePaths.BILLING}
           className={buttonVariants({ variant: "ghost" })}

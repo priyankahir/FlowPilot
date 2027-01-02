@@ -1,4 +1,5 @@
 import mongoose, { type HydratedDocument, Schema, type Types } from "mongoose";
+import type { PaymentProvider } from "../../integrations/payments/payment-gateway.js";
 import { PAID_PLAN_IDS, type PaidPlanId } from "../subscriptions/plans.js";
 
 export const PAYMENT_STATUSES = ["created", "paid", "cancelled"] as const;
@@ -11,6 +12,7 @@ export type Payment = {
   amount: number;
   currency: string;
   status: PaymentStatus;
+  provider: PaymentProvider;
   gatewayOrderId: string;
   gatewayPaymentId?: string;
   paidAt?: Date;
@@ -26,6 +28,12 @@ const paymentSchema = new Schema<Payment>(
     amount: { type: Number, required: true, min: 1 },
     currency: { type: String, required: true },
     status: { type: String, enum: PAYMENT_STATUSES, default: "created" },
+    provider: {
+      type: String,
+      enum: ["razorpay", "simulated"] satisfies PaymentProvider[],
+      // For the payments from before Razorpay.
+      default: "simulated",
+    },
     gatewayOrderId: { type: String, required: true, unique: true },
     gatewayPaymentId: String,
     paidAt: Date,

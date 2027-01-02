@@ -25,6 +25,23 @@ describe("parseEnv", () => {
     );
   });
 
+  it("takes only test keys of Razorpay, and both or none", () => {
+    const keys = {
+      RAZORPAY_KEY_ID: "rzp_test_abc",
+      RAZORPAY_KEY_SECRET: "secret-of-the-key",
+    };
+    expect(parseEnv({ ...valid, ...keys })).toMatchObject(keys);
+    expect(parseEnv({ ...valid, RAZORPAY_KEY_ID: "" })).not.toMatchObject({
+      RAZORPAY_KEY_ID: "",
+    });
+    expect(() =>
+      parseEnv({ ...valid, ...keys, RAZORPAY_KEY_ID: "rzp_live_abc" }),
+    ).toThrow(/RAZORPAY_KEY_ID: must be a test key/);
+    expect(() =>
+      parseEnv({ ...valid, ...keys, RAZORPAY_KEY_SECRET: "" }),
+    ).toThrow(/RAZORPAY_KEY_SECRET: must be set together/);
+  });
+
   it("names every invalid variable", () => {
     expect(() => parseEnv({ NODE_ENV: "staging", PORT: "abc" })).toThrow(
       /NODE_ENV[\s\S]*PORT[\s\S]*MONGODB_URI/,

@@ -12,7 +12,7 @@ const POINTS = [
   {
     icon: CreditCard,
     title: "Every plan is open to try",
-    text: "Payments are simulated, so no money moves.",
+    text: "Payments run in test mode, so no money moves.",
   },
   {
     icon: ListChecks,

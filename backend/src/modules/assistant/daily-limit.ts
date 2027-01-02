@@ -34,14 +34,20 @@ export async function getQuestionsLeft(
   return Math.max(0, limit - (usage?.questions ?? 0));
 }
 
+type TakenQuestion = {
+  questionsLeft: number;
+  /** For the day that it was taken from, also when the next day has begun. */
+  giveBack: () => Promise<void>;
+};
+
 /**
  * Counts a question before it is asked, in one step, so that questions sent at the same
- * moment cannot exceed the limit. Returns how many are left, or nothing if none was.
+ * moment cannot exceed the limit. Returns nothing if the limit is reached.
  */
 export async function takeQuestion(
   userId: string,
   limit: number,
-): Promise<number | undefined> {
+): Promise<TakenQuestion | undefined> {
   const count = (upsert: boolean) =>
     DailyUsageModel.findOneAndUpdate(
       { userId, day: getToday(), questions: { $lt: limit } },
@@ -53,12 +59,14 @@ export async function takeQuestion(
     // The day exists already: the limit is reached, or another question was faster.
     return count(false);
   });
-  return usage ? limit - usage.questions : undefined;
-}
-
-export async function giveQuestionBack(userId: string): Promise<void> {
-  await DailyUsageModel.updateOne(
-    { userId, day: getToday() },
-    { $inc: { questions: -1 } },
-  );
+  if (!usage) return undefined;
+  return {
+    questionsLeft: limit - usage.questions,
+    giveBack: async () => {
+      await DailyUsageModel.updateOne(
+        { _id: usage._id },
+        { $inc: { questions: -1 } },
+      );
+    },
+  };
 }

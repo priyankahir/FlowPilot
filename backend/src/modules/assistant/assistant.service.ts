@@ -23,12 +23,7 @@ import {
   type AssistantQuestionDocument,
   AssistantQuestionModel,
 } from "./assistant-question.model.js";
-import {
-  getQuestionsLeft,
-  getResetTime,
-  giveQuestionBack,
-  takeQuestion,
-} from "./daily-limit.js";
+import { getQuestionsLeft, getResetTime, takeQuestion } from "./daily-limit.js";
 import { addAlphabet, buildInput, INSTRUCTIONS } from "./prompt.js";
 import {
   createAnswerSchema,
@@ -199,8 +194,8 @@ export async function askQuestion(
   if (!report) {
     throw new AppError(404, ErrorCode.NOT_FOUND, "This audit has no report");
   }
-  const questionsLeft = await takeQuestion(userId, plan.aiQuestionsPerDay);
-  if (questionsLeft === undefined) {
+  const taken = await takeQuestion(userId, plan.aiQuestionsPerDay);
+  if (!taken) {
     throw new AppError(
       429,
       ErrorCode.QUESTION_LIMIT_REACHED,
@@ -227,9 +222,12 @@ export async function askQuestion(
       provider: aiProvider.name,
       modelName: model,
     });
-    return { question: toPublic(entry), questionsLeft };
+    return {
+      question: toPublic(entry),
+      questionsLeft: taken.questionsLeft,
+    };
   } catch (error) {
-    await giveQuestionBack(userId);
+    await taken.giveBack();
     if (!(error instanceof AiError)) throw error;
     logger.warn({ err: error, auditId }, "The AI did not answer a question");
     throw aiUnavailable(describeFailure(error));

@@ -25,7 +25,7 @@ const AllPayments = () => {
     <>
       <PageHeading
         title="All payments"
-        description="Every order, the newest first. Payments are simulated, so no money has moved."
+        description="Every order, the newest first. Payments run in test mode, so no money has moved."
       />
       <Card className="overflow-hidden p-0">
         <FilterTabs

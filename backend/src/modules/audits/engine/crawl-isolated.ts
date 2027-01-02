@@ -2,7 +2,7 @@ import {
   runInProcess,
   ProcessLimitError,
 } from "../../../utils/runInProcess.js";
-import { AuditError } from "./audit-error.js";
+import { AuditError, tooComplex } from "./audit-error.js";
 import { CRAWL_TIME_LIMIT_MS, type CrawledSite } from "./crawl.js";
 import type { CrawlOutcome } from "./crawl-process.js";
 
@@ -32,9 +32,6 @@ export async function crawlIsolated(address: string): Promise<CrawledSite> {
     throw new AuditError(message, isTemporary);
   } catch (error) {
     if (!(error instanceof ProcessLimitError)) throw error;
-    throw new AuditError(
-      `The pages of ${new URL(address).hostname} are too complex to be read.`,
-      false,
-    );
+    throw tooComplex(address);
   }
 }

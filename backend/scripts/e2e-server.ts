@@ -34,6 +34,9 @@ Object.assign(process.env, {
   PAYMENT_WEBHOOK_SECRET: createSecret(),
   RATE_LIMIT_PER_MINUTE: "10000",
   AUTH_RATE_LIMIT_PER_15_MINUTES: "10000",
+  // The browser tests pay at the simulated checkout.
+  RAZORPAY_KEY_ID: "",
+  RAZORPAY_KEY_SECRET: "",
   GEMINI_API_KEY: "test",
   GEMINI_BASE_URL: await startFakeGemini(),
 });

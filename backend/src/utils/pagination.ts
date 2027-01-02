@@ -1,3 +1,4 @@
+import type { HydratedDocument, Model, QueryFilter } from "mongoose";
 import { z } from "zod";
 
 const MAX_PAGE_SIZE = 100;
@@ -29,3 +30,20 @@ export const toPage = <T>(
   total,
   totalPages: Math.ceil(total / pageSize),
 });
+
+/** The newest first. The id keeps the order the same when two have the same time. */
+export async function findPage<T>(
+  model: Model<T>,
+  filter: QueryFilter<T>,
+  query: PageQuery,
+): Promise<Page<HydratedDocument<T>>> {
+  const [results, total] = await Promise.all([
+    model
+      .find(filter)
+      .sort({ createdAt: -1, _id: -1 })
+      .skip((query.page - 1) * query.pageSize)
+      .limit(query.pageSize),
+    model.countDocuments(filter),
+  ]);
+  return toPage(results, total, query);
+}

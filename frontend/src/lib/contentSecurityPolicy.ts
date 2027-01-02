@@ -7,6 +7,8 @@ export const NONCE_HEADER = "x-nonce";
  *
  * Styles may be inline: the charts set their sizes as attributes, and the toasts
  * bring a style element that cannot carry a code.
+ *
+ * Razorpay shows its payment window in a frame. Its script reports there how it works.
  */
 export const getContentSecurityPolicy = (
   nonce: string,
@@ -18,6 +20,8 @@ export const getContentSecurityPolicy = (
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDevelopment ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data:",
+    "connect-src 'self' https://lumberjack.razorpay.com",
+    "frame-src https://api.razorpay.com",
     "object-src 'none'",
     "base-uri 'none'",
     "form-action 'self'",

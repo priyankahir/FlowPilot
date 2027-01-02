@@ -8,13 +8,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { formatBytes, formatMilliseconds } from "@/lib/format";
+import { formatBytes, formatMilliseconds, formatPath } from "@/lib/format";
 import type { AuditedPage } from "./audits.service";
-
-const getPath = (url: string): string => {
-  const { pathname, search } = new URL(url);
-  return pathname + search;
-};
 
 const PageStatus = ({ status }: Pick<AuditedPage, "status">) => {
   if (!status) return <Badge variant="danger">No answer</Badge>;
@@ -24,7 +19,7 @@ const PageStatus = ({ status }: Pick<AuditedPage, "status">) => {
 const PageRow = ({ page }: { page: AuditedPage }) => (
   <TableRow>
     <TableCell className="@max-xl:col-span-2">
-      <span className="block truncate font-medium">{getPath(page.url)}</span>
+      <span className="block truncate font-medium">{formatPath(page.url)}</span>
       {page.title && (
         <span className="block truncate text-xs text-(--text-secondary)">
           {page.title}

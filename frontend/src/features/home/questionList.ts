@@ -17,7 +17,7 @@ export const QUESTIONS = [
   {
     question: "Do the paid plans cost real money?",
     answer:
-      "No. Payments are simulated at the moment, so you can try every plan and no money moves.",
+      "No. Payments run in test mode, so you can try every plan and no money moves.",
   },
   {
     question: "What happens when a paid plan ends?",

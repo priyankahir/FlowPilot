@@ -45,10 +45,10 @@ export const listPayments: RequestHandler = async (req, res) => {
 };
 
 export const receiveWebhook: RequestHandler = async (req, res) => {
-  const event = Buffer.isBuffer(req.body)
-    ? paymentService.readWebhook(req.body, req.headers)
-    : undefined;
-  if (!event) {
+  const isAuthentic =
+    Buffer.isBuffer(req.body) &&
+    (await paymentService.receiveWebhook(req.body, req.headers));
+  if (!isAuthentic) {
     logger.warn({ reqId: req.id }, "Webhook with bad signature");
     throw new AppError(
       400,
@@ -56,6 +56,5 @@ export const receiveWebhook: RequestHandler = async (req, res) => {
       "The signature is not valid",
     );
   }
-  await paymentService.handleWebhookEvent(event);
   res.json(successBody(null, "Event received"));
 };

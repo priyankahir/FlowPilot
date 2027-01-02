@@ -1,16 +1,12 @@
 import CodeBlock from "@/components/common/CodeBlock";
 import CopyButton from "@/components/common/CopyButton";
+import { formatPath } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { ReactNode } from "react";
 import { FIX_LABELS, isCode } from "./labels";
 import type { Fix } from "./recommendations.service";
 
 type SearchTexts = { title?: string; description?: string };
-
-const getPath = (url: string): string => {
-  const { pathname, search } = new URL(url);
-  return pathname + search;
-};
 
 const SearchResult = ({
   page,
@@ -21,7 +17,7 @@ const SearchResult = ({
   <div className="min-w-0">
     <p className="truncate text-xs text-(--text-secondary-strong)">
       {new URL(page).host}
-      {getPath(page)
+      {formatPath(page)
         .split("/")
         .filter(Boolean)
         .map((part) => ` › ${part}`)}
@@ -125,11 +121,11 @@ const FixPreview = ({ fix, current }: FixPreviewProps) => (
     <div className="flex items-center justify-between gap-3">
       <p className="min-w-0 truncate text-xs">
         <span className="font-semibold">{FIX_LABELS[fix.kind]}</span>{" "}
-        <span className="text-(--text-secondary)">{getPath(fix.page)}</span>
+        <span className="text-(--text-secondary)">{formatPath(fix.page)}</span>
       </p>
       <CopyButton
         text={fix.after}
-        label={`Copy ${FIX_LABELS[fix.kind]} for ${getPath(fix.page)}`}
+        label={`Copy ${FIX_LABELS[fix.kind]} for ${formatPath(fix.page)}`}
       />
     </div>
     {isCode(fix) ? (

@@ -1,4 +1,4 @@
-import { AuditError } from "./audit-error.js";
+import { AuditError, tooComplex } from "./audit-error.js";
 import { fetchResource, type Resource } from "./fetch-resource.js";
 import { getInternalLinks, getPageKey, isSameWebsite } from "./links.js";
 import { type PageContent, parsePage } from "./parse-page.js";
@@ -29,15 +29,23 @@ const isOk = ({ status }: Resource) => status >= 200 && status < 300;
 const isHtml = ({ contentType }: Resource) =>
   /text\/html|application\/xhtml\+xml/i.test(contentType);
 
+function readContent(resource: Resource): PageContent | undefined {
+  if (!isOk(resource) || !isHtml(resource)) return undefined;
+  try {
+    return parsePage(resource.body, resource.contentType);
+  } catch (error) {
+    // Elements inside each other, thousands of levels deep, overflow the call stack.
+    if (error instanceof RangeError) return undefined;
+    throw error;
+  }
+}
+
 const toPage = (resource: Resource): CrawledPage => ({
   url: resource.url.href,
   status: resource.status,
   responseTimeMs: resource.responseTimeMs,
   sizeBytes: resource.sizeBytes,
-  ...(isOk(resource) &&
-    isHtml(resource) && {
-      content: parsePage(resource.body, resource.contentType),
-    }),
+  content: readContent(resource),
 });
 
 function assertUsable(homePage: Resource): void {
@@ -105,7 +113,8 @@ export async function crawlSite(address: string): Promise<CrawledSite> {
   assertUsable(homePage);
 
   const firstPage = toPage(homePage);
-  const links = getInternalLinks(firstPage.content?.hrefs ?? [], home);
+  if (!firstPage.content) throw tooComplex(home.href);
+  const links = getInternalLinks(firstPage.content.hrefs, home);
   const pages = [firstPage];
   const visited = new Set([getPageKey(home)]);
 
