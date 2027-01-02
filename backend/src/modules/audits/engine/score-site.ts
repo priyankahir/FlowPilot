@@ -63,6 +63,10 @@ export function getScoreGain(checks: CheckResult[], solved: string[]): number {
   );
 }
 
+const hasProblem = (
+  finding: Finding,
+): finding is Extract<Finding, { problem: Problem }> => "problem" in finding;
+
 export function scoreSite(site: CrawledSite): SiteScore {
   const homeUrl = site.pages[0]?.url ?? "";
   const results = [
@@ -122,7 +126,3 @@ export function scoreSite(site: CrawledSite): SiteScore {
     ),
   };
 }
-
-const hasProblem = (
-  finding: Finding,
-): finding is Extract<Finding, { problem: Problem }> => "problem" in finding;
