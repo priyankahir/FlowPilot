@@ -3,6 +3,7 @@ import { authenticate } from "../../middleware/authenticate.js";
 import {
   createAuthRateLimiter,
   createLoginFailureLimiter,
+  createResetEmailLimiter,
 } from "../../middleware/rateLimiter.js";
 import { validateBody } from "../../middleware/validateRequest.js";
 import * as controller from "./auth.controller.js";
@@ -36,6 +37,7 @@ export const authRoutes = Router()
     "/forgot-password",
     authLimiter,
     validateBody(forgotPasswordSchema),
+    createResetEmailLimiter(),
     controller.forgotPassword,
   )
   .post(
