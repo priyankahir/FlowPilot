@@ -49,6 +49,8 @@ const envSchema = z
     RAZORPAY_WEBHOOK_SECRET: optional(
       z.string().min(16, "must be at least 16 characters"),
     ),
+    BREVO_API_KEY: optional(z.string().trim().min(1)),
+    EMAIL_FROM: optional(z.email("must be an email address")),
     GEMINI_API_KEY: z.string().trim().optional(),
     GEMINI_MODEL: z
       .string()
@@ -61,6 +63,10 @@ const envSchema = z
   .refine((env) => !env.RAZORPAY_KEY_ID === !env.RAZORPAY_KEY_SECRET, {
     path: ["RAZORPAY_KEY_SECRET"],
     message: "must be set together with RAZORPAY_KEY_ID",
+  })
+  .refine((env) => !env.BREVO_API_KEY === !env.EMAIL_FROM, {
+    path: ["EMAIL_FROM"],
+    message: "must be set together with BREVO_API_KEY",
   });
 
 type Env = z.infer<typeof envSchema>;

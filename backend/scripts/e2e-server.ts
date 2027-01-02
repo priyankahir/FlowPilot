@@ -37,6 +37,8 @@ Object.assign(process.env, {
   // The browser tests pay at the simulated checkout.
   RAZORPAY_KEY_ID: "",
   RAZORPAY_KEY_SECRET: "",
+  BREVO_API_KEY: "",
+  EMAIL_FROM: "",
   GEMINI_API_KEY: "test",
   GEMINI_BASE_URL: await startFakeGemini(),
 });

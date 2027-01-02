@@ -16,8 +16,7 @@ The first part answers the main questions. The entries after it give the reasons
 | Skipped | Why | What it costs |
 | --- | --- | --- |
 | Payments with real money | They need a verified business. Razorpay runs in test mode, and a simulation takes its place where no keys are set | Nobody can really pay. See [Mocked services](#mocked-services) |
-| Sending email | It needs a provider and a verified domain. Only the password reset needs it today | On the live version a forgotten password cannot be reset |
-| Email alerts, such as "your score dropped" | They depend on sending email | The owner has to open the dashboard |
+| Email alerts, such as "your score dropped" | The daily limit of a free email provider is kept for password resets | The owner has to open the dashboard |
 | PageSpeed Insights and Core Web Vitals | Optional in the assignment. A made-up result in a report would mislead the owner, so there is no mock | Speed is judged by response time and HTML size only, and the report says so |
 | Running the pages in a browser | It needs far more memory than a free host offers | Content that only JavaScript creates is not seen |
 | Automatic renewal | It needs the subscriptions of Razorpay, with stored cards and a mandate of the customer | The user buys the next 30 days by hand |
@@ -263,7 +262,7 @@ Details: [AI_INTEGRATION.md](docs/AI_INTEGRATION.md#ask-ai).
 
 **Admins do not pay.** They run the service, so a purchase would only put invented money into the statistics. They have every feature without a plan, and the API refuses a purchase or a plan for them. They are not counted as customers. A plan that somebody had before they became an admin keeps running and applies again when the role is removed. Instead of Billing they have a page with all plans that shows how often each one was purchased, its revenue and its customers now. The last number can differ from the first: one customer can buy several times, paid time ends, and an admin can give a plan without a payment. To try the checkout, an admin adds a normal user.
 
-**Admins add users and other admins through a link.** An admin could also type a first password, but then two people know it. Instead the account starts without one, and a link that works once within 24 hours lets its owner choose it. The admin passes the link on, because no email is sent. Somebody who has an account already is made an admin with one click.
+**Admins add users and other admins through a link.** An admin could also type a first password, but then two people know it. Instead the account starts without one, and a link that works once within 24 hours lets its owner choose it. The admin passes the link on. Somebody who has an account already is made an admin with one click.
 
 **Deactivate, not delete.** The account can come back with its websites and payments. Until then it gets no scheduled audits, because nobody can read them.
 
@@ -304,7 +303,7 @@ Next steps, in order:
 
 **Payments.** Without Razorpay keys, `simulated-gateway.ts` takes the place of the provider, and `/payments/simulated-checkout` that of its window. With keys, this address answers 404. A real provider also repeats failed webhooks; the simulation sends each one once. The messages about a lower plan are simulated in both cases.
 
-**Email.** No email is sent. An admin sees the link for a new user and passes it on. In development the password reset link is written to the log. In production an error is logged without the link, so on the live version password reset waits for a real provider in `email.service.ts`.
+**Email.** Brevo sends the password reset emails where `BREVO_API_KEY` and `EMAIL_FROM` are set. It is asked over HTTPS, because the free plan of Render blocks the ports of SMTP. Without them, the link is written to the log in development, and production logs an error without the link.
 
 ## Changes from the preferred stack
 

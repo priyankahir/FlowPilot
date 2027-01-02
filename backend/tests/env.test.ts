@@ -42,6 +42,14 @@ describe("parseEnv", () => {
     ).toThrow(/RAZORPAY_KEY_SECRET: must be set together/);
   });
 
+  it("takes the key for emails only together with a sender", () => {
+    const email = { BREVO_API_KEY: "key", EMAIL_FROM: "hello@example.com" };
+    expect(parseEnv({ ...valid, ...email })).toMatchObject(email);
+    expect(() => parseEnv({ ...valid, ...email, EMAIL_FROM: "" })).toThrow(
+      /EMAIL_FROM: must be set together/,
+    );
+  });
+
   it("names every invalid variable", () => {
     expect(() => parseEnv({ NODE_ENV: "staging", PORT: "abc" })).toThrow(
       /NODE_ENV[\s\S]*PORT[\s\S]*MONGODB_URI/,

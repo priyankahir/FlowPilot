@@ -44,6 +44,16 @@ it("gives the same answer whether or not the account exists", async () => {
   });
 });
 
+it("stops a flood of emails, also for an unknown address", async () => {
+  const email = uniqueEmail();
+  for (let sent = 0; sent < 3; sent++) {
+    const response = await post("/auth/forgot-password", { email });
+    expect(response.status).toBe(200);
+  }
+  const response = await post("/auth/forgot-password", { email });
+  expect(response.status).toBe(429);
+});
+
 it("changes the password once and signs out every device", async () => {
   const { client, email } = await signUp();
   const token = await requestToken(email);

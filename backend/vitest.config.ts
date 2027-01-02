@@ -16,7 +16,9 @@ export default defineConfig({
       JWT_ACCESS_SECRET: "test-secret-that-is-long-enough-to-pass",
       PAYMENT_KEY_SECRET: "test-key-secret-that-is-long-enough-to-pass",
       PAYMENT_WEBHOOK_SECRET: "test-webhook-secret-that-is-long-enough",
-      // Tests never ask a real AI or payment service.
+      // Tests never ask a real AI, payment or email service.
+      BREVO_API_KEY: "",
+      EMAIL_FROM: "",
       GEMINI_API_KEY: "",
       RAZORPAY_KEY_ID: "",
       RAZORPAY_KEY_SECRET: "",
