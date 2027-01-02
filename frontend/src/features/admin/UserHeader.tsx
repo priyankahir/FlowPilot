@@ -37,7 +37,7 @@ const UserHeader = ({ user }: { user: AdminUserDetails }) => (
         label="Paid in total"
         value={formatPrice(user.paid.amount, user.paid.currency)}
       >
-        Simulated payments
+        Test payments
       </KeyFigure>
       <KeyFigure label="Websites" value={user.websiteCount}>
         Active and paused

@@ -22,10 +22,15 @@ export type Plan = {
   hasPriorityProcessing: boolean;
 };
 
+/** How payments are taken: at Razorpay, or without an account there by a simulation. */
+type CheckoutSettings =
+  { provider: "razorpay"; keyId: string } | { provider: "simulated" };
+
 export type PlanCatalogue = {
   currency: string;
   periodDays: number;
   plans: Plan[];
+  checkout: CheckoutSettings;
 };
 
 export type Subscription = {
@@ -44,7 +49,8 @@ export type Payment = {
   createdAt: string;
 };
 
-type PaymentConfirmation = {
+/** The signed proof that an order was paid. Only the API can check it. */
+export type PaymentConfirmation = {
   orderId: string;
   paymentId: string;
   signature: string;
@@ -109,19 +115,30 @@ export const usePayments = (page: number) =>
     placeholderData: keepPreviousData,
   });
 
-type PaymentRequest = { plan: PlanId; outcome: "success" | "failure" };
+export const simulatePayment = async (
+  { orderId }: Payment,
+  outcome: "success" | "failure",
+): Promise<PaymentConfirmation> =>
+  (
+    await apiClient.post<ApiResponse<PaymentConfirmation>>(
+      "/payments/simulated-checkout",
+      { orderId, outcome },
+    )
+  ).data.data;
 
-async function pay({ plan, outcome }: PaymentRequest): Promise<Subscription> {
+type PaymentRequest = {
+  plan: PlanId;
+  payOrder: (order: Payment) => Promise<PaymentConfirmation>;
+};
+
+async function pay({ plan, payOrder }: PaymentRequest): Promise<Subscription> {
   const order = await apiClient.post<ApiResponse<Payment>>("/payments/orders", {
     plan,
   });
-  const confirmation = await apiClient.post<ApiResponse<PaymentConfirmation>>(
-    "/payments/simulated-checkout",
-    { orderId: order.data.data.orderId, outcome },
-  );
+  const confirmation = await payOrder(order.data.data);
   const result = await apiClient.post<ApiResponse<Subscription>>(
     "/payments/verify",
-    confirmation.data.data,
+    confirmation,
   );
   return result.data.data;
 }

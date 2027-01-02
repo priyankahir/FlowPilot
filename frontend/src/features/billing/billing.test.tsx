@@ -4,7 +4,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { AxiosError, type AxiosResponse } from "axios";
 import { afterEach, expect, it, vi } from "vitest";
-import type { Plan } from "./billing.service";
+import type { Plan, PlanCatalogue } from "./billing.service";
 import BillingPlans from "./BillingPlans";
 import Checkout from "./Checkout";
 import PaymentHistory from "./PaymentHistory";
@@ -44,14 +44,20 @@ const post = vi.spyOn(apiClient, "post");
 
 afterEach(() => {
   vi.resetAllMocks();
+  delete window.Razorpay;
 });
 
-const serve = (plan: Plan, currentPeriodEnd: string | null) => {
+const serve = (
+  plan: Plan,
+  currentPeriodEnd: string | null,
+  checkout: PlanCatalogue["checkout"] = { provider: "simulated" },
+) => {
   const answers: Record<string, unknown> = {
     "/subscriptions/plans": {
       currency: "INR",
       periodDays: 30,
       plans: [free, pro, business],
+      checkout,
     },
     "/subscriptions/me": { plan, currentPeriodEnd },
     "/websites": {
@@ -253,6 +259,75 @@ it("explains a declined payment and lets the user try again", async () => {
     "Nothing was charged",
   );
   expect(screen.getByRole("button", { name: /^Pay/ })).toBeEnabled();
+});
+
+const razorpayCheckout = { provider: "razorpay", keyId: "rzp_test_1" } as const;
+
+/** Stands in for the script of Razorpay. The test decides what happens in the window. */
+const openWindow = () => {
+  const open = vi.fn();
+  const Razorpay = vi.fn(function (this: { open: () => void }) {
+    this.open = open;
+  });
+  window.Razorpay = Razorpay as unknown as typeof window.Razorpay;
+  return {
+    open,
+    getOptions: () => (Razorpay.mock.calls as unknown[][])[0]?.[0],
+  };
+};
+
+it("opens the window of Razorpay and lets the API check its answer", async () => {
+  const { open, getOptions } = openWindow();
+  serve(free, null, razorpayCheckout);
+  post
+    .mockResolvedValueOnce({ data: { data: orderedPayment } })
+    .mockResolvedValueOnce({
+      data: {
+        data: { plan: pro, currentPeriodEnd: "2027-02-10T10:00:00.000Z" },
+      },
+    });
+  renderCheckout("pro");
+  await userEvent.click(
+    await screen.findByRole("button", { name: "Pay ₹999" }),
+  );
+  await waitFor(() => expect(open).toHaveBeenCalled());
+  const options = getOptions() as {
+    handler: (answer: Record<string, string>) => void;
+  };
+  expect(options).toMatchObject({ key: "rzp_test_1", order_id: "order_1" });
+  expect(post).toHaveBeenCalledTimes(1);
+
+  options.handler({
+    razorpay_order_id: "order_1",
+    razorpay_payment_id: "pay_1",
+    razorpay_signature: "signature",
+  });
+
+  expect(await screen.findByText("You are on the Pro plan")).toBeVisible();
+  expect(post).toHaveBeenLastCalledWith("/payments/verify", {
+    orderId: "order_1",
+    paymentId: "pay_1",
+    signature: "signature",
+  });
+});
+
+it("starts no plan when the window of Razorpay is closed", async () => {
+  const { open, getOptions } = openWindow();
+  serve(free, null, razorpayCheckout);
+  post.mockResolvedValueOnce({ data: { data: orderedPayment } });
+  renderCheckout("pro");
+  await userEvent.click(
+    await screen.findByRole("button", { name: "Pay ₹999" }),
+  );
+  await waitFor(() => expect(open).toHaveBeenCalled());
+
+  (getOptions() as { modal: { ondismiss: () => void } }).modal.ondismiss();
+
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    /You closed the payment window/,
+  );
+  expect(post).toHaveBeenCalledTimes(1);
+  expect(screen.getByRole("button", { name: "Pay ₹999" })).toBeEnabled();
 });
 
 it("says what happens to the days of the current plan", async () => {

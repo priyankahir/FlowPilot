@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 const FACTS = [
   "Each payment covers 30 days",
   "No automatic renewal",
-  "Payments are simulated",
+  "Payments in test mode",
 ];
 
 const PricingPage = async () => {
@@ -37,7 +37,7 @@ const PricingPage = async () => {
           Plans for one website or many
         </h1>
         <p className="mx-auto max-w-xl text-md text-(--text-secondary-strong)">
-          Payments are simulated: you can try every plan and no money moves.
+          Payments run in test mode: you can try every plan and no money moves.
         </p>
       </div>
       <HydrationBoundary state={dehydrate(queryClient)}>
