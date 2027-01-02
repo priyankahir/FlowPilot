@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const MAX_QUESTION_LENGTH = 500;
+const MAX_QUESTION_LENGTH = 500;
 
 export const questionSchema = z.object({
   question: z
