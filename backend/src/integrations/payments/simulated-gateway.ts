@@ -1,4 +1,4 @@
-import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { env } from "../../config/env.js";
 import { PLAN_IDS, type PlanId } from "../../modules/subscriptions/plans.js";
@@ -7,32 +7,15 @@ import type {
   PaymentGateway,
   WebhookEvent,
 } from "./payment-gateway.js";
+import { getConfirmationContent, isSignatureValid, sign } from "./signature.js";
 import { sendWebhook } from "./webhook-sender.js";
 
 /**
- * Stands in for a real provider. No money moves. It signs its messages the way
- * Razorpay does, so everything that receives them works as it would in production.
+ * Stands in for Razorpay where no keys are set, so the project runs without an account.
+ * It signs its messages the same way, so everything that receives them stays the same.
  */
 
 const SIGNATURE_HEADER = "x-payment-signature";
-
-const sign = (content: string | Buffer, secret: string) =>
-  createHmac("sha256", secret).update(content).digest("hex");
-
-function isSignatureValid(
-  content: string | Buffer,
-  signature: string,
-  secret: string,
-): boolean {
-  const expected = Buffer.from(sign(content, secret));
-  const received = Buffer.from(signature);
-  return (
-    expected.length === received.length && timingSafeEqual(expected, received)
-  );
-}
-
-const confirmationContent = (orderId: string, paymentId: string) =>
-  `${orderId}|${paymentId}`;
 
 const webhookSchema: z.ZodType<WebhookEvent> = z.discriminatedUnion("type", [
   z.object({
@@ -54,25 +37,25 @@ const webhookSchema: z.ZodType<WebhookEvent> = z.discriminatedUnion("type", [
 
 export const simulatedGateway: PaymentGateway = {
   name: "simulated",
+  checkout: { provider: "simulated" },
 
   createOrder: () => Promise.resolve({ orderId: `order_${randomUUID()}` }),
 
-  isConfirmationAuthentic: ({ orderId, paymentId, signature }) =>
+  isConfirmationAuthentic: (confirmation) =>
     isSignatureValid(
-      confirmationContent(orderId, paymentId),
-      signature,
+      getConfirmationContent(confirmation),
+      confirmation.signature,
       env.PAYMENT_KEY_SECRET,
     ),
 
   readWebhook(rawBody, headers) {
-    const signature = headers[SIGNATURE_HEADER];
-    if (
-      typeof signature !== "string" ||
-      !isSignatureValid(rawBody, signature, env.PAYMENT_WEBHOOK_SECRET)
-    ) {
-      return undefined;
-    }
-    return webhookSchema.parse(JSON.parse(rawBody.toString("utf8")));
+    return isSignatureValid(
+      rawBody,
+      headers[SIGNATURE_HEADER],
+      env.PAYMENT_WEBHOOK_SECRET,
+    )
+      ? webhookSchema.parse(JSON.parse(rawBody.toString("utf8")))
+      : undefined;
   },
 };
 
@@ -84,6 +67,10 @@ export function createWebhook(event: WebhookEvent) {
   };
 }
 
+/**
+ * A plan is a period that is paid once, so Razorpay knows of no subscription and
+ * reports no change of one. These messages are our own with either provider.
+ */
 export function simulatePlanChange(
   customerId: string,
   plan: PlanId,
@@ -117,7 +104,7 @@ export function simulatePayment(
     orderId: order.orderId,
     paymentId,
     signature: sign(
-      confirmationContent(order.orderId, paymentId),
+      getConfirmationContent({ orderId: order.orderId, paymentId }),
       env.PAYMENT_KEY_SECRET,
     ),
   };
