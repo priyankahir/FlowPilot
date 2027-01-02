@@ -73,7 +73,7 @@ These steps are for navigation. The API checks every request itself.
 ## Other flows
 
 - **Logout** revokes the session and clears both cookies.
-- **Forgot password** always gives the same response. If the account exists, a single-use link valid for 30 minutes is created and older links stop working. In development the link is written to the log.
+- **Forgot password** always gives the same response. If the account exists, a single-use link valid for 30 minutes is created and older links stop working. Brevo sends it by email. Without a key for Brevo, the link is written to the log in development.
 - **Reset password** deletes the token, changes the password and revokes every session in one transaction.
 - **Invitation:** an admin adds a user and gets a single-use link valid for 24 hours. It opens the same page as a reset, where the user chooses the first password. The account cannot sign in before that.
 - **Change password** needs the current password, revokes every session and starts a new one for the current device.

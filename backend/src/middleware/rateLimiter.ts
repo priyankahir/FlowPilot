@@ -33,10 +33,21 @@ export const createAuthRateLimiter = (
     limit,
   });
 
+const getEmail: Options["keyGenerator"] = (req) =>
+  (req.body as { email: string }).email;
+
 export const createLoginFailureLimiter = (limit = 10) =>
   createLimiter("Too many failed sign-ins. Please try again in 15 minutes.", {
     windowMs: FIFTEEN_MINUTES_MS,
     limit,
     skipSuccessfulRequests: true,
-    keyGenerator: (req) => (req.body as { email: string }).email,
+    keyGenerator: getEmail,
+  });
+
+/** Protects the owner of an address from a flood of emails. */
+export const createResetEmailLimiter = (limit = 3) =>
+  createLimiter("Too many reset links. Please try again in 15 minutes.", {
+    windowMs: FIFTEEN_MINUTES_MS,
+    limit,
+    keyGenerator: getEmail,
   });
