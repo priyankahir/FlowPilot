@@ -16,7 +16,7 @@ The first part answers the main questions. The entries after it give the reasons
 | Skipped | Why | What it costs |
 | --- | --- | --- |
 | Payments with real money | They need a verified business. Razorpay runs in test mode, and a simulation takes its place where no keys are set | Nobody can really pay. See [Mocked services](#mocked-services) |
-| Sending email | It needs a provider and a verified domain. Only the password reset needs it today | On a deployed version a forgotten password cannot be reset |
+| Sending email | It needs a provider and a verified domain. Only the password reset needs it today | On the live version a forgotten password cannot be reset |
 | Email alerts, such as "your score dropped" | They depend on sending email | The owner has to open the dashboard |
 | PageSpeed Insights and Core Web Vitals | Optional in the assignment. A made-up result in a report would mislead the owner, so there is no mock | Speed is judged by response time and HTML size only, and the report says so |
 | Running the pages in a browser | It needs far more memory than a free host offers | Content that only JavaScript creates is not seen |
@@ -304,7 +304,7 @@ Next steps, in order:
 
 **Payments.** Without Razorpay keys, `simulated-gateway.ts` takes the place of the provider, and `/payments/simulated-checkout` that of its window. With keys, this address answers 404. A real provider also repeats failed webhooks; the simulation sends each one once. The messages about a lower plan are simulated in both cases.
 
-**Email.** No email is sent. An admin sees the link for a new user and passes it on. In development the password reset link is written to the log. In production an error is logged without the link, so password reset needs a real provider in `email.service.ts` before deployment.
+**Email.** No email is sent. An admin sees the link for a new user and passes it on. In development the password reset link is written to the log. In production an error is logged without the link, so on the live version password reset waits for a real provider in `email.service.ts`.
 
 ## Changes from the preferred stack
 
