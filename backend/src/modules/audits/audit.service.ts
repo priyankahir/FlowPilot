@@ -2,7 +2,7 @@ import type { Types } from "mongoose";
 import { logger } from "../../config/logger.js";
 import { ErrorCode } from "../../constants/errorCodes.js";
 import { AppError } from "../../utils/AppError.js";
-import { type Page, type PageQuery, toPage } from "../../utils/pagination.js";
+import { findPage, type Page, type PageQuery } from "../../utils/pagination.js";
 import { getEntitlements } from "../subscriptions/entitlement.service.js";
 import { applyPlanLimits } from "../websites/website-limits.service.js";
 import type { WebsiteDocument } from "../websites/website.model.js";
@@ -114,14 +114,8 @@ export async function listAudits(
   query: PageQuery,
 ): Promise<Page<PublicRun>> {
   await getOwnWebsite(userId, websiteId);
-  const [runs, total] = await Promise.all([
-    AuditRunModel.find({ websiteId })
-      .sort({ createdAt: -1, _id: -1 })
-      .skip((query.page - 1) * query.pageSize)
-      .limit(query.pageSize),
-    AuditRunModel.countDocuments({ websiteId }),
-  ]);
-  return toPage(runs.map(toPublicRun), total, query);
+  const page = await findPage(AuditRunModel, { websiteId }, query);
+  return { ...page, results: page.results.map(toPublicRun) };
 }
 
 export async function getOwnRun(

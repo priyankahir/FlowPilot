@@ -2,10 +2,13 @@ import type { QueryFilter } from "mongoose";
 import { ErrorCode } from "../../constants/errorCodes.js";
 import { AppError } from "../../utils/AppError.js";
 import { toSearchPattern } from "../../utils/searchPattern.js";
-import { type Page, type PageQuery, toPage } from "../../utils/pagination.js";
+import { findPage, type Page, type PageQuery } from "../../utils/pagination.js";
 import { type PublicRun, startManualAudit } from "../audits/audit.service.js";
 import { isActiveUser } from "../users/user.service.js";
-import { findWebsite } from "../websites/website-schedule.service.js";
+import {
+  findWebsite,
+  websiteNotFound,
+} from "../websites/website-schedule.service.js";
 import {
   type Website,
   type WebsiteDocument,
@@ -32,26 +35,18 @@ export async function listAllWebsites(
     const pattern = toSearchPattern(search);
     filter.$or = [{ name: pattern }, { url: pattern }];
   }
-  const [websites, total] = await Promise.all([
-    WebsiteModel.find(filter)
-      .sort({ createdAt: -1, _id: -1 })
-      .skip((query.page - 1) * query.pageSize)
-      .limit(query.pageSize),
-    WebsiteModel.countDocuments(filter),
-  ]);
-  const personOf = await findPeople(websites.map(({ userId }) => userId));
-  const results = websites.map((website) => ({
+  const page = await findPage(WebsiteModel, filter, query);
+  const personOf = await findPeople(page.results.map(({ userId }) => userId));
+  const results = page.results.map((website) => ({
     ...toPublicWebsite(website),
     user: personOf(website.userId),
   }));
-  return toPage(results, total, query);
+  return { ...page, results };
 }
 
 async function findUsableWebsite(websiteId: string): Promise<WebsiteDocument> {
   const website = await findWebsite(websiteId);
-  if (!website) {
-    throw new AppError(404, ErrorCode.NOT_FOUND, "Website not found");
-  }
+  if (!website) throw websiteNotFound();
   if (!(await isActiveUser(website.userId.toString()))) {
     throw new AppError(
       409,

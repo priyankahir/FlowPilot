@@ -1,5 +1,5 @@
 import type { ClientSession } from "mongoose";
-import { type Page, type PageQuery, toPage } from "../../utils/pagination.js";
+import { findPage, type Page, type PageQuery } from "../../utils/pagination.js";
 import {
   type AdminAction,
   AdminActionModel,
@@ -33,17 +33,11 @@ export async function listActions(
   filter: ActivityFilter,
   query: PageQuery,
 ): Promise<Page<PublicAdminAction>> {
-  const [actions, total] = await Promise.all([
-    AdminActionModel.find(filter)
-      .sort({ createdAt: -1, _id: -1 })
-      .skip((query.page - 1) * query.pageSize)
-      .limit(query.pageSize),
-    AdminActionModel.countDocuments(filter),
-  ]);
+  const page = await findPage(AdminActionModel, filter, query);
   const personOf = await findPeople(
-    actions.flatMap(({ adminId, userId }) => [adminId, userId]),
+    page.results.flatMap(({ adminId, userId }) => [adminId, userId]),
   );
-  const results = actions.map((item) => ({
+  const results = page.results.map((item) => ({
     id: item.id,
     action: item.action,
     detail: item.detail ?? null,
@@ -51,5 +45,5 @@ export async function listActions(
     admin: personOf(item.adminId),
     user: personOf(item.userId),
   }));
-  return toPage(results, total, query);
+  return { ...page, results };
 }
