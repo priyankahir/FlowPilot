@@ -4,7 +4,8 @@
 flowchart LR
   Browser -->|"pages and /api/v1"| Next[Next.js]
   Next -->|rewrite| API[Express API]
-  Gateway["Payment gateway (simulated)"] -->|signed webhook| API
+  API -->|orders| Gateway["Razorpay, or a simulation"]
+  Gateway -->|signed webhook| API
   API --> DB[(MongoDB)]
   API -->|questions| AI["Gemini API"]
   Worker[Audit worker] --> DB
@@ -12,7 +13,7 @@ flowchart LR
   Worker -->|recommendations| AI
 ```
 
-The website, the API, the worker and the database exist today. The payment gateway is simulated inside the API but reports payments through the same signed webhook. Gemini writes the recommendations and answers questions about a report. It is optional.
+The website, the API, the worker and the database exist today. Razorpay takes the payments in test mode. Without its keys, a simulation inside the API does, and reports them through the same signed webhook. Gemini writes the recommendations and answers questions about a report. It is optional.
 
 ## Processes
 

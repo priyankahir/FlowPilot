@@ -15,7 +15,7 @@ The browser only knows the address of the website. That keeps the cookies first-
 
 ## Before you start
 
-- **Payments are simulated.** Everybody who signs up can take a paid plan without paying.
+- **Payments run in test mode.** Everybody who signs up can take a paid plan without paying.
 - **No email is sent.** In production the reset link is not written to the log either, so a forgotten password cannot be reset until [email.service.ts](../backend/src/integrations/email/email.service.ts) uses a real provider.
 - **The free plan of Render sleeps** after 15 minutes without a visitor, and then the worker sleeps too. Audits that became due in the meantime run after the next visit, which itself waits about a minute. For audits that are always on time, use a paid instance.
 - **The free plan of Vercel** is for personal, non-commercial projects.
@@ -47,6 +47,8 @@ Create a **Web Service** from the repository.
 | `JWT_ACCESS_SECRET`, `PAYMENT_KEY_SECRET`, `PAYMENT_WEBHOOK_SECRET` | Three new random values, not those of your computer |
 | `TRUST_PROXY_HOPS` | See [below](#the-number-of-proxies) |
 | `AUDIT_CONCURRENCY` | `1` on an instance with 512 MB |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Optional, test keys. Without them, payments are simulated |
+| `RAZORPAY_WEBHOOK_SECRET` | See [the webhook](#4-the-webhook-of-razorpay) |
 | `GEMINI_API_KEY` | Optional. Without it there are no recommendations and no answers to questions |
 
 The host sets `PORT`. If a variable is missing or wrong, the service stops and names it in the log.
@@ -65,6 +67,17 @@ Import the same repository in Vercel.
 Both are read while the website is built, so build it again after changing one. With an `https` address in `SITE_URL`, browsers are also told to use HTTPS only.
 
 If the address of the website was not known in step 2, set `FRONTEND_ORIGIN` now. Until both match, every sign-in is refused with 403.
+
+## 4. The webhook of Razorpay
+
+Only with Razorpay keys. Without the webhook, a plan starts only if the browser comes back after the payment.
+
+1. Create a random secret: `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`.
+2. In the Razorpay dashboard, in test mode, open **Account & Settings > Webhooks** and add a webhook.
+3. URL: the address of the API service with `/api/v1/payments/webhook`. Secret: the one from step 1. Events: `payment.captured` and `payment.failed`.
+4. Set `RAZORPAY_WEBHOOK_SECRET` to the same secret and start the API again.
+
+The delivery list of the webhook shows the status 200 after a test payment.
 
 ## The number of proxies
 
@@ -85,7 +98,7 @@ Do not set it higher than needed. Then visitors could invent an address for ever
 
 Use passwords that you use nowhere else:
 
-1. A **test user**, who signs up on the live website. Take the Business plan with the button for a successful payment on the simulated checkout; no card details are needed. Add two real websites, so that reports and recommendations are there from the start.
+1. A **test user**, who signs up on the live website. Take the Business plan at the checkout. With Razorpay keys, pay with the test card that the page shows, otherwise with one click. Add two real websites, so that reports and recommendations are there from the start.
 2. An **admin** of their own, added under **Users**, if reviewers should see the admin panel. Admins can change every account, so deactivate this one after the review.
 
 Send the passwords with the submission. Do not write them into the repository.
