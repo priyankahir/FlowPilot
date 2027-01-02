@@ -1,8 +1,14 @@
 # Deployment
 
-FlowPilot needs three things: a host for the website, a host for the API and the worker, and a MongoDB replica set. This guide uses the free plans of Vercel, Render and MongoDB Atlas. Any other host for Node.js works the same way.
+FlowPilot is live on the free plans of Vercel, Render and MongoDB Atlas. This guide shows how it is set up. Any other host for Node.js works the same way.
 
-**Status.** The production builds, the start commands and the settings below were run on a local computer in production mode. The project has not been deployed to these services yet.
+| Part | Host | Address |
+| --- | --- | --- |
+| Website | Vercel | https://flowpilot-audits.vercel.app |
+| API and worker | Render | https://flowpilot-api-1xvm.onrender.com/api/v1/health |
+| Database | MongoDB Atlas | Not public |
+
+Both hosts deploy again by themselves when `main` changes.
 
 ```mermaid
 flowchart LR
@@ -17,14 +23,14 @@ The browser only knows the address of the website. That keeps the cookies first-
 
 - **Payments run in test mode.** Everybody who signs up can take a paid plan without paying.
 - **No email is sent.** In production the reset link is not written to the log either, so a forgotten password cannot be reset until [email.service.ts](../backend/src/integrations/email/email.service.ts) uses a real provider.
-- **The free plan of Render sleeps** after 15 minutes without a visitor, and then the worker sleeps too. Audits that became due in the meantime run after the next visit, which itself waits about a minute. For audits that are always on time, use a paid instance.
+- **The free plan of Render sleeps** after 15 minutes without a visitor, and then the worker sleeps too. Audits that became due in the meantime run after the next visit, which itself waits about a minute. [A monitor](#5-keep-the-api-awake) prevents this.
 - **The free plan of Vercel** is for personal, non-commercial projects.
 
 ## 1. Database
 
 1. Create a free cluster in MongoDB Atlas. It is a replica set already, which the transactions need.
-2. Create a database user with a generated password and the role `readWrite` on the database `flowpilot` only.
-3. Allow the addresses of the API host under **Network Access**. Render lists its outbound addresses in the dashboard of the service.
+2. Create a database user with a generated password and the role `readWrite` on the database `flowpilot_live` only. Development needs a database with another name. Otherwise a worker on a local computer takes jobs of the live version.
+3. Allow the addresses of the API host under **Network Access**. Render lists its outbound addresses in the dashboard of the service, under **Connect > Outbound**.
 
 ## 2. API and worker
 
@@ -32,6 +38,7 @@ Create a **Web Service** from the repository.
 
 | Setting | Value |
 | --- | --- |
+| Branch | `main` |
 | Root directory | Empty, the main folder |
 | Build command | `yarn install --production=false && yarn --cwd backend install --production=false && yarn --cwd backend build` |
 | Start command | `yarn start:backend` |
@@ -42,10 +49,11 @@ Create a **Web Service** from the repository.
 | Variable | Value |
 | --- | --- |
 | `NODE_ENV` | `production` |
-| `MONGODB_URI` | The connection string, with `/flowpilot` as the database |
-| `FRONTEND_ORIGIN` | The address of the website, such as `https://flowpilot.vercel.app` |
+| `NODE_VERSION` | `24.24.0`. Render takes the newest version otherwise |
+| `MONGODB_URI` | The connection string, with `/flowpilot_live` as the database |
+| `FRONTEND_ORIGIN` | The address of the website, such as `https://flowpilot-audits.vercel.app` |
 | `JWT_ACCESS_SECRET`, `PAYMENT_KEY_SECRET`, `PAYMENT_WEBHOOK_SECRET` | Three new random values, not those of your computer |
-| `TRUST_PROXY_HOPS` | See [below](#the-number-of-proxies) |
+| `TRUST_PROXY_HOPS` | `4` with Vercel and Render, see [below](#the-number-of-proxies) |
 | `AUDIT_CONCURRENCY` | `1` on an instance with 512 MB |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Optional, test keys. Without them, payments are simulated |
 | `RAZORPAY_WEBHOOK_SECRET` | See [the webhook](#4-the-webhook-of-razorpay) |
@@ -59,7 +67,7 @@ Import the same repository in Vercel.
 
 | Setting | Value |
 | --- | --- |
-| Root directory | `frontend` |
+| Root directory | `frontend`. If Vercel offers to import both folders, choose the single project `frontend` |
 | Framework | Next.js, with the default commands |
 | `API_ORIGIN` | The address of the API service, without a path |
 | `SITE_URL` | The public address of the website |
@@ -79,16 +87,20 @@ Only with Razorpay keys. Without the webhook, a plan starts only if the browser 
 
 The delivery list of the webhook shows the status 200 after a test payment.
 
+## 5. Keep the API awake
+
+Let a free monitor, such as UptimeRobot, open `/api/v1/health` of the API service every 5 minutes. The 750 free hours of Render are enough for one service that never sleeps.
+
 ## The number of proxies
 
-Rate limits count requests for each visitor, so the API must know their address. `TRUST_PROXY_HOPS` says how many servers in front of it add to `X-Forwarded-For`. It depends on the hosts, so measure it:
+Rate limits count requests for each visitor, so the API must know their address. `TRUST_PROXY_HOPS` says how many servers in front of it add to `X-Forwarded-For`. We measured `4` for a website on Vercel with an API on Render. With `3`, visitors were counted by the address of Vercel. For other hosts, measure it:
 
 1. Start with `1`.
 2. Open `/api/v1/health` of the website on a computer, several times, and look at the response header `RateLimit`. The number after `r=` goes down.
 3. Open it once on a phone with mobile data. If its count starts from the top, the value is right.
 4. If both share one count, the API sees a proxy instead of the visitor. Add one and try again.
 
-Do not set it higher than needed. Then visitors could invent an address for every request and would have no limit.
+Do not set it higher than needed. Then visitors could invent an address for every request and would have no limit. Requests that go to the address of Render directly can do this already, see [SECURITY.md](../SECURITY.md#known-limitations).
 
 ## The first admin
 

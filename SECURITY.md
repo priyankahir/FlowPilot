@@ -78,7 +78,7 @@ Page text can contain instructions aimed at the model. It is passed as data, out
 - An access token stays valid until it expires, up to 15 minutes after logout, a password change or a reset. `/users/me` and the admin area check the account itself, so a deactivated user loses them at once.
 - Ten failed sign-ins block an email for 15 minutes, so someone can deliberately block another person's sign-in for that time.
 - Rate-limit counters are held in memory, so they reset on restart and are not shared between instances.
-- `TRUST_PROXY_HOPS` must match the deployment. If clients can reach the API directly while it is 1 or more, they can forge their address and avoid rate limits.
+- `TRUST_PROXY_HOPS` must match the deployment. The live API can also be reached directly at Render, and such a client can forge its address and avoid the limits for each address. The limit of failed sign-ins counts for each email, so it still holds.
 - The Content Security Policy allows inline styles, because the charts and the toast package use them. Scripts are strict.
 - `yarn audit` reports weaknesses, two of them rated high, in `domutils`, which `cheerio` uses to read HTML. The fixed version does not work with the newest `cheerio`, 1.2.0. They are about pages and feeds that take too much time or memory or are nested too deeply, which the separate process above contains.
 - The password of an account can only be reset where emails are sent. In production no provider is configured yet, and the link is not logged.
