@@ -8,7 +8,7 @@ Every control on this page exists in the code today. What is missing is listed a
 | --- | --- |
 | Environment validated at startup; errors name variables, never values | `backend/src/config/env.ts` |
 | Security headers, with HTTPS only where the public address has it | Helmet on the API, `next.config.ts` on the frontend |
-| Content Security Policy with a nonce for every answer: no inline script, no `eval`, no scripts of other websites, no frames | `frontend/src/proxy.ts`, `frontend/src/lib/contentSecurityPolicy.ts` |
+| Content Security Policy with a nonce for every answer: no inline script, no `eval`, no scripts of other websites except the payment window, no other frames | `frontend/src/proxy.ts`, `frontend/src/lib/contentSecurityPolicy.ts` |
 | Global rate limit per IP | `backend/src/middleware/rateLimiter.ts` |
 | JSON bodies limited to 100 KB | `backend/src/app.ts` |
 | Body validation that drops unknown fields | `backend/src/middleware/validateRequest.ts` |
@@ -23,7 +23,9 @@ Every control on this page exists in the code today. What is missing is listed a
 | Stricter limits for sign-in, registration and password reset per IP, and for failed sign-ins per email | `backend/src/middleware/rateLimiter.ts` |
 | Sign-in returns only to pages under `/dashboard` and `/admin`, never to another site, and only to pages of the user's role | `frontend/src/lib/loginRedirect.ts`, `frontend/src/features/auth/roleAreas.ts` |
 | Without a payment, a user can only lower the plan; the check is part of the database update | `backend/src/modules/subscriptions/subscription.service.ts` |
-| Payment confirmations and all webhooks, also those about plan changes, need a valid HMAC-SHA256 signature, compared in constant time; webhooks are checked over the raw body before parsing | `backend/src/integrations/payments/simulated-gateway.ts` |
+| Payment confirmations and all webhooks, also those about plan changes, need a valid HMAC-SHA256 signature, compared in constant time; webhooks are checked over the raw body before parsing | `backend/src/integrations/payments/signature.ts`, `razorpay-gateway.ts`, `simulated-gateway.ts` |
+| Card details are entered in a frame of Razorpay and never reach FlowPilot. Its script is loaded only when somebody pays, and the policy allows a frame from one address only | `frontend/src/features/billing/razorpay.ts`, `frontend/src/lib/contentSecurityPolicy.ts` |
+| Live keys of Razorpay are refused at startup, and the simulated checkout is closed while Razorpay is used | `backend/src/config/env.ts`, `backend/src/modules/payments/payment.service.ts` |
 | Prices come from the server, and a webhook's amount and currency must match the stored order | `backend/src/modules/payments/payment.service.ts` |
 | A payment counts once, however often it is reported; another user's order is answered with 404 | `backend/src/modules/payments/payment.service.ts` |
 | Ownership: website queries always include the user, so another user's website is answered with 404 | `backend/src/modules/websites/website.service.ts` |
@@ -70,12 +72,13 @@ Page text can contain instructions aimed at the model. It is passed as data, out
 
 ## Known limitations
 
-- Payments are simulated, so any signed-in user can get a paid plan without paying. Replace the simulated gateway before selling anything.
+- Payments run in test mode, so any signed-in user can get a paid plan without paying. Selling needs live keys, which the configuration refuses on purpose, and a way to refund.
+- If the browser loses the connection right after a payment at Razorpay, only the webhook can start the plan. On a local computer there is no webhook, because Razorpay needs a public address.
 - Registration reveals that an email already has an account. Hiding this needs email verification.
 - An access token stays valid until it expires, up to 15 minutes after logout, a password change or a reset. `/users/me` and the admin area check the account itself, so a deactivated user loses them at once.
 - Ten failed sign-ins block an email for 15 minutes, so someone can deliberately block another person's sign-in for that time.
 - Rate-limit counters are held in memory, so they reset on restart and are not shared between instances.
 - `TRUST_PROXY_HOPS` must match the deployment. If clients can reach the API directly while it is 1 or more, they can forge their address and avoid rate limits.
 - The Content Security Policy allows inline styles, because the charts and the toast package use them. Scripts are strict.
-- `yarn audit` reports weaknesses in packages that `cheerio` uses to read HTML. No fixed version of `cheerio` exists yet. Almost all of them are about pages that take too long to read, which the separate process above contains.
+- `yarn audit` reports weaknesses, two of them rated high, in `domutils`, which `cheerio` uses to read HTML. The fixed version does not work with the newest `cheerio`, 1.2.0. They are about pages and feeds that take too much time or memory or are nested too deeply, which the separate process above contains.
 - The password of an account can only be reset where emails are sent. In production no provider is configured yet, and the link is not logged.

@@ -10,6 +10,10 @@ import type {
   AnsweredQuestion,
   Conversation,
 } from "../src/modules/assistant/assistant.service.js";
+import {
+  getQuestionsLeft,
+  takeQuestion,
+} from "../src/modules/assistant/daily-limit.js";
 import { readPartialAnswer } from "../src/modules/assistant/read-answer.js";
 import { AuditReportModel } from "../src/modules/audits/audit-report.model.js";
 import { AuditRunModel } from "../src/modules/audits/audit-run.model.js";
@@ -324,6 +328,23 @@ describe("the daily limit", () => {
     const responses = await Promise.all([ask(), ask(), ask()]);
     expect(responses.map(({ status }) => status)).toEqual([200, 200, 200]);
     expect((await read()).questionsLeft).toBe(17);
+  });
+
+  it("gives a question back to the day it was asked on", async () => {
+    const userId = new mongoose.Types.ObjectId().toString();
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      vi.setSystemTime("2027-01-05T23:59:59Z");
+      const taken = await takeQuestion(userId, 1);
+      vi.setSystemTime("2027-01-06T00:00:01Z");
+      await takeQuestion(userId, 1);
+      await taken?.giveBack();
+      expect(await getQuestionsLeft(userId, 1)).toBe(0);
+      vi.setSystemTime("2027-01-05T23:59:59Z");
+      expect(await getQuestionsLeft(userId, 1)).toBe(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("follows the plan", async () => {

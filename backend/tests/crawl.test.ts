@@ -70,6 +70,19 @@ describe("crawling", () => {
     expect(pages[1]?.content).toBeUndefined();
   });
 
+  it("says so if the elements of a page are nested too deeply", async () => {
+    const tooDeep = `<h1>${"<span>".repeat(20_000)}Hi`;
+    site.serve({ "/": linkTo("/deep"), "/deep": tooDeep });
+    const { pages } = await crawlSite(site.url());
+    expect(pages[1]).toMatchObject({ status: 200, content: undefined });
+
+    site.serve({ "/": tooDeep });
+    await expect(crawlSite(site.url())).rejects.toMatchObject({
+      message: expect.stringContaining("too complex") as string,
+      isTemporary: false,
+    });
+  });
+
   it("does not take a home page for a robots.txt or a sitemap", async () => {
     site.serve({ "/": "Hi", "/robots.txt": "Hi", "/sitemap.xml": "Hi" });
     expect(await crawlSite(site.url())).toMatchObject({

@@ -45,7 +45,7 @@ const KeyStats = ({
         label="Revenue"
         value={formatPrice(current.revenue, currency)}
         change={{ now: current.revenue, before: previous.revenue }}
-        note={`${current.payments} simulated payments`}
+        note={`${current.payments} test payments`}
         trend={days.map(({ revenue }) => revenue)}
       />
       <StatCard

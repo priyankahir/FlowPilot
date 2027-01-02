@@ -27,16 +27,27 @@ type SubscriptionEvent = {
 
 export type WebhookEvent = PaymentEvent | SubscriptionEvent;
 
+/** What a provider's message means for us. Undefined unless it signed exactly these bytes. */
+export type WebhookResult = WebhookEvent | "not-needed" | undefined;
+
+export type PaymentProvider = "razorpay" | "simulated";
+
+/** What the browser needs to open the payment window. Nothing in it is secret. */
+type CheckoutSettings =
+  { provider: "razorpay"; keyId: string } | { provider: "simulated" };
+
+/** The provider refused an order or did not answer. */
+export class PaymentGatewayError extends Error {
+  override name = "PaymentGatewayError";
+}
+
 export type PaymentGateway = {
-  name: string;
+  name: PaymentProvider;
+  checkout: CheckoutSettings;
   createOrder(order: {
     amount: number;
     currency: string;
   }): Promise<{ orderId: string }>;
   isConfirmationAuthentic(confirmation: PaymentConfirmation): boolean;
-  /** Undefined unless the provider signed exactly these bytes. */
-  readWebhook(
-    rawBody: Buffer,
-    headers: IncomingHttpHeaders,
-  ): WebhookEvent | undefined;
+  readWebhook(rawBody: Buffer, headers: IncomingHttpHeaders): WebhookResult;
 };

@@ -45,6 +45,11 @@ export const formatUpcoming = (isoDate: string): string =>
     ? "In a moment"
     : formatDateTime(isoDate);
 
+export const formatPath = (url: string): string => {
+  const { pathname, search } = new URL(url);
+  return pathname + search;
+};
+
 export const formatMilliseconds = (milliseconds: number): string =>
   milliseconds < 1000
     ? `${Math.round(milliseconds)} ms`

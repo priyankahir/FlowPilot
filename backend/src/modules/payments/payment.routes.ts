@@ -1,5 +1,6 @@
 import express, { Router } from "express";
 import { authenticate } from "../../middleware/authenticate.js";
+import { validateIdParam } from "../../middleware/validateIdParam.js";
 import { validateBody } from "../../middleware/validateRequest.js";
 import * as controller from "./payment.controller.js";
 import {
@@ -7,10 +8,13 @@ import {
   simulatedCheckoutSchema,
   verifyPaymentSchema,
 } from "./payment.validation.js";
+import { downloadReceipt } from "./receipt.controller.js";
 
 export const paymentRoutes = Router()
+  .param("paymentId", validateIdParam)
   .use(authenticate)
   .get("/", controller.listPayments)
+  .get("/:paymentId/receipt", downloadReceipt)
   .post("/orders", validateBody(createOrderSchema), controller.createOrder)
   .post(
     "/simulated-checkout",

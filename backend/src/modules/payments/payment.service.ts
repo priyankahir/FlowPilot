@@ -1,18 +1,22 @@
+import type { IncomingHttpHeaders } from "node:http";
 import mongoose, { type ClientSession } from "mongoose";
 import { logger } from "../../config/logger.js";
 import { ErrorCode } from "../../constants/errorCodes.js";
 import { isDuplicateKeyError } from "../../database/isDuplicateKeyError.js";
-import type {
-  PaymentConfirmation,
-  PaymentEvent,
-  WebhookEvent,
+import { paymentGateway as gateway } from "../../integrations/payments/index.js";
+import {
+  type PaymentConfirmation,
+  type PaymentEvent,
+  PaymentGatewayError,
+  type PaymentProvider,
+  type WebhookEvent,
 } from "../../integrations/payments/payment-gateway.js";
 import {
-  simulatedGateway as gateway,
+  simulatedGateway,
   simulatePayment,
 } from "../../integrations/payments/simulated-gateway.js";
 import { AppError } from "../../utils/AppError.js";
-import { type Page, type PageQuery, toPage } from "../../utils/pagination.js";
+import { findPage, type Page, type PageQuery } from "../../utils/pagination.js";
 import {
   type Entitlements,
   getEntitlements,
@@ -59,6 +63,24 @@ const orderClosed = () =>
     "This order can no longer be paid. Please start again.",
   );
 
+async function createGatewayOrder(amount: number): Promise<string> {
+  try {
+    const { orderId } = await gateway.createOrder({
+      amount,
+      currency: CURRENCY,
+    });
+    return orderId;
+  } catch (error) {
+    if (!(error instanceof PaymentGatewayError)) throw error;
+    logger.error({ err: error }, "The payment provider created no order");
+    throw new AppError(
+      503,
+      ErrorCode.PAYMENT_UNAVAILABLE,
+      "The payment service does not answer. Nothing was charged. Please try again in a moment.",
+    );
+  }
+}
+
 export async function createOrder(
   userId: string,
   { plan }: CreateOrderInput,
@@ -81,11 +103,15 @@ export async function createOrder(
 
   const amount = PLANS[plan].price;
   const open = await PaymentModel.findOne({ userId, status: "created" });
-  if (open?.plan === plan && open.amount === amount) {
+  if (
+    open?.plan === plan &&
+    open.amount === amount &&
+    open.provider === gateway.name
+  ) {
     return toPublicPayment(open);
   }
 
-  const { orderId } = await gateway.createOrder({ amount, currency: CURRENCY });
+  const orderId = await createGatewayOrder(amount);
   await PaymentModel.updateMany(
     { userId, status: "created" },
     { status: "cancelled" },
@@ -96,6 +122,7 @@ export async function createOrder(
       plan,
       amount,
       currency: CURRENCY,
+      provider: gateway.name,
       gatewayOrderId: orderId,
     });
     return toPublicPayment(payment);
@@ -109,6 +136,8 @@ export async function payAtSimulatedCheckout(
   userId: string,
   { orderId, outcome }: SimulatedCheckoutInput,
 ): Promise<PaymentConfirmation> {
+  // With a real provider, this would be a way to a plan without paying.
+  if (gateway !== simulatedGateway) throw orderNotFound();
   const payment = await PaymentModel.findOne({
     userId,
     gatewayOrderId: orderId,
@@ -181,15 +210,17 @@ export async function confirmPayment(
   return getEntitlements(userId);
 }
 
-async function assertMatchesOrder(event: PaymentEvent): Promise<void> {
+/** Whether the order is one of ours. Throws if the paid amount is not its price. */
+async function isOwnOrder(event: PaymentEvent): Promise<boolean> {
   const { orderId, paymentId, amount, currency } = event;
   const payment = await PaymentModel.findOne({ gatewayOrderId: orderId });
-  if (payment?.amount === amount && payment.currency === currency) return;
-  logger.error({ orderId, paymentId }, "Webhook does not match an order");
+  if (!payment) return false;
+  if (payment.amount === amount && payment.currency === currency) return true;
+  logger.error({ orderId, paymentId }, "Webhook does not match its order");
   throw new AppError(
     400,
     ErrorCode.MALFORMED_REQUEST,
-    "The event does not match an order",
+    "The event does not match its order",
   );
 }
 
@@ -221,15 +252,23 @@ async function applyEvent(
  * Saving the event and its effect together means that a failure leaves nothing
  * behind and the provider's next delivery is handled from the start.
  */
-export async function handleWebhookEvent(event: WebhookEvent): Promise<void> {
-  if (event.type === "payment.succeeded") await assertMatchesOrder(event);
+async function handleWebhookEvent(
+  provider: PaymentProvider,
+  event: WebhookEvent,
+): Promise<void> {
+  // One account can serve several installations, and each gets the events of all.
+  // An error would make the provider repeat them, and at last stop sending.
+  if ("orderId" in event && !(await isOwnOrder(event))) {
+    logger.info({ orderId: event.orderId }, "Webhook about an unknown order");
+    return;
+  }
 
   try {
     await mongoose.connection.transaction(async (session) => {
       await WebhookEventModel.create(
         [
           {
-            provider: gateway.name,
+            provider,
             eventId: event.id,
             type: event.type,
             ...("orderId" in event
@@ -245,7 +284,7 @@ export async function handleWebhookEvent(event: WebhookEvent): Promise<void> {
     const wasHandled =
       isDuplicateKeyError(error) &&
       (await WebhookEventModel.exists({
-        provider: gateway.name,
+        provider,
         eventId: event.id,
       }));
     if (!wasHandled) throw error;
@@ -256,14 +295,23 @@ export async function listPayments(
   userId: string,
   query: PageQuery,
 ): Promise<Page<PublicPayment>> {
-  const [payments, total] = await Promise.all([
-    PaymentModel.find({ userId })
-      .sort({ createdAt: -1, _id: -1 })
-      .skip((query.page - 1) * query.pageSize)
-      .limit(query.pageSize),
-    PaymentModel.countDocuments({ userId }),
-  ]);
-  return toPage(payments.map(toPublicPayment), total, query);
+  const page = await findPage(PaymentModel, { userId }, query);
+  return { ...page, results: page.results.map(toPublicPayment) };
 }
 
-export const readWebhook = gateway.readWebhook.bind(gateway);
+/** Plan changes are reported by the simulation, also when Razorpay takes the payments. */
+const WEBHOOK_SOURCES = new Set([gateway, simulatedGateway]);
+
+/** Returns false if nobody we know has signed the message. */
+export async function receiveWebhook(
+  rawBody: Buffer,
+  headers: IncomingHttpHeaders,
+): Promise<boolean> {
+  for (const source of WEBHOOK_SOURCES) {
+    const event = source.readWebhook(rawBody, headers);
+    if (!event) continue;
+    if (event !== "not-needed") await handleWebhookEvent(source.name, event);
+    return true;
+  }
+  return false;
+}

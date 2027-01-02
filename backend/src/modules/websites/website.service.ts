@@ -2,12 +2,13 @@ import mongoose, { type ClientSession } from "mongoose";
 import { ErrorCode } from "../../constants/errorCodes.js";
 import { isDuplicateKeyError } from "../../database/isDuplicateKeyError.js";
 import { AppError } from "../../utils/AppError.js";
-import { type Page, type PageQuery, toPage } from "../../utils/pagination.js";
+import { findPage, type Page, type PageQuery } from "../../utils/pagination.js";
 import { deleteAudits } from "../audits/delete-audits.js";
 import { getEntitlements } from "../subscriptions/entitlement.service.js";
 import type { Plan } from "../subscriptions/plans.js";
 import { applyPlanLimits, changeWebsites } from "./website-limits.service.js";
 import { assertReachable } from "./website-reachability.js";
+import { getOwnWebsite, websiteNotFound } from "./website-schedule.service.js";
 import {
   type Website,
   type WebsiteDocument,
@@ -42,9 +43,6 @@ export const toPublicWebsite = (website: WebsiteDocument): PublicWebsite => ({
   createdAt: website.createdAt,
 });
 
-const websiteNotFound = () =>
-  new AppError(404, ErrorCode.NOT_FOUND, "Website not found");
-
 function assertIntervalAllowed(plan: Plan, minutes: number): void {
   if (minutes >= plan.minAuditIntervalMinutes) return;
   const message = `The ${plan.name} plan does not allow audits this often`;
@@ -74,14 +72,8 @@ export async function readWebsites(
   userId: string,
   query: PageQuery,
 ): Promise<Page<PublicWebsite>> {
-  const [websites, total] = await Promise.all([
-    WebsiteModel.find({ userId })
-      .sort({ createdAt: -1, _id: -1 })
-      .skip((query.page - 1) * query.pageSize)
-      .limit(query.pageSize),
-    WebsiteModel.countDocuments({ userId }),
-  ]);
-  return toPage(websites.map(toPublicWebsite), total, query);
+  const page = await findPage(WebsiteModel, { userId }, query);
+  return { ...page, results: page.results.map(toPublicWebsite) };
 }
 
 export async function listWebsites(
@@ -97,9 +89,7 @@ export async function getWebsite(
   websiteId: string,
 ): Promise<PublicWebsite> {
   await applyPlanLimits(userId);
-  const website = await WebsiteModel.findOne({ _id: websiteId, userId });
-  if (!website) throw websiteNotFound();
-  return toPublicWebsite(website);
+  return toPublicWebsite(await getOwnWebsite(userId, websiteId));
 }
 
 export async function addWebsite(
@@ -151,11 +141,7 @@ export async function updateWebsite(
   if (auditIntervalMinutes) assertIntervalAllowed(plan, auditIntervalMinutes);
 
   return changeWebsites(userId, async (session) => {
-    const website = await WebsiteModel.findOne({
-      _id: websiteId,
-      userId,
-    }).session(session);
-    if (!website) throw websiteNotFound();
+    const website = await getOwnWebsite(userId, websiteId, session);
 
     if (status === "active" && website.status === "paused") {
       await assertRoomFor(

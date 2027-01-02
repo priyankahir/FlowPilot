@@ -35,7 +35,7 @@ The project is built in phases, and this README describes only what works today.
 | --- | --- | --- |
 | 1. Foundation | Both applications, design system, error handling, tests | Done |
 | 2. Authentication | Accounts, rotating refresh sessions, roles, dashboard layout | Done |
-| 3. Billing | Free, Pro and Business plans, simulated checkout, webhooks | Done |
+| 3. Billing | Free, Pro and Business plans, Razorpay in test mode or a simulated checkout, webhooks | Done |
 | 4. Audits | Websites, SSRF-safe crawler, transparent scoring, scheduled jobs, reports | Done |
 | 5. AI | An action plan with finished texts for each page, checked by our own code, and the points it is worth. Ask AI: questions about a report, answered while you watch | Done |
 | 6. Admin area | Trends and charts, purchases per plan, invitations for users and admins, control over users, plans, websites and audits, activity log | Done |
@@ -75,7 +75,7 @@ The browser only talks to one origin, so cookies stay first-party and CORS is no
 | Plan limits, defined once and checked in one service | [backend/src/modules/subscriptions/plans.ts](backend/src/modules/subscriptions/plans.ts), [entitlement.service.ts](backend/src/modules/subscriptions/entitlement.service.ts) |
 | Payments that count once, whichever report arrives first | [backend/src/modules/payments/payment.service.ts](backend/src/modules/payments/payment.service.ts), [payments.test.ts](backend/tests/payments.test.ts) |
 | Plan limits that hold when requests race and when a plan expires | [backend/src/modules/websites/website-limits.service.ts](backend/src/modules/websites/website-limits.service.ts), [websites.test.ts](backend/tests/websites.test.ts) |
-| Simulated payment gateway with signed messages | [backend/src/integrations/payments/simulated-gateway.ts](backend/src/integrations/payments/simulated-gateway.ts) |
+| Two payment gateways behind one interface: Razorpay and a simulation with the same signatures | [razorpay-gateway.ts](backend/src/integrations/payments/razorpay-gateway.ts), [simulated-gateway.ts](backend/src/integrations/payments/simulated-gateway.ts), [razorpay.test.ts](backend/tests/razorpay.test.ts) |
 | Audit report: scores, problems grouped over the pages, live progress | [frontend/src/features/audits](frontend/src/features/audits) |
 | AI answers that are checked, sent back once with their mistakes, and only then saved | [ask-ai.ts](backend/src/modules/recommendations/ask-ai.ts), [check-fix.ts](backend/src/modules/recommendations/check-fix.ts), [recommendations.test.ts](backend/tests/recommendations.test.ts) |
 | Ask AI: an answer that is shown while it is written, with a daily limit that holds when requests race | [assistant.service.ts](backend/src/modules/assistant/assistant.service.ts), [daily-limit.ts](backend/src/modules/assistant/daily-limit.ts), [assistant.test.ts](backend/tests/assistant.test.ts) |
@@ -126,6 +126,8 @@ node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
 ```
 
 For the AI recommendations and Ask AI, create a free key at [Google AI Studio](https://aistudio.google.com/apikey) and set `GEMINI_API_KEY`. Without it, everything else works.
+
+For payments at Razorpay, set `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` to test keys from its [dashboard](https://dashboard.razorpay.com). They need no business verification. Without them, payments are simulated and everything else is the same.
 
 The other example values work for local development. Both applications validate their environment on startup and name any variable that is missing or invalid.
 
@@ -198,7 +200,7 @@ Set `SEED_PASSWORD` in `backend/.env`, then run `yarn seed`. It creates or reset
 
 Sign in at http://localhost:3000/login. The admin sees the admin pages in the sidebar, below the normal ones, and can add users and other admins under **Users**. The script refuses to run in production.
 
-Payments are simulated: any user can buy a plan on the billing page, and no money moves. The checkout can also simulate a declined payment.
+Any user can buy a plan on the billing page, and no money moves. Without Razorpay keys the checkout is simulated, and can also decline a payment. With test keys the window of Razorpay opens: choose **Cards**, enter `4100 2800 0000 1007` with any future date and CVV, and choose **Success** or **Failure** on the page of the test bank. Afterwards, the payment history on the billing page has a receipt to download.
 
 No email is sent. After using "Forgot password?", copy the reset link from the backend log.
 

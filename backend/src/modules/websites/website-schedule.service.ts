@@ -5,13 +5,20 @@ import { type WebsiteDocument, WebsiteModel } from "./website.model.js";
 
 type WebsiteId = string | Types.ObjectId;
 
+export const websiteNotFound = () =>
+  new AppError(404, ErrorCode.NOT_FOUND, "Website not found");
+
 export async function getOwnWebsite(
   userId: string,
   websiteId: WebsiteId,
+  session: ClientSession | null = null,
 ): Promise<WebsiteDocument> {
-  const website = await WebsiteModel.findOne({ _id: websiteId, userId });
-  if (website) return website;
-  throw new AppError(404, ErrorCode.NOT_FOUND, "Website not found");
+  const website = await WebsiteModel.findOne({
+    _id: websiteId,
+    userId,
+  }).session(session);
+  if (!website) throw websiteNotFound();
+  return website;
 }
 
 export const findDueWebsites = (limit: number): Promise<WebsiteDocument[]> =>

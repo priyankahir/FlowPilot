@@ -1,4 +1,5 @@
 import type { RequestHandler } from "express";
+import { paymentGateway } from "../../integrations/payments/index.js";
 import { getAuth } from "../../middleware/authenticate.js";
 import { successBody } from "../../utils/apiResponse.js";
 import { getEntitlements } from "./entitlement.service.js";
@@ -12,6 +13,7 @@ export const listPlans: RequestHandler = (_req, res) => {
       currency: CURRENCY,
       periodDays: PERIOD_DAYS,
       plans: PLAN_IDS.map((id) => PLANS[id]),
+      checkout: paymentGateway.checkout,
     }),
   );
 };

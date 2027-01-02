@@ -15,12 +15,12 @@ The first part answers the main questions. The entries after it give the reasons
 
 | Skipped | Why | What it costs |
 | --- | --- | --- |
-| Real payment gateway | Razorpay asked for business verification first. The mock keeps the same steps and signatures | Nobody can really pay. See [Mocked services](#mocked-services) |
+| Payments with real money | They need a verified business. Razorpay runs in test mode, and a simulation takes its place where no keys are set | Nobody can really pay. See [Mocked services](#mocked-services) |
 | Sending email | It needs a provider and a verified domain. Only the password reset needs it today | On a deployed version a forgotten password cannot be reset |
 | Email alerts, such as "your score dropped" | They depend on sending email | The owner has to open the dashboard |
 | PageSpeed Insights and Core Web Vitals | Optional in the assignment. A made-up result in a report would mislead the owner, so there is no mock | Speed is judged by response time and HTML size only, and the report says so |
 | Running the pages in a browser | It needs far more memory than a free host offers | Content that only JavaScript creates is not seen |
-| Automatic renewal | It needs stored cards, which only a real gateway can hold | The user buys the next 30 days by hand |
+| Automatic renewal | It needs the subscriptions of Razorpay, with stored cards and a mandate of the customer | The user buys the next 30 days by hand |
 
 **Tried with real websites.** The results on 1 January 2027, which change when the websites do:
 
@@ -58,6 +58,8 @@ Temporary failures are repeated up to three times, about 1 and 4 minutes later. 
 | `payment.failed` | The plan stays as it is, and the order can be paid again |
 | `subscription.changed` | The lower plan starts |
 | `subscription.cancelled` | The paid plan ends |
+
+These are our own names. Razorpay sends `payment.captured` and `payment.failed`, which the gateway translates. Lower plans are not known to Razorpay, so our API reports them to its own webhook, with a signature of its own.
 
 The id of the event is saved under a unique index, in the same transaction as its effect. A repeated delivery changes nothing, and a failed one starts again from the beginning. The browser also reports payments and plan changes, and both ways end in the same functions, so their order does not matter. An event that arrives after a newer purchase does not end that purchase.
 
@@ -99,6 +101,10 @@ Newer majors exist, but `typescript-eslint` and `eslint-config-next` currently s
 ### Local MongoDB through mongodb-memory-server-core (Built)
 
 Tests and `yarn db:local` run a real MongoDB server without a manual installation. Setting `TEST_MONGODB_URI` runs the tests against another server instead; its database name must end in `_test`, because the tests empty it. The `-core` package is used because the standard one downloads a large binary during every `yarn install`, including in CI jobs that never need it.
+
+### Fixed versions below cheerio (Built)
+
+`cheerio` 1.2.0 asks for versions of `parse5` and `css-what` with known weaknesses. `resolutions` in `backend/package.json` raises both to the fixed versions. Before and after the change, an audit read the same from 4,000 generated pages and 22 saved ones. The entries can go when a new `cheerio` asks for these versions itself. `domutils` cannot be raised, see [SECURITY.md](SECURITY.md#known-limitations).
 
 ### jsdom 29 (Built)
 
@@ -153,7 +159,17 @@ Details: [AUTHENTICATION_FLOW.md](docs/AUTHENTICATION_FLOW.md).
 
 ## Payments (Built)
 
-**A simulated gateway instead of Razorpay.** Razorpay asked for business verification before the account could be used, which was not possible for this project. The simulation follows the same steps as Razorpay's Orders API (order, checkout, signed callback, signed webhook), and also reports plan changes, behind one interface, so the real gateway can replace it. The checkout states clearly that no money moves. The webhook is a real HTTP request to the API's own endpoint, so it passes the same signature check as one from outside.
+**Razorpay in test mode, and a simulation without keys.** Both follow the same steps (order, payment window, signed callback, signed webhook) behind one interface, so the rest of the code does not know which one is used. The simulation lets everybody run the project and its tests without an account. Its webhook is a real HTTP request to the API's own endpoint, so it passes the same signature check as one from outside. The checkout states clearly that no money moves, and live keys are refused, so that this stays true.
+
+**Its REST API, not its SDK.** One request creates an order, and two signatures are checked with `node:crypto`. That does not justify a package.
+
+**The event id comes from what was signed.** Razorpay sends an id in a header, but its signature covers only the body. The type and the id of the payment are in the body and just as unique.
+
+**Events about unknown orders are accepted and ignored.** One Razorpay account can serve a local and a deployed version, and each webhook gets the events of both. An error would make Razorpay repeat them and finally switch the webhook off.
+
+**Receipts are drawn when somebody asks.** Everything on them is in the database, so no files are stored. `pdfkit` draws them without a browser. Its built-in fonts have no rupee sign and only Western European letters, so a receipt says "INR", and leaves out a name in another script. The email address is always there.
+
+**Popups may stay connected.** `Cross-Origin-Opener-Policy: same-origin` cut the payment window off from the page of the bank, and every card payment failed. `same-origin-allow-popups` still keeps other websites away from our window.
 
 **One order, one period.** Each order buys 30 days. There is no recurring charge, so renewal is manual, which the interface states. Buying the current plan again adds 30 days to it. Buying a higher plan starts its 30 days today, and the remaining days of the old plan are not carried over or credited. The checkout says so before payment.
 
@@ -286,7 +302,7 @@ Next steps, in order:
 
 ## Mocked services
 
-**Payments.** `simulated-gateway.ts` takes the place of a payment provider. Replacing it needs an object with the same three functions (create an order, check a confirmation, read a webhook), the provider's checkout window in `Checkout.tsx`, and the removal of `/payments/simulated-checkout`. A real provider also repeats failed webhooks; the simulation sends each one once.
+**Payments.** Without Razorpay keys, `simulated-gateway.ts` takes the place of the provider, and `/payments/simulated-checkout` that of its window. With keys, this address answers 404. A real provider also repeats failed webhooks; the simulation sends each one once. The messages about a lower plan are simulated in both cases.
 
 **Email.** No email is sent. An admin sees the link for a new user and passes it on. In development the password reset link is written to the log. In production an error is logged without the link, so password reset needs a real provider in `email.service.ts` before deployment.
 

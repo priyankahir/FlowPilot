@@ -56,11 +56,12 @@ Paginated lists take `?page=1&pageSize=10` and return `data: { results, page, pa
 | GET | `/subscriptions/plans` | `{ currency, periodDays, plans }`. Prices are in paise |
 | GET | `/subscriptions/me` | Signed-in user. `{ plan, currentPeriodEnd }` with the limits in force now |
 | POST | `/subscriptions/me/downgrade` | Signed-in user. `{ plan }`, `free` or `pro`. 409 `PLAN_CHANGE_NOT_ALLOWED` unless it is below the current plan |
-| POST | `/payments/orders` | Signed-in user. `{ plan }`, `pro` or `business`. 201 with the order. The price comes from the server. 409 `PLAN_CHANGE_NOT_ALLOWED` if it is below the current plan, 409 `ADMIN_HAS_NO_PLAN` for admins |
-| POST | `/payments/simulated-checkout` | Signed-in user. `{ orderId, outcome }`, `success` or `failure`. Stands in for the provider's payment window and returns `{ orderId, paymentId, signature }`. 402 `PAYMENT_DECLINED`, 409 `ORDER_CLOSED` |
+| POST | `/payments/orders` | Signed-in user. `{ plan }`, `pro` or `business`. 201 with the order. The price comes from the server. 409 `PLAN_CHANGE_NOT_ALLOWED` if it is below the current plan, 409 `ADMIN_HAS_NO_PLAN` for admins, 503 `PAYMENT_UNAVAILABLE` if the provider does not answer |
+| POST | `/payments/simulated-checkout` | Signed-in user. `{ orderId, outcome }`, `success` or `failure`. Only without Razorpay keys, otherwise 404. Stands in for the payment window and returns `{ orderId, paymentId, signature }`. 402 `PAYMENT_DECLINED`, 409 `ORDER_CLOSED` |
 | POST | `/payments/verify` | Signed-in user. `{ orderId, paymentId, signature }`. Activates the plan and returns the same data as `/subscriptions/me`. 400 `INVALID_SIGNATURE`, 409 `ORDER_CLOSED` |
 | GET | `/payments` | Signed-in user. Their payments, newest first, paginated |
-| POST | `/payments/webhook` | Payment provider. `payment.succeeded`, `payment.failed`, `subscription.changed` or `subscription.cancelled`. `X-Payment-Signature` is the HMAC-SHA256 of the raw body. A repeated event is answered with 200 and ignored |
+| GET | `/payments/:paymentId/receipt` | Signed-in user. The receipt of their own paid payment as a PDF file. 404 for an unpaid order or the payment of somebody else |
+| POST | `/payments/webhook` | Payment provider. Razorpay: `payment.captured` and `payment.failed` with `X-Razorpay-Signature`. Simulation: `payment.succeeded`, `payment.failed`, `subscription.changed` and `subscription.cancelled` with `X-Payment-Signature`. Both are the HMAC-SHA256 of the raw body. Repeated events, other events and those about unknown orders are answered with 200 and ignored |
 | GET | `/websites` | Signed-in user. Their websites, newest first, paginated |
 | POST | `/websites` | Signed-in user. `{ url, name?, auditIntervalMinutes }`. The address is opened before it is saved. 201, 403 `PLAN_LIMIT_REACHED`, 409 `WEBSITE_EXISTS`, 422 `WEBSITE_UNREACHABLE` with the reason on `url`. The interval is 15, 60, 360, 1440 or 10080 |
 | GET | `/websites/:websiteId` | Owner |

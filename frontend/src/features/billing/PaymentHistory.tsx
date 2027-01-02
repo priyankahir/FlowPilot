@@ -21,7 +21,7 @@ const PaymentHistory = () => {
         </CardMessage>
       }
     >
-      {(payments) => <PaymentTable payments={payments} />}
+      {(payments) => <PaymentTable payments={payments} hasReceipts />}
     </PagedCard>
   );
 };

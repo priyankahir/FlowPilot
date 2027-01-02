@@ -19,6 +19,6 @@ Billing comes before audits because website limits and audit intervals depend on
 | Phase | Item |
 | --- | --- |
 | 2 | None. JWT secrets are generated locally and email goes to the log |
-| 3 | None. Payments are simulated, see [DECISIONS.md](../DECISIONS.md) |
+| 3 | Optional: free test keys of Razorpay. Without them payments are simulated, see [DECISIONS.md](../DECISIONS.md) |
 | 5 | Optional: a free Gemini API key. Without it only the recommendations and the answers are missing |
 | 7 | MongoDB Atlas cluster and hosting accounts, if the project will be deployed |
