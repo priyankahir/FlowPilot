@@ -20,7 +20,7 @@ Every control on this page exists in the code today. What is missing is listed a
 | Reset links are single-use, expire after 30 minutes and end every session | `backend/src/modules/auth/password-reset.service.ts` |
 | Login and forgot-password give the same answer whether or not an account exists | `backend/src/modules/auth/` |
 | CSRF: every request other than GET must have the frontend's `Origin`. Only the payment webhook is exempt: it uses a signature, not cookies | `backend/src/middleware/verifyOrigin.ts` |
-| Stricter limits for sign-in, registration and password reset per IP, and for failed sign-ins per email | `backend/src/middleware/rateLimiter.ts` |
+| Stricter limits for sign-in, registration and password reset per IP, and for failed sign-ins and reset emails per address | `backend/src/middleware/rateLimiter.ts` |
 | Sign-in returns only to pages under `/dashboard` and `/admin`, never to another site, and only to pages of the user's role | `frontend/src/lib/loginRedirect.ts`, `frontend/src/features/auth/roleAreas.ts` |
 | Without a payment, a user can only lower the plan; the check is part of the database update | `backend/src/modules/subscriptions/subscription.service.ts` |
 | Payment confirmations and all webhooks, also those about plan changes, need a valid HMAC-SHA256 signature, compared in constant time; webhooks are checked over the raw body before parsing | `backend/src/integrations/payments/signature.ts`, `razorpay-gateway.ts`, `simulated-gateway.ts` |
@@ -81,4 +81,4 @@ Page text can contain instructions aimed at the model. It is passed as data, out
 - `TRUST_PROXY_HOPS` must match the deployment. The live API can also be reached directly at Render, and such a client can forge its address and avoid the limits for each address. The limit of failed sign-ins counts for each email, so it still holds.
 - The Content Security Policy allows inline styles, because the charts and the toast package use them. Scripts are strict.
 - `yarn audit` reports weaknesses, two of them rated high, in `domutils`, which `cheerio` uses to read HTML. The fixed version does not work with the newest `cheerio`, 1.2.0. They are about pages and feeds that take too much time or memory or are nested too deeply, which the separate process above contains.
-- The password of an account can only be reset where emails are sent. In production no provider is configured yet, and the link is not logged.
+- Password reset emails go through Brevo, so Brevo can see the link. Without its key no email is sent in production, and the link is not logged.

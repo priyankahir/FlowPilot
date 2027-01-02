@@ -22,7 +22,7 @@ The browser only knows the address of the website. That keeps the cookies first-
 ## Before you start
 
 - **Payments run in test mode.** Everybody who signs up can take a paid plan without paying.
-- **No email is sent.** In production the reset link is not written to the log either, so a forgotten password cannot be reset until [email.service.ts](../backend/src/integrations/email/email.service.ts) uses a real provider.
+- **Password reset needs a provider for email.** Without [the two variables](#2-api-and-worker) for Brevo, no email is sent and a forgotten password cannot be reset.
 - **The free plan of Render sleeps** after 15 minutes without a visitor, and then the worker sleeps too. Audits that became due in the meantime run after the next visit, which itself waits about a minute. [A monitor](#5-keep-the-api-awake) prevents this.
 - **The free plan of Vercel** is for personal, non-commercial projects.
 
@@ -57,6 +57,7 @@ Create a **Web Service** from the repository.
 | `AUDIT_CONCURRENCY` | `1` on an instance with 512 MB |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Optional, test keys. Without them, payments are simulated |
 | `RAZORPAY_WEBHOOK_SECRET` | See [the webhook](#4-the-webhook-of-razorpay) |
+| `BREVO_API_KEY`, `EMAIL_FROM` | Optional. A key of [Brevo](https://app.brevo.com) and a sender that is verified there. They send the password reset emails |
 | `GEMINI_API_KEY` | Optional. Without it there are no recommendations and no answers to questions |
 
 The host sets `PORT`. If a variable is missing or wrong, the service stops and names it in the log.

@@ -12,6 +12,7 @@ The short version is in the [README](../README.md#run-it-locally). Run every com
 | `JWT_ACCESS_SECRET`, `PAYMENT_KEY_SECRET`, `PAYMENT_WEBHOOK_SECRET` | Yes | A different random value for each |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | No | Test keys from the [Razorpay dashboard](https://dashboard.razorpay.com), which need no business verification. Without them, payments are simulated |
 | `GEMINI_API_KEY` | No | A free key from [Google AI Studio](https://aistudio.google.com/apikey). Without it, there are no recommendations and no Ask AI |
+| `BREVO_API_KEY`, `EMAIL_FROM` | No | A key of [Brevo](https://app.brevo.com) and a verified sender, for the password reset emails |
 | `SEED_PASSWORD` | No | The password of the [demo accounts](#demo-accounts) |
 | `TEST_MONGODB_URI` | No | Another database for the tests |
 
@@ -51,7 +52,7 @@ Set `SEED_PASSWORD` in `backend/.env` and run `yarn seed`. Both accounts get thi
 | `demo@flowpilot.test` | User |
 | `admin@flowpilot.test` | Admin |
 
-The script refuses to run in production. No email is sent: after "Forgot password?", copy the link from the log of the API.
+The script refuses to run in production. Without a key for Brevo no email is sent: after "Forgot password?", copy the link from the log of the API.
 
 ## Tests
 

@@ -94,7 +94,7 @@ flowchart LR
 | --- | --- |
 | Frontend | Next.js 16, React 19, TypeScript, Tailwind CSS 4, TanStack Query, React Hook Form |
 | Backend | Node.js, Express 5, TypeScript, Mongoose, Zod, Agenda, Axios, Cheerio |
-| Services | MongoDB Atlas, Razorpay in test mode, Google Gemini |
+| Services | MongoDB Atlas, Razorpay in test mode, Google Gemini, Brevo |
 | Tests | Vitest, Testing Library, Supertest, Playwright |
 | Hosting | Vercel and Render, on free plans |
 
