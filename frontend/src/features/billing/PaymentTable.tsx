@@ -10,6 +10,7 @@ import {
 import { formatDate, formatPrice } from "@/lib/format";
 import type { ReactNode } from "react";
 import type { Payment } from "./billing.service";
+import ReceiptButton from "./ReceiptButton";
 
 const STATUS: Record<
   Payment["status"],
@@ -23,11 +24,13 @@ const STATUS: Record<
 type PaymentTableProps<TPayment> = {
   payments: TPayment[];
   renderUser?: (payment: TPayment) => ReactNode;
+  hasReceipts?: boolean;
 };
 
 const PaymentTable = <TPayment extends Payment>({
   payments,
   renderUser,
+  hasReceipts,
 }: PaymentTableProps<TPayment>) => (
   <Table>
     <TableHeader>
@@ -37,6 +40,7 @@ const PaymentTable = <TPayment extends Payment>({
         <TableHead>Plan</TableHead>
         <TableHead>Status</TableHead>
         <TableHead className="text-right">Amount</TableHead>
+        {hasReceipts && <TableHead className="text-right">Receipt</TableHead>}
       </TableRow>
     </TableHeader>
     <TableBody>
@@ -61,6 +65,13 @@ const PaymentTable = <TPayment extends Payment>({
             <TableCell className="text-right font-medium @max-xl:order-3">
               {formatPrice(payment.amount, payment.currency)}
             </TableCell>
+            {hasReceipts && (
+              <TableCell className="text-right @max-xl:order-6 @max-xl:col-span-2 @max-xl:mt-2 @max-xl:text-left empty:@max-xl:hidden">
+                {payment.status === "paid" && (
+                  <ReceiptButton payment={payment} />
+                )}
+              </TableCell>
+            )}
           </TableRow>
         );
       })}

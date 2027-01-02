@@ -33,11 +33,13 @@ const refreshOnce = () =>
     pendingRefresh = undefined;
   }));
 
-/** A request for a stream gets a stream for an error, too. Errors are read as JSON here. */
+/** A request for a stream or a file gets its errors in that form, too. They are read as JSON here. */
 async function readErrorBody(error: unknown): Promise<void> {
   const response = isAxiosError(error) ? error.response : undefined;
-  if (!(response?.data instanceof ReadableStream)) return;
-  response.data = await new Response(response.data).json().catch(() => null);
+  const data: unknown = response?.data;
+  if (!response) return;
+  if (!(data instanceof ReadableStream || data instanceof Blob)) return;
+  response.data = await new Response(data).json().catch(() => null);
 }
 
 // Access tokens last 15 minutes. When one has expired, renew the session and
